@@ -5,9 +5,15 @@ requires-python = ">=3.11"
 dependencies = [
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
+    "nbformat>=5.11.1",
     "numpy>=2.4.6",
     "pandas>=3.1.0",
+    "plotly>=7.1.0",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
+    "sentence-transformers>=6.2.0",
     "torch>=2.15.0",
+    "umap-learn>=0.6.0",
 ]
 
 [project.optional-dependencies]
