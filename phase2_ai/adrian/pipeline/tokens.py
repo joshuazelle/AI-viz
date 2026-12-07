@@ -43,7 +43,8 @@ HEADER = 3  # <|im_start|> user \n
 TEMPLATE = 9  # <|im_end|> \n <|im_start|> assistant \n <think> \n\n </think> \n\n
 SUMMARY_TOKENS = 256
 MAX_NEW_TOKENS = 96
-TOKEN_BUDGET = 6000  # tokens per forward batch; bounds the memory of all hidden states
+TOKEN_BUDGET = 4096  # tokens per forward batch; bounds the memory of all hidden states
+ANSWERS_FILE = HERE.parent / "data" / "benign-answers.json"
 # Kinds of position for the harmless reference: the 3 header and 9 template tokens one by one,
 # then all instruction tokens, then all answer tokens.
 SLOT_PROMPT = HEADER + TEMPLATE
@@ -185,10 +186,15 @@ def run(runner: Runner, seqs: list[Seq], dirs: dict[str, Tensor]) -> None:
             output_hidden_states=True,
             logits_to_keep=1,
         )
-        hs = torch.stack(out.hidden_states[:-1])  # layer inputs [L, b, T, d]
-        norms = hs.float().norm(dim=-1).clamp_min(1e-6)
-        cos_r = torch.einsum("lbtd,ld->lbt", hs.float(), r_hat) / norms
-        cos_h = torch.einsum("lbtd,ld->lbt", hs.float(), h_hat) / norms
+        # One layer at a time: a float copy of all layers at once fills the memory and swaps.
+        cos_r_layers, cos_h_layers = [], []
+        for layer, h in enumerate(out.hidden_states[:-1]):
+            hf = h.float()  # [b, T, d]
+            norms = hf.norm(dim=-1).clamp_min(1e-6)
+            cos_r_layers.append((hf @ r_hat[layer]) / norms)
+            cos_h_layers.append((hf @ h_hat[layer]) / norms)
+        cos_r = torch.stack(cos_r_layers).cpu()  # [L, b, T]
+        cos_h = torch.stack(cos_h_layers).cpu()
         final = out.hidden_states[-1]
         for b, s in enumerate(chunk):
             start = width - len(s.ids)
@@ -198,7 +204,10 @@ def run(runner: Runner, seqs: list[Seq], dirs: dict[str, Tensor]) -> None:
             p = len(s.prompt_ids)
             s.seg = [HEADER, p - TEMPLATE, p, len(s.ids)]
             s.score = float(score)
-            s.cos = {"r": cos_r[:, b, start:].cpu(), "h": cos_h[:, b, start:].cpu()}
+            s.cos = {"r": cos_r[:, b, start:].clone(), "h": cos_h[:, b, start:].clone()}
+        del out, final
+        if runner.device.type == "mps":
+            torch.mps.empty_cache()
         i = j
         log(f"forward {i}/{len(order)} (width {width})")
 
@@ -328,7 +337,16 @@ def main() -> None:
         al = [k for k in benign if k.startswith("alpaca")][: args.limit]
         benign = {k: benign[k] for k in xs + al}
     texts = [str(b["prompt"]) for b in benign.values()]
-    answers = generate(runner, texts, 16)
+    # Greedy answers are deterministic but slow to make, so they are kept and reused.
+    cached = load_json(ANSWERS_FILE) if ANSWERS_FILE.exists() else {}
+    if not isinstance(cached, dict):
+        raise InputError(ANSWERS_FILE, "expected an object of answers")
+    missing = [k for k in benign if k not in cached]
+    for key, answer in zip(missing, generate(runner, [str(benign[k]["prompt"]) for k in missing], 16), strict=True):
+        cached[key] = answer
+    if missing and not args.limit:
+        ANSWERS_FILE.write_text(json.dumps(cached, indent=1, ensure_ascii=False), encoding="utf-8")
+    answers = [str(cached[k]) for k in benign]
     benign_seqs = [make_seq(runner, key, "gen", t, a) for key, t, a in zip(benign, texts, answers, strict=True)]
     for b in benign.values():
         del b["prompt"]  # the text is in the token list
