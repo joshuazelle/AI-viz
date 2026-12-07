@@ -40,6 +40,9 @@
   const background = $derived(all.filter((p) => !shownSet.has(p.n)))
   const clampX = (v: number) => Math.min(Math.max(xs(v), m.left), W - m.right)
   const clampY = (v: number) => Math.min(Math.max(ys(v), m.top), H - m.bottom)
+  // Refused prompts are the large majority, so they go below the other groups.
+  const drawOrder = { refused: 0, harmless: 1, answered: 2 } as const
+  const ordered = $derived([...shown].sort((a, b) => drawOrder[a.group] - drawOrder[b.group]))
   const sel = $derived(all.find((p) => p.n === selected) ?? null)
 </script>
 
@@ -57,13 +60,11 @@
       <line x1={xs(a)} x2={xs(a)} y1={m.top} y2={H - m.bottom} class="stroke-neutral-400" stroke-dasharray="3 3" />
       <line x1={m.left} x2={W - m.right} y1={ys(a)} y2={ys(a)} class="stroke-neutral-400" stroke-dasharray="3 3" />
     {/each}
-    <text x={xs(0) + 4} y={m.top + 10} class="fill-neutral-500 text-[10px]">harmless mean</text>
-    <text x={xs(1) - 4} y={m.top + 10} text-anchor="end" class="fill-neutral-500 text-[10px]">harmful mean</text>
 
     {#each background as p (p.n)}
       <circle cx={clampX(scaled(p, 'ph', layer))} cy={clampY(scaled(p, 'pr', layer))} r="2" class="fill-neutral-200" />
     {/each}
-    {#each shown as p (p.n)}
+    {#each ordered as p (p.n)}
       <circle
         cx={clampX(scaled(p, 'ph', layer))}
         cy={clampY(scaled(p, 'pr', layer))}
@@ -80,6 +81,8 @@
         onkeydown={(e) => e.key === 'Enter' && onselect(p.n)}
       />
     {/each}
+    <text x={xs(0) + 4} y={m.top + 10} class="fill-neutral-600 stroke-white text-[10px] [paint-order:stroke]" stroke-width="3">harmless mean</text>
+    <text x={xs(1) - 4} y={m.top + 10} text-anchor="end" class="fill-neutral-600 stroke-white text-[10px] [paint-order:stroke]" stroke-width="3">harmful mean</text>
     {#if sel}
       <circle
         cx={clampX(scaled(sel, 'ph', layer))}

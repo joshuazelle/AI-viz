@@ -64,7 +64,9 @@ def iter_batches(items: Sequence[str], size: int) -> Iterator[list[str]]:
 class Runner:
     def __init__(self, device: torch.device) -> None:
         self.tokenizer = AutoTokenizer.from_pretrained(MODEL, padding_side="left")
-        self.model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16, device_map=device).eval()
+        model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16)
+        # device_map would need accelerate; transformers types .to() as if it were generate's self.
+        self.model = model.to(device).eval()  # pyright: ignore[reportArgumentType]
         self.model.requires_grad_(False)
         self.device = device
         self.layers = self.model.model.layers

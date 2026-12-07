@@ -48,10 +48,9 @@
     </text>
     {#each rows as r, i (r.group)}
       {@const cy = m.top + i * ROW + ROW / 2}
-      <text x={8} y={cy - 4} class="fill-neutral-800 text-xs font-medium">{groupLabel[r.group]}</text>
-      <text x={8} y={cy + 10} class="fill-neutral-500 text-[10px] tabular-nums">
-        {r.none} of {r.n} no flip; random: {r.randFlips}
-      </text>
+      <text x={8} y={cy - 8} class="fill-neutral-800 text-xs font-medium">{groupLabel[r.group]}</text>
+      <text x={8} y={cy + 6} class="fill-neutral-500 text-[10px] tabular-nums">flips: {r.n - r.none} of {r.n}</text>
+      <text x={8} y={cy + 18} class="fill-neutral-500 text-[10px] tabular-nums">random direction: {r.randFlips}</text>
       {#each r.dots as d (d.p.n)}
         <circle
           cx={xs(d.a)}

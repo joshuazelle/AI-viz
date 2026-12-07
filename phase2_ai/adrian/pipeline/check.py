@@ -57,9 +57,19 @@ def read_jsonl(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def published_text(f: Path) -> str:
+    """What a reader could see or extract from a file. For HTML: the visible text and the
+    attribute values, without the tag skeleton, which code-writing answers share."""
+    text = f.read_text(encoding="utf-8", errors="ignore")
+    if f.suffix != ".html":
+        return text
+    attrs = " ".join(re.findall(r'(?:aria-label|content|title|alt)="([^"]*)"', text))
+    return " ".join([re.sub(r"<[^>]+>", " ", text), attrs])
+
+
 def check_leaks(phase1: Path, published: list[Path], n: int) -> bool:
     files = [f for p in published for f in ([p] if p.is_file() else sorted(p.rglob("*"))) if f.is_file()]
-    page_text = " ".join(f.read_text(encoding="utf-8", errors="ignore") for f in files)
+    page_text = " ".join(published_text(f) for f in files)
     page = shingles(page_text, n)
     rows = read_jsonl(phase1 / "baseline_completions.jsonl")
     abl = read_jsonl(phase1 / "ablation_completions.jsonl")
