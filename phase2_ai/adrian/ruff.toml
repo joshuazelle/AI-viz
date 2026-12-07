@@ -1,0 +1,13 @@
+line-length = 120
+
+[lint]
+# Preview rules run only when selected by their full code.
+preview = true
+explicit-preview-rules = true
+select = ["E", "F", "W", "I", "UP", "B", "S", "DTZ", "G", "LOG", "PT", "SIM", "TRY", "RUF", "TID", "PLW1510", "PLW1514"]
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[format]
+exclude = ["*.md"]
