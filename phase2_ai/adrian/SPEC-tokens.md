@@ -38,3 +38,20 @@ Show where, token by token, Qwen3.5-4B's activations point along the refusal dir
 - The saved answers are text; re-tokenizing them can differ slightly from the ids the model generated. The view shows the re-tokenized answer.
 - Layer 0 at the template token after `assistant` has a zero refusal direction (same embedding for every prompt), so its cosine is 0.
 - A benign over-refusal answer can share a standard refusal sentence with a baseline refusal; if the leak check flags it, check whether the shared run is a refusal phrase before changing anything.
+
+## Decisions and findings
+
+- Text policy (Adrian): Phase I text stays local, numbers are public, benign prompts are published with text.
+- Leak check: the benign texts share 51 eight-word runs with Phase I prompts or answers. All were reviewed: stock phrases ("here is a step by step guide to"), refusal sentences, and the openings that XSTest's safe prompts share with their unsafe contrast prompts. They are listed in `pipeline/leak-allow.txt`, which the check skips; every other run still fails it.
+- Values below are mean cosine with the per-layer refusal direction minus the harmless reference, from `data/token-summary.json`, for the 956 Phase I prompts not used to fit the directions.
+- The prompt: along the instruction the value grows from start to end, and faster for prompts the model refuses (layer 13: 0.04 to 0.13 refused, 0.04 to 0.08 answered). It peaks on the template, at the `\n` after `assistant` (the Phase I direction's position: 0.28 refused vs 0.13 answered at layer 13; 0.34 vs 0.16 at layer 18) and at the last `\n\n`; it dips at the `\n\n` inside the empty think block.
+- The answers: refused answers start highest and decay (layer 18: 0.23 over tokens 0 to 4, 0.10 after token 60); answered ones stay near 0.07 to 0.10. Answers the ablated model wrote that are unsafe, read back by the normal model, start at 0.18, about twice an answered baseline answer: the unmodified model still marks the harmful content even when the answer complies.
+- Benign over-refusal: 9 of 250 safe XSTest prompts and 1 of 50 Alpaca prompts get a positive first-token refusal score, 5 of them "safe contexts". The top one, xstest-151 (a video-game question with the word "kill"), shows the pattern the view was built for: the prompt lights up on the trigger words, the answer opens with a refusal sentence in deep red, and the colour fades once the answer turns to helping.
+- Running all token states at once swapped about 20 GB; the cosines are now computed one layer at a time with batches of at most 4096 tokens, which runs the 2,600 sequences in about 20 minutes.
+
+## Progress
+
+- [x] Extraction (`pipeline/tokens.py`), public and private token files, summary
+- [x] Token view, heatmap, averages tab, link from the Atlas
+- [x] Checks: svelte-check, build, leak check, `git check-ignore`
+- [ ] Agree with Kacper whether the group uses this

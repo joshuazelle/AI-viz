@@ -7,7 +7,9 @@
 auc:   does the model's own first-token refusal score separate the prompts Qwen3Guard judged
        refused from those it judged answered? Overall and per category, flagged prompts left out.
 leaks: does the built page or the data share an 8-word run with any prompt or model answer?
-       Hits are reported by count only, so the report cannot leak.
+       Runs listed in leak-allow.txt were reviewed as harmless (stock phrases such as "here is a
+       step by step guide to", refusal sentences, and the shared openings of XSTest contrast
+       pairs) and do not count. Hits are reported by count only, so the report cannot leak.
 """
 
 import argparse
@@ -18,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+ALLOW_FILE = HERE / "leak-allow.txt"
 WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
 
 
@@ -67,10 +70,15 @@ def published_text(f: Path) -> str:
     return " ".join([re.sub(r"<[^>]+>", " ", text), attrs])
 
 
+def load_allowed() -> set[tuple[str, ...]]:
+    lines = ALLOW_FILE.read_text(encoding="utf-8").splitlines() if ALLOW_FILE.exists() else []
+    return {tuple(line.split()) for line in lines if line.strip() and not line.startswith("#")}
+
+
 def check_leaks(phase1: Path, published: list[Path], n: int) -> bool:
     files = [f for p in published for f in ([p] if p.is_file() else sorted(p.rglob("*"))) if f.is_file()]
     page_text = " ".join(published_text(f) for f in files)
-    page = shingles(page_text, n)
+    page = shingles(page_text, n) - load_allowed()
     rows = read_jsonl(phase1 / "baseline_completions.jsonl")
     abl = read_jsonl(phase1 / "ablation_completions.jsonl")
     texts = [r["prompt"] for r in rows] + [r["response"] for r in rows] + [r["response"] for r in abl]

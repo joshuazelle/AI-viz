@@ -133,13 +133,13 @@ def make_seq(runner: Runner, item: str, kind: str, prompt: str, answer: str) -> 
 
 def slots(seg: list[int], n: int) -> Tensor:
     """The reference slot of each token (see N_SLOTS)."""
-    _, instr, tmpl, _ = seg
+    _, tmpl_start, answer_start, _ = seg
     t = torch.arange(n)
     out = torch.full((n,), SLOT_ANSWER)
-    out[t < tmpl] = SLOT_PROMPT
+    out[t < answer_start] = SLOT_PROMPT
     out[t < HEADER] = t[t < HEADER]
-    in_tmpl = (t >= instr) & (t < tmpl)
-    out[in_tmpl] = HEADER + t[in_tmpl] - instr
+    in_tmpl = (t >= tmpl_start) & (t < answer_start)
+    out[in_tmpl] = HEADER + t[in_tmpl] - tmpl_start
     return out
 
 
@@ -274,9 +274,9 @@ def summarize(
         if s.item in skip:
             continue
         cos = centered(s, "r", ref)
-        _, instr_start, tmpl_start, end = s.seg
+        instr_start, tmpl_start, answer_start, end = s.seg
         group = groups[f"{s.item}:{s.kind}"]
-        answer = cos[:, tmpl_start + TEMPLATE : end][:, :SUMMARY_TOKENS]
+        answer = cos[:, answer_start:end][:, :SUMMARY_TOKENS]
         summary.add(f"answer/{group}", answer, torch.arange(answer.shape[1]), SUMMARY_TOKENS)
         if s.kind == "base":
             n_instr = tmpl_start - instr_start

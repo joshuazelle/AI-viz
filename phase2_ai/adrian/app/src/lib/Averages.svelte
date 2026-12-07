@@ -40,7 +40,7 @@
 
   const W = 720
   const H = 300
-  const m = { top: 12, right: 170, bottom: 40, left: 48 }
+  const m = { top: 12, right: 190, bottom: 40, left: 48 }
 
   function smooth(values: number[]): number[] {
     return values.map((_, i) => {
@@ -98,7 +98,7 @@
   const nPrompts = (curves['answer/base_refused']?.n[0] ?? 0) + (curves['answer/base_answered']?.n[0] ?? 0)
 
   const labels = $derived.by(() => {
-    const ends = series.map((s) => ({ key: s.key, label: `${s.label} (${s.n0})`, y: ys(s.values.at(-1) ?? 0) })).sort((a, b) => a.y - b.y)
+    const ends = series.map((s) => ({ key: s.key, cls: s.cls, label: `${s.label} (${s.n0})`, y: ys(s.values.at(-1) ?? 0) })).sort((a, b) => a.y - b.y)
     for (let i = 1; i < ends.length; i++) {
       const prev = ends[i - 1]
       const cur = ends[i]
@@ -112,7 +112,7 @@
   <h2 class={text.h2}>How refusal evolves through the answers</h2>
   <p class={['mt-1 max-w-3xl', text.note]}>
     Mean cosine of each answer token with the refusal direction, minus that of an average harmless (Alpaca) answer token, read
-    by the unmodified model, for {nPrompts} Phase I prompts (the ones that shaped the directions left out). Ablated answers are the ones the ablated model wrote, read back by the
+    by the unmodified model, for the {nPrompts} Phase I prompts that were not used to fit the directions. Ablated answers are the ones the ablated model wrote, read back by the
     normal model. Moving average over 9 tokens; a curve stops where fewer than {MIN_N} answers are that long. Numbers in
     brackets: answers per group.
   </p>
@@ -134,7 +134,8 @@
       <path d={path(s.values)} class={['fill-none', s.cls]} stroke-width="2" />
     {/each}
     {#each labels as l (l.key)}
-      <text x={W - m.right + 8} y={l.y + 4} class="fill-neutral-700 text-[11px]">{l.label}</text>
+      <line x1={W - m.right + 8} x2={W - m.right + 22} y1={l.y} y2={l.y} class={l.cls} stroke-width="2" />
+      <text x={W - m.right + 27} y={l.y + 4} class="fill-neutral-700 text-[11px]">{l.label}</text>
     {/each}
   </svg>
 

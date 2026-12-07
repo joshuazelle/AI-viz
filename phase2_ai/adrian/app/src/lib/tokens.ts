@@ -134,10 +134,10 @@ export async function requireDetail(base: string, key: string): Promise<Detail> 
 }
 
 function slot(seq: Seq, t: number): number {
-  const [, instr, tmpl] = seq.seg
+  const [, tmplStart, answerStart] = seq.seg
   if (t < HEADER) return t
-  if (t >= instr && t < tmpl) return HEADER + t - instr
-  return t < tmpl ? SLOT_PROMPT : SLOT_ANSWER
+  if (t >= tmplStart && t < answerStart) return HEADER + t - tmplStart
+  return t < answerStart ? SLOT_PROMPT : SLOT_ANSWER
 }
 
 /** Cosine at a token minus the mean of harmless tokens of the same kind: above 0 is more than usual. */
