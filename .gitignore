@@ -29,3 +29,6 @@ WARNING_harmful_outputs/
 # Phase 2: downloaded Alpaca data and smoke-test results (real results in phase2_ai/results/ are numbers only)
 phase2_ai/data/
 phase2_ai/results_smoke/
+
+# One person's agent notes and machine paths
+CLAUDE.local.md
