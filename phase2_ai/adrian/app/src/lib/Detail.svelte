@@ -4,7 +4,12 @@
   import { flipPoint, groupLabel, meta, scaled, type Prompt } from './atlas'
   import { groupBg } from './styles'
 
-  let { p, layer, onclose }: { p: Prompt; layer: number; onclose: () => void } = $props()
+  let {
+    p,
+    layer,
+    onclose,
+    onopen,
+  }: { p: Prompt; layer: number; onclose: () => void; onopen: ((n: number) => void) | null } = $props()
 
   const W = 220
   const H = 56
@@ -64,6 +69,12 @@
       <dd>Also in the split the directions were fit on; left out of all statistics.</dd>
     {/if}
   </dl>
+  {#if onopen && p.phase1}
+    <button
+      class="mt-3 w-full rounded-md border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-50"
+      onclick={() => onopen(p.n)}>Show tokens</button
+    >
+  {/if}
 
   {#each sparks as s (s.label)}
     {@const g = spark(s.values)}

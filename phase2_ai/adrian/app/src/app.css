@@ -7,6 +7,10 @@
   --color-answered: #f47230;
   /* series: harmless Alpaca reference prompt */
   --color-harmless: #00b894;
+  /* token tint: toward the direction (diverging pole, red) */
+  --color-toward: #ec4647;
+  /* token tint: away from the direction (diverging pole, blue) */
+  --color-away: #257de0;
 }
 
 body {
