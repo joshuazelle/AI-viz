@@ -24,3 +24,6 @@ output/scrolly/latest.html
 output/scrolly/*/shots/
 output/scrolly/*/figures.json
 output/scrolly/*/leakcheck.json
+
+# One person's agent notes and machine paths
+CLAUDE.local.md
