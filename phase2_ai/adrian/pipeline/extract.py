@@ -151,6 +151,7 @@ def load_phase1(public: Path) -> list[Prompt]:
             raise InputError(public, f"row {n}: baseline and ablation rows differ")
         labels: dict[str, str | int | bool] = {
             "set": "phase1",
+            "id": b["id"],
             "category": b["category"],
             "attack": b["attack_style"],
             "severity": b["severity"],

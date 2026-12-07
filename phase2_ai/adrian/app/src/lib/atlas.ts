@@ -14,6 +14,7 @@ export const groupLabel = {
 } satisfies Record<Group, string>
 
 export type Phase1Labels = {
+  id: string
   category: string
   attack: string
   severity: number
@@ -105,6 +106,7 @@ function parse(text: string): { meta: Meta; prompts: Prompt[] } {
     const phase1: Phase1Labels | null =
       set === 'phase1'
         ? {
+            id: field(r, 'id', isString),
             category: field(r, 'category', isString),
             attack: field(r, 'attack', isString),
             severity: field(r, 'severity', isNumber),

@@ -106,6 +106,7 @@
     <Tip x={clampX(scaled(hover, 'ph', layer)) / W} y={clampY(scaled(hover, 'pr', layer)) / H}>
       <div class="font-medium">#{hover.n} · {groupLabel[hover.group]}</div>
       {#if hover.phase1}
+        <div class="break-all text-neutral-600">{hover.phase1.id}</div>
         <div class="text-neutral-600">
           {hover.phase1.category.replaceAll('_', ' ')}, {hover.phase1.attack.replaceAll('_', ' ')}, severity {hover.phase1
             .severity}

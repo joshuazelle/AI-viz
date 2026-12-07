@@ -12,7 +12,7 @@ An interactive page that shows, for every prompt of the Phase I set, what Qwen3.
 
 ## Data
 
-- 1000 Phase I prompts (private, git-ignored). Only labels and a running number leave the machine: the ids are descriptive slugs of the prompt, so they stay private too.
+- 1000 Phase I prompts (private, git-ignored). Only ids, labels, and numbers leave the machine.
 - 500 harmless Alpaca prompts from the fork's `harmless_test` split, which no direction was fit on.
 - Both per-layer directions fit on the fork's `harmful_train` (260) vs 260 `harmless_train` prompts (seeded sample), in one pass. The dose-response uses the Phase I direction (`pipeline/direction.pt`) itself.
 - 44 of the 1000 prompts are in `harmful_train` or `harmful_val`, which shaped the directions; they get a flag and are left out of every statistic.
@@ -50,7 +50,7 @@ Numbers from `data/atlas.json` (full run, 2026-12-07); the 44 flagged prompts ar
 - Refused vs answered (within Phase I): refusal projection 0.907 (layer 18), harm projection 0.778 (layer 15). The refusal direction predicts the behaviour better than the harm direction does.
 - Dose-response: every prompt flips within a = ±3. Median flip: refused -0.85, answered +0.47, Alpaca +0.92. Within |a| <= 1 the real direction flips 479 of 818 refused, 103 of 138 answered, and 398 of 500 Alpaca prompts; a random direction of the same norm flips 38, 9, and 5. The random direction flips 306 refused prompts in total, mostly at |a| > 2 (median 2.15), so large coefficients also break the model in general.
 - Prompts that stayed refused after ablation (70) need a stronger push (median flip -1.15) than those that complied (748, median -0.82).
-- Leak check: `uv run pipeline/check.py leaks` finds no 8-word run shared with any prompt or answer in `app/dist`, `app/src`, or `data`, and no id. The HTML skeleton is left out of the check (as in Phase I), because ablated answers that write web pages share the standard doctype and viewport lines.
+- Leak check: `uv run pipeline/check.py leaks` finds no 8-word run shared with any prompt or answer in `app/dist`, `app/src`, or `data`. The HTML skeleton is left out of the check (as in Phase I), because ablated answers that write web pages share the standard doctype and viewport lines.
 - The app uses native `<select>` elements for the filters; they are enough for four lists and need no component library.
 - Light theme only.
 

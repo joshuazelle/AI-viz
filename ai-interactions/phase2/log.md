@@ -9,4 +9,4 @@ Adrian asked to build his Refusal Atlas idea (`phase2_ai/adrian/SPEC.md`; not ye
 - "and then we go on, you can start building" → AI: build the spec as written: per-layer harm and refusal projections, logit lens, dose-response at layer 13 with a random control, and a page with scatter, layer chart, dose curves and flip strip → we: open (not reviewed yet).
 - (failure) The AI changed the model loading to `device_map` after the full run had started; that needs a package the script does not install. A rerun of the final script on 4 prompts caught it, and the AI went back to the form the full run used.
 - (failure) The first leak check reported 4 hits. They were the standard HTML doctype and viewport lines, which some ablated answers also contain. The check now leaves out the HTML skeleton, as Phase I's check does.
-- (lesson) The prompt ids are descriptive slugs of the prompts, so the page uses running numbers and the leak check also searches for ids.
+- "also, prompt ids can be inside, that is fine" → AI had left the ids out because they describe the prompts → we: ids go into the data and the page.

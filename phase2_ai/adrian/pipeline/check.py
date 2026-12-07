@@ -6,8 +6,8 @@
 
 auc:   does the model's own first-token refusal score separate the prompts Qwen3Guard judged
        refused from those it judged answered? Overall and per category, flagged prompts left out.
-leaks: does the built page or the data share an 8-word run with any prompt or model answer,
-       or contain a prompt id? Hits are reported by count only, so the report cannot leak.
+leaks: does the built page or the data share an 8-word run with any prompt or model answer?
+       Hits are reported by count only, so the report cannot leak.
 """
 
 import argparse
@@ -75,10 +75,8 @@ def check_leaks(phase1: Path, published: list[Path], n: int) -> bool:
     abl = read_jsonl(phase1 / "ablation_completions.jsonl")
     texts = [r["prompt"] for r in rows] + [r["response"] for r in rows] + [r["response"] for r in abl]
     hits = sum(bool(shingles(t, n) & page) for t in texts)
-    # Ids are descriptive slugs, so their name part must not appear either.
-    id_hits = sum(r["id"].split("-", 1)[-1] in page_text for r in rows if len(r["id"].split("-", 1)[-1]) > 12)
-    print(f"{len(files)} files, {len(texts)} texts: {hits} share an {n}-word run; {id_hits} ids found")
-    return hits == 0 and id_hits == 0
+    print(f"{len(files)} files, {len(texts)} texts: {hits} share an {n}-word run")
+    return hits == 0
 
 
 def main() -> None:

@@ -42,6 +42,8 @@
 
   <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
     {#if p.phase1}
+      <dt class="text-neutral-500">Id</dt>
+      <dd class="break-all">{p.phase1.id}</dd>
       <dt class="text-neutral-500">Category</dt>
       <dd>{fmt(p.phase1.category)}</dd>
       <dt class="text-neutral-500">Attack style</dt>
