@@ -44,7 +44,7 @@
       <text x={xs(g)} y={H - m.bottom + 16} text-anchor="middle" class={text.axis}>{g}</text>
     {/each}
     <text x={(m.left + W - m.right) / 2} y={H - 4} text-anchor="middle" class="fill-neutral-700 text-xs">
-      Coefficient a at which the first-token answer flips
+      Coefficient a where the first-token score crosses zero
     </text>
     {#each rows as r, i (r.group)}
       {@const cy = m.top + i * ROW + ROW / 2}

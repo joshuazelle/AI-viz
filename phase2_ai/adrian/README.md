@@ -1,10 +1,10 @@
 # Refusal inside Qwen3.5-4B (Adrian)
 
-An interactive page with three views of how Qwen3.5-4B represents refusal. The plans and findings are in `SPEC.md` (Atlas) and `SPEC-tokens.md` (tokens). This is one idea of the AI-aided pair; the group has not chosen it yet.
+An interactive page with three views of how Qwen3.5-4B represents refusal. The plans and findings are in `SPEC.md` (Atlas), `SPEC-atlas-story.md` (scroll story), and `SPEC-tokens.md` (tokens). This is one idea of the AI-aided pair; the group has not chosen it yet.
 
 - **Tokens:** a prompt and its answer, each token coloured by how much the model's activation there points along the refusal (or harm) direction compared with an average harmless token, at one layer, with a token by layer heatmap. The published page shows 250 safe XSTest prompts and 50 Alpaca prompts with short answers. The 1000 Phase I prompts with their baseline and ablated answers appear only on a machine that has the local data, because they contain harmful text.
 - **Averages:** how the refusal signal evolves along the Phase I answers and prompts, as numbers without text.
-- **Atlas:** one dot per Phase I and Alpaca prompt: harm and refusal projections per layer, where each separates the groups, and how much of the refusal direction flips the first answer token.
+- **Atlas:** a scroll story follows the same prompts across three layers and compares harm and refusal scores against the Phase I outcomes. The explorer links the per-layer projection and separation charts, with filters, prompt details, and the first-token dose-response experiment.
 
 ## Folders
 

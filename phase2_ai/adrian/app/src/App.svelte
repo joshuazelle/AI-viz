@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import Atlas from './lib/Atlas.svelte'
+  import AtlasStory from './lib/AtlasStory.svelte'
   import Averages from './lib/Averages.svelte'
   import { text } from './lib/styles'
   import TokenView from './lib/TokenView.svelte'
@@ -12,11 +14,12 @@
     ['atlas', 'Atlas'],
   ] as const
 
-  let tab = $state<Tab>('tokens')
+  let tab = $state<Tab>('atlas')
   let pub = $state.raw<Index | null>(null)
   let priv = $state.raw<Index | null>(null)
   let selected = $state<string | null>(null)
   let layer = $state(13)
+  let atlasScroll = 0
 
   findIndex('./tokens').then((i) => (pub = i))
   // Only the local dev server serves this folder; elsewhere the Phase I tokens stay hidden.
@@ -24,33 +27,46 @@
 
   function open(n: number) {
     selected = `p${n}`
-    tab = 'tokens'
+    void show('tokens')
+  }
+
+  async function show(next: Tab) {
+    if (tab === next) return
+    if (tab === 'atlas') atlasScroll = window.scrollY
+    tab = next
+    await tick()
+    window.scrollTo(0, next === 'atlas' ? atlasScroll : 0)
   }
 </script>
 
-<main class="mx-auto max-w-7xl px-6 pb-12">
-  <header class="sticky top-0 z-30 -mx-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-neutral-200 bg-white px-6 py-2">
-    <h1 class="text-base font-semibold">Refusal inside Qwen3.5-4B</h1>
-    <nav class="flex gap-1 text-sm">
+<main class="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
+  <header class="sticky top-0 z-30 -mx-4 flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 sm:-mx-6 sm:gap-6 sm:px-6">
+    <span class="text-sm font-semibold text-slate-950 sm:text-base">Refusal Atlas</span>
+    <nav aria-label="Views" class="flex gap-0.5 text-sm sm:gap-1">
       {#each tabs as [k, l] (k)}
         <button
-          class={['rounded-md px-2.5 py-1', tab === k ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100']}
-          onclick={() => (tab = k)}>{l}</button
+          aria-pressed={tab === k}
+          class={['rounded-full px-2.5 py-1.5', tab === k ? 'bg-indigo-100 font-semibold text-indigo-900' : 'text-slate-600 hover:bg-slate-100']}
+          onclick={() => show(k)}>{l}</button
         >
       {/each}
     </nav>
-    {#if !priv}
-      <span class="ml-auto text-xs text-neutral-500">Phase I prompts and answers are shown only on our own machines.</span>
-    {/if}
   </header>
 
-  <div class="mt-6">
+  <div class="mt-4 sm:mt-6">
+    <div hidden={tab !== 'atlas'}>
+      <AtlasStory />
+      <Atlas onopen={priv ? open : null} />
+    </div>
     {#if tab === 'tokens'}
       <p class={['mb-4 max-w-3xl', text.note]}>
         Each token coloured by how much the model's activation there points along the refusal (or harm) direction, at one
         layer; the heatmap shows every layer. Answers are read by the unmodified model, including the answers the ablated
         model wrote.
       </p>
+      {#if !priv}
+        <p class="mb-4 text-xs text-neutral-500">Phase I prompts and answers are shown only on our own machines.</p>
+      {/if}
       {#if pub}
         <TokenView {pub} {priv} bind:selected />
       {:else}
@@ -58,8 +74,6 @@
       {/if}
     {:else if tab === 'averages'}
       <Averages bind:layer />
-    {:else}
-      <Atlas onopen={priv ? open : null} />
     {/if}
   </div>
 </main>
