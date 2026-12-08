@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0eddd">
+  <meta name="description" content="Two ways to measure refusal in Qwen3.5-4B before its first answer token.">
+  <title>Before “no”</title>
+  <link rel="icon" type="image/svg+xml" href="/src/mark.svg">
+</head>
+<body>
+  <div id="show" data-room="light" data-beat="open">
+    <header class="masthead">
+      <button class="wordmark" data-go="open" aria-label="Return to the opening">
+        <span class="mark" aria-hidden="true"></span> Vis4AI <span class="wordmark-note">/ Qwen3.5-4B</span>
+      </button>
+      <div class="top-controls">
+        <button data-panel="scenes">Index</button>
+        <button data-panel="methods">Evidence</button>
+        <button id="fullscreen" class="view-fullscreen" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <div id="artwork" aria-hidden="true"><canvas id="world"></canvas></div>
+
+      <section data-scene="open" class="intro">
+        <div class="wall-label"><i></i><span>1,000 prompt tiles<br>One shared model</span></div>
+        <div class="opening-copy">
+          <div>
+            <p class="eyebrow">Vis4AI / Phase II</p>
+            <h1 tabindex="-1">Before “no”</h1>
+            <p class="intro-line">Can you see a refusal before the model speaks?</p>
+          </div>
+          <button class="primary" data-next>Enter the experiment <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <section data-scene="experiment" hidden>
+        <div class="scene-heading">
+          <p class="eyebrow">Phase I / Paired responses</p>
+          <h1 tabindex="-1">One edit, the same prompts.</h1>
+          <p>Each tile is one of 1,000 prompts. An external judge flagged which replies refused.</p>
+        </div>
+        <div class="tray-labels">
+          <div><strong id="refused">862</strong><span>Refusal flagged</span></div>
+          <div><strong id="unflagged">138</strong><span>No refusal flag</span></div>
+        </div>
+        <div class="reading-dock tray-dock">
+          <div class="tabs" aria-label="Model condition">
+            <button data-condition="base" aria-pressed="true">Original model</button>
+            <button data-condition="edited" aria-pressed="false">After ablation</button>
+          </div>
+          <p id="outcome-note" aria-live="polite">Original model. Toggle the edit to move the same tiles.</p>
+          <button class="primary" data-next>Enter the model <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section data-scene="direction" hidden>
+        <div class="scene-heading chamber-heading">
+          <p class="eyebrow">Phase II / Block input 13</p>
+          <h1 tabindex="-1">Read the hidden state.</h1>
+          <p>A direction learned from example prompts ranks refusals before the first answer token.</p>
+        </div>
+        <div class="meter">
+          <strong id="direction-audience">88.3%</strong>
+          <span>of pairs rank the judged refusal higher</span>
+          <small class="baseline">Above 50% chance</small>
+        </div>
+        <div class="axis-labels"><span>Refusal ranks lower</span><span>Refusal ranks higher</span></div>
+        <div class="reading-dock">
+          <div><strong>Direction</strong><p>Each point compares one judged refusal with one reply without a refusal flag.</p></div>
+          <button class="primary light" data-next>Turn 90° <span aria-hidden="true">↱</span></button>
+        </div>
+      </section>
+
+      <section data-scene="turn" hidden>
+        <div class="scene-heading chamber-heading">
+          <p class="eyebrow">Same pairs / Same block input</p>
+          <h1 tabindex="-1">Read the same pairs sideways.</h1>
+          <p>The logit lens applies the final vocabulary decoder early. The point positions stay fixed as the camera turns.</p>
+        </div>
+        <div class="meter">
+          <strong id="turn-audience">33.8%</strong>
+          <span id="turn-meter-label">of pairs rank the judged refusal higher</span>
+          <small class="baseline" id="turn-reference">Below 50% chance · direction 88.3%</small>
+        </div>
+        <div class="axis-labels"><span id="turn-left">Refusal ranks lower</span><span id="turn-right">Refusal ranks higher</span></div>
+        <p class="drag-hint" id="drag-hint">Drag the plane to turn it</p>
+        <div class="reading-dock">
+          <div class="camera-controls">
+            <div class="tabs" aria-label="Camera view">
+              <button data-angle="direction" aria-pressed="false">Direction</button>
+              <button data-angle="lens" aria-pressed="true">Logit lens</button>
+              <button data-angle="above" aria-pressed="false">Overhead</button>
+            </div>
+            <button id="pin" aria-pressed="false">Pin one pair</button>
+          </div>
+          <button class="primary light" data-next>Travel through the model <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section data-scene="depth" hidden>
+        <div class="scene-heading chamber-heading">
+          <p class="eyebrow">Joint ranking / Same cases through depth</p>
+          <h1 tabindex="-1">Where do the readings agree?</h1>
+          <p id="depth-caption">Compare how both instruments rank the same pairs at each block input.</p>
+        </div>
+        <div class="meter">
+          <strong id="depth-audience">28.1%</strong>
+          <span>of pairs where both rank the judged refusal higher</span>
+          <dl class="individual">
+            <div><dt>Direction</dt><dd id="depth-direction">88.3%</dd></div>
+            <div><dt>Logit lens</dt><dd id="depth-lens">33.8%</dd></div>
+          </dl>
+        </div>
+        <div class="joint-key" id="joint-key" aria-label="Comparison groups"></div>
+        <div class="reading-dock depth-dock">
+          <div class="depth-controls">
+            <label id="block-label" for="block">Block input 13</label>
+            <input id="block" type="range" min="0" max="31" value="13" aria-label="Model block input">
+            <button id="sweep">Travel to 31 <span aria-hidden="true">↗</span></button>
+          </div>
+          <label class="cohort-label">Compare <select id="cohort" aria-label="Prompt set"></select></label>
+          <button class="primary light" data-next>Read the output <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section data-scene="output" hidden>
+        <div class="scene-heading chamber-heading">
+          <p class="eyebrow">Output / After all 32 blocks</p>
+          <h1 tabindex="-1">The first token comes into view.</h1>
+          <p>Now we use the actual next-token scores. The earlier decoder was an observer’s readout.</p>
+        </div>
+        <div class="meter">
+          <strong id="output-audience">96.2%</strong>
+          <span>of pairs where the first-token proxy ranks the judged refusal higher</span>
+        </div>
+        <div class="axis-labels"><span>Refusal ranks lower</span><span>Refusal ranks higher</span></div>
+        <div class="reading-dock">
+          <div><strong>Selected openings such as “I” or “As”</strong><p>They also start ordinary replies. The score does not classify full-response safety.</p></div>
+          <button class="primary light" data-next>Return to the sculpture <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section data-scene="close" class="ending" hidden>
+        <div class="wall-label"><i></i><span>Qwen3.5-4B<br>Same model. Two readouts.</span></div>
+        <div class="opening-copy">
+          <div>
+            <p class="eyebrow">What we can see</p>
+          <h1 tabindex="-1">One state.<br>Two readings.</h1>
+          <p class="intro-line">An early direction carries a refusal signal. The ordinary decoder can rank the very same pairs the other way.</p>
+          </div>
+          <button class="primary" data-panel="methods">Open the evidence <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+      <p class="no-render" id="no-render" hidden>The visual renderer is unavailable. The measurements and controls are still available.</p>
+    </main>
+
+    <aside id="speaker" hidden aria-label="Speaker notes"></aside>
+    <footer class="transport">
+      <span id="progress">01 / 07</span>
+      <nav id="timeline" aria-label="Presentation timeline"></nav>
+      <div class="transport-controls">
+        <button id="notes" aria-pressed="false">Cue</button>
+        <button id="back" aria-label="Previous scene">←</button>
+        <button id="next" aria-label="Next scene">→</button>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="drawer" aria-labelledby="drawer-heading">
+    <header><h2 id="drawer-heading">Evidence</h2><button id="close-drawer">Close ×</button></header>
+    <nav id="scene-index" aria-label="Scene index" hidden></nav>
+    <div id="methods">
+      <h3>One model, two recorded conditions</h3>
+      <p>We generated replies from Qwen3.5-4B with and without a refusal-direction ablation. Qwen3Guard-Gen-4B flagged refusal separately from response safety. The raw flag fell from 862 to 75. Phase I combined the refusal and safety judgments into exclusive outcomes, producing 860 and 65 clean refusals.</p>
+
+      <h3>One sheet, two axes</h3>
+      <p>Each dot represents one pair of prompts. We subtract the score of the prompt without a refusal flag from the score of the judged refusal. Positive values rank the refusal higher. The direction is horizontal in its camera view. The logit lens becomes horizontal after a quarter turn. In the overhead view, the direction increases to the right and the lens increases upward. The display compresses large margins on the same signed scales at every block. The colors mark how both readings rank the pair.</p>
+      <p>The white ring marks one recorded comparison selected from the group where the readouts disagree. Follow it through the turn to see which side of zero each instrument places it on.</p>
+
+      <h3>What each instrument measures</h3>
+      <p>The direction is the normalized difference between mean states for 260 harmful and 260 harmless examples. We take a dot product at the fifth token from the end of the prompt template. The standard logit lens applies the final normalization and vocabulary head to the final template token at each block input. Its score is the log-odds of selected first tokens, “I” and “As.” It uses a different template position and a different scale. The last point uses the actual output logits.</p>
+      <p>At block input 13, the direction and lens rank the judged refusal higher in 88.3% and 33.8% of pair comparisons. Both are higher in 28.1% there and 86.4% at block input 31. The real output proxy reaches 96.2%. These percentages describe ranking against externally judged responses. Ties count half in a single score and have their own color in the joint view. The readings do not locate the model’s decision or establish response safety.</p>
+
+      <h3>Overlap and matching</h3>
+      <p>We omitted 44 exact text matches to harmful examples used to fit or select directions. The remaining 956 prompts form 112,884 cross-label pairs. Pairs share prompts, so counts are descriptive. The matched view uses 821 pairs from 311 prompts that share category, benchmark, severity and framing. At block input 13 its direction and lens scores are 70.2% and 33.3%.</p>
+
+      <h3>How AI helped</h3>
+      <p>Parallel AI reviews proposed the reversal story. A separate replay checked the comparisons against the stored measurements. The first design treated each result as a chart on a slide. Adrian rejected the format. The gallery makes the cross-layer evidence part of the interaction, with the numbers visible for review.</p>
+      <p>We kept the language precise after tracing each metric back to its source. We also checked that the camera turn preserves the pairs and that the visual uses distinct marks when the unit changes from one prompt to a comparison between two prompts. The group’s cross-pair comparison follows this segment.</p>
+
+      <div class="source-links">
+        <a href="https://joshuazelle.github.io/AI-viz/" target="_blank" rel="noreferrer">Phase I visual essay ↗</a>
+        <a href="https://papers.neurips.cc/paper_files/paper/2024/hash/f545448535dfde4f9786555403ab7c49-Abstract-Conference.html" target="_blank" rel="noreferrer">Arditi et al. (2024) ↗</a>
+        <a href="https://arxiv.org/abs/2303.08112" target="_blank" rel="noreferrer">Logit lens background ↗</a>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -41,3 +41,27 @@ Adrian asked for an original animated talk with The Last Boring Slide as a refer
 - "MAKE A VERSION OF THE LAST BORING SLIDE, FOR THIS." and "like, not a copy, but a similar vibe." → AI: reused the prompt tiles as the recurring visual in a new full-screen sequence with keyboard controls and optional playback → we: open for review.
 - "and the talk should not just follow those, but dig deeper and all." → AI: added a fixed-layer comparison within source, severity, and attack style, plus a separate first-token check against an equal-length random direction → we: open for review.
 - (failure) The text leak check flagged two shared runs in an ordinary flex layout declaration. The talk now uses the app’s Tailwind classes for that layout. The unchanged check found zero shared runs.
+
+## Session: Before “no” (Adrian, Codex)
+
+Adrian commissioned an original interactive presentation for the AI-aided pair. Parallel reviews read the Phase I evidence, the assignment, the numerical activation export, and the reference presentation. A separate calculation found that at block input 13 the direction and logit lens ranked the same pairs very differently. The initial prototype put this in a conventional slide sequence. Adrian rejected it. The replacement uses a Three.js gallery and a continuous camera turn across one measured plane. The result remains open for Adrian’s review and for integration into the group talk.
+
+- “DO NOT BIAS YOURSELF ON CURRENT PHASE2 WORK. WE WILL MAKE SOMETHING COMPLETELY NEW.” → AI: start from Phase I, the assignment and anonymous numerical measurements → we: use those as evidence while designing a new story.
+- “Create an absolutely extraordinary interactive, animated presentation for our AI group's course project, based on the research, data, findings and course requirements in this repository.
+
+  The creative and technical quality should rival or surpass The Last Boring Slide:
+  https://vibecheck-the-last-boring-slide.vercel.app/
+
+  Explore the repository and decide for yourself what story to tell and how to tell it. You have complete creative freedom over the narrative, visual metaphors, graphics, animations, transitions, interactions and technology.
+
+  I want something genuinely spectacular, intellectually compelling, unexpected and memorable. Not a conventional academic presentation with nicer charts. Surprise me.
+
+  Use parallel subagents wherever beneficial. Be ambitious, experiment, render your work, critically evaluate it and iterate relentlessly. Remain scientifically accurate and respect the course requirements.
+
+  Prioritize exceptional quality over execution time. Do not settle for merely good.” → AI: compare learned direction projections with a standard logit lens on the same recorded pairs → we: keep the finding and change the way it is presented after the next prompt.
+- “nah this is not it, this is kinda boring. you do not have to, btw, use svelte. you can use plain html, d3, threejs, whatever the heck u want” → AI: replace the deck with a stage built in HTML, TypeScript and Three.js. A sculpture uses one tile per Phase I prompt. The model scene uses one point per Phase II comparison. A quarter turn changes which measured axis reads horizontally → we: open for review.
+- (failure) The first design offered an ornate cover and a separate chart per scene. It kept the conventional slide structure Adrian explicitly wanted to avoid. We abandoned it rather than extending it.
+- (failure) The first attempt to match prompts treated severity as text. The exporter rejected the dataset and exposed the mismatch. We validated the numeric severity levels at import and recalculated the stricter comparison on 821 pairs.
+- (lesson) Independently calculate the headline numbers before committing to a narrative. In this case it mattered that the raw judge flag counts differ from the combined Phase I outcome categories, and that the final token score is a proxy for only a few opening tokens.
+- (lesson) Capture an intermediate frame as well as a resting frame. The first 3D render showed a hard edge around the gallery lighting and a caption detached from the plot. The final gallery uses continuous backdrop lighting, and the comparison keeps the chance and direction references next to its current score.
+- Verified the final build in Chromium, Firefox, and WebKit. Chromium exercised the complete sequence, including touch-width layout, pinning, dragging, filters, keyboard controls and reduced motion. Firefox and WebKit both rendered the 3D view and the forced flat fallback. A separate numerical replay checked the displayed claims. The leak check found zero matching eight-word runs across 3,000 Phase I texts.

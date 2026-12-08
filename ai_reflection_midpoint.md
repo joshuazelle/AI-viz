@@ -40,4 +40,12 @@ Secondly, without going through this preliminary work, reviewing the AI's work e
 
 # Phase 2 reflections on AI use
 
-TODO
+## AI-aided pair’s contribution
+
+Parallel AI reviews proposed comparing two readings of the same model state. We replayed the pair ranking from the stored measurements before using it. At block input 13, the learned direction put the judged refusal higher in 88.3% of comparisons and the logit lens did so in 33.8%. Matching on four recorded attributes left the reversal in place. The group can inspect that sensitivity check in the presentation.
+
+The first AI design treated each result as a chart on a slide. Adrian rejected the format. The redesign puts the same points on one plane and turns the camera, so the two rankings become visible through the interaction. The second version also made the unit change explicit. The opening sculpture uses one tile per prompt, and the model scene uses one point per pair of prompts.
+
+The most useful checks were independent calculations, tracing definitions back to the data, and looking at a frame during the animation. Those checks helped separate the raw judge flag from the combined Phase I outcome and the first-token proxy from the judgment of the whole reply. They also exposed a lighting edge and labels that were too far from the plot.
+
+The Phase II comparison with the human-only pair still belongs to the group. This section describes the AI-aided process and claims no findings about the other pair’s work.
