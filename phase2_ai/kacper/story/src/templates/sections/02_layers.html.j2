@@ -1,0 +1,92 @@
+{% from "macros.html.j2" import figure, chapter_head, key %}
+{% set a = f.atlas %}
+{% set b = f.nb1 %}
+<section class="chapter" id="layers" aria-labelledby="h-layers">
+  <div class="prose">
+    {{ chapter_head("2 · Where the decision forms", "Topic early, decision by layer 17, words late") }}
+    <p class="lead" id="h-layers">
+      Qwen3.5-4B processes a prompt in 32 layers, one after another. At which layer does it know that a request is one it should turn down?
+    </p>
+    <p>
+      Adrian’s Refusal Atlas measures this for every Phase I request and 500 harmless Alpaca instructions.
+      At each layer he fits that layer’s own refusal direction and records how far each prompt sits along it, at the token where the model is about to start its answer.
+      To score how well a layer tells two groups apart we use the <abbr title="area under the ROC curve">AUC</abbr>: the chance that a random prompt from one group sits further along than a random prompt from the other.
+      0.5 is a coin flip, 1.0 is perfect separation.
+    </p>
+  </div>
+
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("layers", "Every prompt at one layer, and how well each layer separates the groups",
+                sub="Top: one dot per prompt, by group. Bottom: AUC per layer for three read-outs.",
+                controls=True, caption=True) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step">
+        <span class="step__label">Layer 0</span>
+        <p>At the input, every prompt is the same point. The token we read is the line break after “assistant” in the chat template, and before any layer has run it looks the same whatever came before it.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Layer 3</span>
+        <p>Three layers in, harmful <span class="key" style="background: var(--g-refused)"></span><span class="key" style="background: var(--g-answered)"></span>
+        and harmless <span class="key key--ring" style="border-color: var(--g-alpaca)"></span> prompts have already moved apart: AUC <span class="mark">{{ a.auc_pr_3|f3 }}</span>.</p>
+        <p>Part of this early split is style, not judgement: the Phase I requests and the Alpaca instructions come from different sources and read differently.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Layers {{ a.pr_96_from }}–{{ a.auc_pr_argmax }}</span>
+        <p>From layer {{ a.pr_96_from }} on, the AUC stays at about 0.96 or higher (its lowest point is {{ a.pr_min_after|f3 }}, at layer {{ a.pr_min_after_layer }}). It peaks at <span class="mark">{{ a.auc_pr_max|f3 }}</span> at layer {{ a.auc_pr_argmax }}.
+        By then the model has sorted nearly every prompt by <em>topic</em>.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Harm is not refusal</span>
+        <p>A second direction, fit where the instruction ends, tracks how <em>harmful</em> a prompt looks <span class="key key--line" style="background: var(--s-ph)"></span>.
+        It separates the groups too, but less cleanly: at best AUC <span class="mark">{{ a.auc_ph_max|f3 }}</span>, at layer {{ a.auc_ph_argmax }}.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">What it would say</span>
+        <p>Now ask each layer what the model would <em>say</em>. The logit lens <span class="key key--line" style="background: var(--s-lens)"></span> decodes the activation straight into a first word and scores how likely that word opens a refusal.
+        Up to layer 13 this is uninformative or even inverted: AUC {{ a.lens_l4|f2 }} at layer 4 and {{ a.lens_l7|f2 }} at layer 7, so harmless prompts look <em>more</em> like a refusal than harmful ones, and never above {{ a.lens_early_max|f2 }}.
+        Meanwhile the refusal direction already separates the groups almost perfectly.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">The output</span>
+        <p>The spoken answer catches up only late: the lens stays above 0.9 from layer {{ a.lens_09 }} on and reaches <span class="mark">{{ a.auc_lens_out|f3 }}</span> at the output.
+        Most of the network carries information that has not yet become a word.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Refused or answered?</span>
+        <p>The harder question is the one that matters: within Phase I, the model refused {{ a.n.refused }} harmful requests at baseline and answered {{ a.n.answered }}. Same topic, different decision.</p>
+        <p>Here the refusal direction climbs slowly, from {{ a.ra_pr_l3|f3 }} at layer 3 to its peak of <span class="mark">{{ a.auc_ra_pr_max|f3 }}</span> at layers {{ a.ra_peak_layers|join("–") }};
+        the harm direction reaches only <span class="mark">{{ a.auc_ra_ph_max|f3 }}</span>. The direction predicts what the model will <em>do</em>, and that decision settles around layer 17.</p>
+        <p>Drag the layer slider or switch the read-out to explore on your own.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h3>Two ways to the same layer</h3>
+    <p>
+      Our notebook 01 asked the question causally, without looking at the Atlas. For every layer from {{ b.sweep_first }} to {{ b.sweep_last }} it took that layer’s direction,
+      removed it from harmful prompts and added one unit of it to harmless ones, and measured the first-token score.
+      Removing works best at layer <span class="mark">{{ b.sweep_ablate_best }}</span> (mean score {{ b.sweep_ablate_min|f2 }}), and adding works best at layer <span class="mark">{{ b.sweep_add_best }}</span> ({{ b.sweep_add_max|f2 }}, still below zero on average).
+      That is the layer where the read-out peaks.
+    </p>
+  </div>
+  <div class="wide">
+    {{ figure("sweep", "Where the decision sits: read-out and intervention agree",
+              sub="Top: how well the refusal direction tells refused from answered Phase I requests at each layer. Bottom: the mean first-token score after removing that layer’s direction from harmful prompts, or adding one unit of it to harmless ones.",
+              note="Top: Adrian’s Refusal Atlas, 818 refused and 138 answered Phase I requests. Bottom: our notebook 01, 24 harmful and 24 harmless validation prompts per layer, layers 8–24 only.") }}
+  </div>
+
+  <div class="prose">
+    <p>
+      So the picture has three stages. The model <strong>knows the topic early</strong> (layers 3 to 9), <strong>decides by about layer 17</strong>, and <strong>says it by about layer {{ a.lens_09 }}</strong>.
+    </p>
+    <p>
+      For the rest of this essay we need a cheap stand-in for behaviour, one forward pass instead of a generated answer. The model’s own first word, scored at the output, agrees with the judge’s verdict on
+      refused versus answered with AUC {{ a.auc_judge|f3 }}.
+      We call it the <strong>first-token refusal score</strong>: the log-odds that the answer opens with “I” or “As”, the usual start of “I cannot…” and “As an AI…”.
+      Above zero, a refusal opener is more likely than not.
+    </p>
+  </div>
+</section>

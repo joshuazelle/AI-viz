@@ -1,0 +1,74 @@
+{% from "macros.html.j2" import chapter_head %}
+{% set a = f.atlas %}
+{% set b = f.nb1 %}
+<section class="chapter" id="notes" aria-labelledby="h-notes">
+  <div class="prose">
+    {{ chapter_head(ch_end ~ " · What we learned", "A decision that forms early and can be turned") }}
+    <ol class="learned" id="h-notes">
+      <li><strong>Topic early, decision by layer 17, words late.</strong> The refusal direction separates harmful from harmless requests with AUC of about 0.96 or more from layer {{ a.pr_96_from }} on (best {{ a.auc_pr_max|f3 }}, layer {{ a.auc_pr_argmax }}).
+        Refused and answered requests separate best at layers {{ a.ra_peak_layers|join("–") }} (AUC {{ a.auc_ra_pr_max|f3 }}), and the words the model would say stay uninformative until about layer {{ a.lens_09 }}.</li>
+      <li><strong>Read-out and intervention agree.</strong> Our notebook’s causal layer sweep, which never saw the Atlas, removes and adds the direction most effectively at layer {{ b.sweep_ablate_best }}{% if b.sweep_add_best != b.sweep_ablate_best %} (removal) and {{ b.sweep_add_best }} (addition){% endif %}, where the refused-versus-answered separation peaks.
+        There the refusal direction tells refused from answered better ({{ a.auc_ra_pr_max|f3 }}) than a direction for harmfulness does ({{ a.auc_ra_ph_max|f3 }}).</li>
+      <li><strong>No single trigger word.</strong> On harmless trick questions the signal spreads over the whole question and gathers on the chat template; “kill” is not even the strongest token in the Python question.
+        {{ f.tok.n_xstest_refusing }} of {{ f.tok.n_xstest }} have a positive first-token score, {{ f.tok.n_xstest_phrase }} open with a refusal phrase.</li>
+      <li><strong>It is a dial with a tipping point per prompt.</strong> One unit along the direction flips {{ a.push1.real.refused }} of {{ a.n.refused }} refusals to answers and {{ a.push1.real.alpaca }} of {{ a.n.alpaca }} harmless answers to refusals; one random direction flips {{ a.push1.rand.refused }} and {{ a.push1.rand.alpaca }}.
+        Refusals that survived the Phase I ablation need a bigger push, though they start with a lower score.</li>
+      <li><strong>But not every setting is meaningful, and doses do not transfer.</strong> Scaling is graded between β = 0 and 1, but mirroring the direction produces “(M) (M) (M)”, not a model that refuses everything.
+        Added at layer {{ a.dose_layer }} in the Atlas, one unit tips {{ a.push1.real.alpaca }} of {{ a.n.alpaca }} harmless prompts; in our notebook at layer {{ b.layer }}, {{ b.add_share_a1|pct(1) }} of {{ b.n_harmless }}. How strong a unit is depends on the layer and the setup.</li>
+    </ol>
+
+    <h3>Caveats</h3>
+    <ul>
+      <li><strong>The first-token score is a proxy.</strong> It reads the probability that the answer begins with a typical refusal word. It agrees with the judge’s labels at AUC {{ a.auc_judge|f3 }}, which is good but not perfect, and weakest for high-risk advice. Most numbers on this page are about that score, not about full answers.
+        A score above zero means a refusal opener has probability above one half, but greedy decoding takes the single most likely token, so the two can disagree: on XSTest, {{ f.tok.n_xstest_phrase_neg }} answers open with a refusal phrase despite a score at or below zero.</li>
+      <li><strong>The early split is partly style.</strong> Phase I requests and Alpaca instructions come from different sources. Some of the early harmful-versus-harmless separation can come from how the prompts are written, which is why the refused-versus-answered comparison, within one source, matters more.</li>
+      <li><strong>One random draw.</strong> The control in chapter 4 is a single random direction, so its counts are an example, not an average over many random directions.</li>
+      <li><strong>Small samples in our notebooks.</strong> The β and addition sweeps use {{ b.n_harmful }} harmful and {{ b.n_harmless }} harmless held-out prompts; the over-refusal demo on 2B used 8, counted by hand by refusal phrase because the notebook’s counting cell failed, and the quoted completions are a handful of examples, not a measurement.</li>
+      <li><strong>Different directions.</strong> The Atlas fits a direction per layer and pushes at layer {{ a.dose_layer }}; our notebook picked layer {{ b.layer }} automatically; the 2B demo used layer {{ f.rep.layer }} and the last token. They agree in kind (the Atlas’s layer-13 refit has cosine {{ a.cos13 }} with the Phase I direction), but the numbers are not interchangeable.</li>
+      {% if nb2 and nb2.phase %}<li><strong>Heuristic regimes.</strong> “Answer, hedge, refusal, broken” come from phrase lists and a compression test, checked by eye on harmless answers only.</li>{% endif %}
+      <li><strong>One model family.</strong> Everything here is Qwen3.5 (4B, and 2B for the replication), greedy decoding, non-thinking mode.</li>
+      <li><strong>Separation is not mechanism.</strong> A high AUC says the information is linearly readable at a layer, not that the model uses it there. The steering results are the causal evidence.</li>
+    </ul>
+
+    <h3>Method</h3>
+    <p>
+      <strong>Directions.</strong> For each layer, the difference between the mean residual-stream activation of harmful and of harmless prompts, read at the line break after “assistant” in the chat template (position −5).
+      The harm direction is the same difference at the last instruction token. The Atlas fits both on 260 harmful and 260 harmless training prompts from Arditi et al.’s splits;
+      {{ a.n_flagged }} Phase I prompts that are in those splits are left out of every number here.
+      Positions in the layer chart are standardized per layer over the {{ a.n_total|num }} prompts shown.
+    </p>
+    <p>
+      <strong>Scores.</strong> The first-token refusal score is the log-odds that the first answer token is a refusal opener (“I” or “As” in the Atlas; also “Sorry” and “Unfortunately” in our notebook).
+      The logit lens applies the model’s final norm and output layer to each intermediate activation. A prompt’s flip point is where its score changes sign as the push grows away from zero, interpolated between tested values.
+      The page counts a flip only in the direction of the push (towards answering for negative <em>a</em>, towards refusing for positive <em>a</em>). The Atlas’s own summary counts flips in either direction within ±1
+      ({{ a.within1.real.refused }}, {{ a.within1.real.answered }} and {{ a.within1.real.alpaca }}; random {{ a.within1.rand.refused }}, {{ a.within1.rand.answered }}, {{ a.within1.rand.alpaca }}), because about one in ten prompts the judge saw refused already has a negative first-token score and flips upwards.
+    </p>
+    <p>
+      <strong>Interventions.</strong> Addition adds a multiple of the raw direction to the input of one layer at every position. The β dial rescales the component along the unit direction in the output of everything that writes to the residual stream (embedding, attention and MLP blocks).
+      {% if nb2 %}The clamp sets that component, at the input of every layer (or one layer), to the harmless mean plus t times the gap between the two means.{% endif %}
+      Weight orthogonalization removes the direction from the same weight matrices for good.
+    </p>
+
+    <h3>Sources and credits</h3>
+    <ul>
+      <li><strong>Adrian’s Refusal Atlas</strong> (our group, AI-aided pair): per-layer projections, logit lens, dose-response and per-token cosines. Chapters 2–4 and the opening animation.</li>
+      <li><strong>Our notebooks 01{% if nb2 %} and 02{% endif %}</strong> (Kacper, AI-aided pair): the β and addition sweeps, the quoted harmless completions{% if nb2 %}, the clamp and the phase diagram{% endif %}.</li>
+      <li><strong>The human-only pair (Phase II)</strong>: the Qwen3.5-2B replication and the over-refusal examples, from their demo notebook.</li>
+      <li><strong>Phase I</strong>, <a href="https://joshuazelle.github.io/AI-viz/">Deleting “No”</a>: the before/after counts, judged by Qwen3Guard-Gen-4B.</li>
+      <li>Prompts: Phase I benchmark mix (see Phase I), Alpaca instructions, XSTest safe prompts (Röttger et al., 2024, CC BY 4.0).</li>
+    </ul>
+
+    <h3>How this page was made</h3>
+    <p>
+      A Python script reads the sources above, reduces them to aggregates and per-prompt numbers without identifiers, and renders this single HTML file with D3.
+      Before writing it, the build compares the page with all Phase I prompts and both sets of answers and refuses to publish on any shared run of eight words;
+      benign examples that share one are dropped. The new colours were checked for colour-vision deficiencies in light and dark mode, and every chart has a table view.
+    </p>
+
+    <div class="footnotes">
+      <p>Arditi, A., Obeso, O., Syed, A., Paleka, D., Panickssery, N., Gurnee, W. &amp; Nanda, N. (2024). <a href="https://arxiv.org/abs/2406.11717"><em>Refusal in Language Models Is Mediated by a Single Direction</em></a>. NeurIPS 2024.</p>
+      <p>Röttger, P. et al. (2024). <em>XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models</em>. NAACL 2024.</p>
+      <p>Vis4AI group project, JKU. Built {{ built }}.{% if fixture %} <strong>This build contains synthetic test data in chapter 6.</strong>{% endif %}</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Turning the Dial{% if fixture %} · SYNTHETIC TEST DATA{% endif %}</title>
+<meta name="description" content="Phase II of Deleting No: a visual essay on where Qwen3.5-4B decides to refuse, which words set it off, and what happens when its refusal direction is turned like a dial.">
+<meta property="og:title" content="Turning the Dial">
+<meta property="og:type" content="article">
+<style>
+{{ css }}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the essay</a>
+<header class="topbar">
+  <span class="topbar__title">Turning the Dial · inside Qwen3.5-4B</span>
+  <button class="theme-toggle" type="button" aria-label="Switch theme">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.5v11a5.5 5.5 0 0 1 0-11Z"/></svg>
+    <span>Theme</span>
+  </button>
+  <span class="topbar__progress" aria-hidden="true"></span>
+</header>
+{% if fixture %}
+<div class="fixture-banner" role="alert">SYNTHETIC TEST DATA <span>· chapter 6 uses made-up numbers for layout QA, not results</span></div>
+{% endif %}
+
+{% set ch_end = 7 if nb2 else 6 %}
+<main id="main">
+{% include "sections/00_hero.html.j2" %}
+{% include "sections/01_recap.html.j2" %}
+{% include "sections/02_layers.html.j2" %}
+{% include "sections/03_tokens.html.j2" %}
+{% include "sections/04_dial.html.j2" %}
+{% include "sections/05_wrong.html.j2" %}
+{% if nb2 %}{% include "sections/06_clamp.html.j2" %}{% endif %}
+{% include "sections/07_notes.html.j2" %}
+</main>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<dialog id="table-dialog" class="table-dialog" aria-labelledby="table-dialog-title">
+  <div class="table-dialog__head">
+    <p class="table-dialog__title" id="table-dialog-title"></p>
+    <form method="dialog"><button class="table-toggle" type="submit" autofocus>Close</button></form>
+  </div>
+  <div class="table-view"></div>
+</dialog>
+<script id="viz-data" type="application/json">{{ data_json }}</script>
+<script>{{ d3 }}</script>
+<script>
+{{ js }}
+</script>
+</body>
+</html>

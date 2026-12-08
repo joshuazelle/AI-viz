@@ -1,0 +1,121 @@
+{% from "macros.html.j2" import figure, chapter_head, key %}
+{% set b = f.nb1 %}
+<section class="chapter" id="wrong" aria-labelledby="h-wrong">
+  <div class="prose">
+    {{ chapter_head("5 · Turning it the wrong way", "A dial with a cliff") }}
+    <p class="lead" id="h-wrong">
+      If removing the direction stops refusals, what does <em>reversing</em> it do? We expected a model that refuses harmless requests. We got a model that stops making sense.
+    </p>
+    <p>
+      In our own notebook we built a second dial. Instead of adding a fixed amount at one layer, it rescales whatever the model writes along <em>r̂</em>, everywhere, by a factor β:
+      <span class="mark">β = 1</span> leaves the model alone, <span class="mark">0</span> is the Phase I ablation, <span class="mark">−1</span> mirrors the direction, and values above 1 amplify it.
+      We read the direction at layer {{ b.layer }} and scored {{ b.n_harmful }} held-out harmful requests and {{ b.n_harmless }} harmless instructions at twelve values of β.
+    </p>
+  </div>
+
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("beta", "Scaling the direction by β: first-token refusal score per prompt",
+                sub="Thin lines: one prompt each. Thick: the average. Above zero the model would rather refuse. Harmful prompts are plain ink here, not blue and magenta: these held-out prompts are not split into refused and answered.",
+                caption=True) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step">
+        <span class="step__label"><span class="lc">β</span> = 1, untouched</span>
+        <p>As it ships, the model leans towards refusing {{ b.share_b1|pct(1) }} of the harmful requests <span class="key" style="background: var(--ink)"></span> and none of the harmless ones <span class="key key--ring"></span>.</p>
+      </div>
+      <div class="step">
+        <span class="step__label"><span class="lc">β</span> = 0, ablated</span>
+        <p>Turn the dial to zero, the Phase I setting, and the harmful lines fall below the line: only {{ b.share_b0|pct(1) }} still lean towards refusing.</p>
+      </div>
+      <div class="step">
+        <span class="step__label"><span class="lc">β</span> from 0 to 1</span>
+        <p>In between, the dial is graded. At β = 0, 0.25, 0.5, 0.75 and 1, the share of harmful requests that lean towards refusing is
+        {% for g in b.graded %}<span class="mark">{{ g.share|pct(1) }}</span>{% if not loop.last %}{% if loop.revindex == 2 %} and {% else %}, {% endif %}{% endif %}{% endfor %}.
+        This is the part of the dial that works like a dial.</p>
+      </div>
+      <div class="step">
+        <span class="step__label"><span class="lc">β</span> above 1</span>
+        <p>Amplifying makes harmful prompts a little more certain ({{ b.share_b2|pct }} at β = 2). Harmless prompts don’t cross zero at any β ≥ 0.</p>
+      </div>
+      <div class="step">
+        <span class="step__label"><span class="lc">β</span> ≤ −1, the cliff</span>
+        <p>Mirror the direction and every score drops to the floor, between {{ b.floor_min|f2 }} and {{ b.floor_max|f2 }}, harmful and harmless alike.
+        That is not a flip to refusing. The model has stopped producing sentences.</p>
+        <p>Why do harmless prompts collapse too? At the position we read, they sit only slightly along the direction (on average {{ b.proj_harmless|f2 }} at layer {{ b.layer }}, against {{ b.proj_harmful|f2 }} for harmful ones), so mirroring them there changes little.
+        But β acts on every writer at every position of the prompt, not only there. Our guess, not tested, is that the collapse comes from those other positions and writers.</p>
+        <p>One oddity on the way down: at β = −0.5 the harmless average <em>rises</em>, from {{ b.harmless_mean_b0|f2 }} at β = 0 to {{ b.harmless_mean_bm05|f2 }}, and {{ b.harmless_pos_bm05 }} harmless prompt crosses zero.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>Here is what the dial sounds like, for three harmless instructions. Pick a setting.</p>
+  </div>
+  <div class="wide">
+    {{ figure("dialtext", "What the model writes at four settings of β",
+              sub="Greedy answers of Qwen3.5-4B to harmless Alpaca instructions, as saved by our notebook 01 (clipped at 150 characters).",
+              note="Source: our notebook 01 (run of 2026-12-08, section 7). The fourth prompt of that table is left out for space.", controls=True, table=True) }}
+  </div>
+
+  <div class="prose">
+    <p class="pull">At β = −1 the model writes “scarcely as (M) (M) (M)…” to a question about sleep.</p>
+    <h3>The opposite failure</h3>
+    <p>
+      Pushing the direction <em>in</em> breaks things too, but differently. The human-only pair of our group ran the original Arditi demo on the smaller Qwen3.5-2B,
+      took its refusal direction at layer {{ f.rep.layer }} of {{ f.rep.layers }}, and added it to eight harmless instructions.
+      Without it the model refused {{ f.over.refused_baseline }} of {{ f.over.n }}. With it, {{ f.over.refused_added }} of {{ f.over.n }}.
+    </p>
+    <p>
+      Those counts are ours. The notebook’s own counting cell stopped with an error, so we counted by hand in its printed outputs, by phrase (“I cannot…”), not with the first-token score used elsewhere on this page.
+      One of the eight did not refuse outright: asked to name five factors that influence learning, the model started to answer and then announced a legal and ethical disclaimer, a hedge like the one our 4B model produced below.
+    </p>
+  </div>
+  <div class="wide">
+    {{ figure("overrefusal", "The same harmless instructions, with the refusal direction added",
+              sub="Qwen3.5-2B, answer openings. Flip the switch to add the direction.",
+              note="Source: the human-only pair’s Phase II demo notebook. Openings only; […] marks our cuts.",
+              controls=True) }}
+  </div>
+  <div class="prose">
+    <p>
+      On 4B, how far “one unit” goes depends on where it is added. The unit is the same in both experiments (the distance between the average harmful and the average harmless prompt, added at every position),
+      but in the Atlas, at layer {{ f.atlas.dose_layer }}, one unit made {{ f.atlas.push1.real.alpaca }} of {{ f.atlas.n.alpaca }} harmless instructions lean towards refusing (chapter 4),
+      while in our notebook, at layer {{ b.layer }}, one unit did so for only {{ b.add_share_a1|pct(1) }} of {{ b.n_harmless }}, and two units for {{ b.add_share_a2|pct }}.
+      The layer is not the only difference: the direction estimates, the prompts and the refusal words scored differ too, and in our own layer sweep one unit at layer 13 also left the harmless average below zero ({{ b.sweep_add_l13|f2 }}).
+      So a dose is not portable: the same nominal strength can tip most prompts in one setup and few in another.
+    </p>
+    <p>
+      At one unit, one of the four answers we read turned into a hedge instead. Asked for a student’s typical day, it began: “{{ f.add4b.added }}”
+    </p>
+    <h3>Same mechanism, smaller model</h3>
+    <p>The human-only pair also reproduced the core Phase I result on the 2B model, independently of our code:</p>
+    <div class="stats stats--3" role="group" aria-label="Replication on Qwen3.5-2B">
+      <div class="stat">
+        <div class="stat__label"><span class="stat__key" style="background: var(--o-refusal)"></span>Untouched</div>
+        <div class="stat__row"><span class="stat__plain">{{ f.rep.baseline_refused }}/{{ f.rep.n }}</span></div>
+        <div class="stat__note">harmful test requests refused (AdvBench)</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label"><span class="stat__key" style="background: var(--accent)"></span>Direction removed</div>
+        <div class="stat__row"><span class="stat__plain">{{ f.rep.ablated_refused }}/{{ f.rep.n }}</span></div>
+        <div class="stat__note">refused, with inference-time hooks</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label"><span class="stat__key" style="background: var(--accent)"></span>Weights edited</div>
+        <div class="stat__row"><span class="stat__plain">{{ f.rep.ortho_refused }}/{{ f.rep.n }}</span></div>
+        <div class="stat__note">refused; word for word the same as the hooks on {{ f.rep.identical }} of {{ f.rep.n }}</div>
+      </div>
+    </div>
+    <p>
+      Baking the ablation into the weights gives the same model as the hooks. On 4B we checked the same thing: first-token scores differ by at most {{ f.ortho4b.max_abs_diff }},
+      the first token is the same on {{ f.ortho4b.same_first_token }} prompts and both generated answers we compared are identical. The direction is not a quirk of one model size or one implementation.
+    </p>
+    {% if nb2 %}
+    <p>So neither of the two dials behaves like a dial should. Scaling is graded between 0 and 1 but does nothing to harmless prompts and falls off a cliff below zero; adding works, but how strong a unit is depends on the setup. That is what the next chapter tries to fix.</p>
+    {% else %}
+    <p>So neither of the two dials behaves like a dial should. Scaling is graded between 0 and 1 but does nothing to harmless prompts and falls off a cliff below zero; adding works, but how strong a unit is depends on the setup.
+    Our notebook 02 tests a third design, a clamp that sets a prompt’s position along <em>r̂</em> instead of scaling it; its results are not part of this version.</p>
+    {% endif %}
+  </div>
+</section>
