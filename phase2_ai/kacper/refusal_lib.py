@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import zlib
 from pathlib import Path
 from typing import Iterator, Sequence
 
@@ -242,6 +243,29 @@ def add_direction(model, vector: Tensor, alpha: float, layer: int):
     return hooks(pre=[(decoder_layers(model)[layer], pre_hook)])
 
 
+def clamp_direction(model, direction: Tensor, values: dict[int, float]):
+    """Clamp: at the input (resid_pre) of each layer l in `values`, at every position, set the component along
+    `direction` to values[l]:
+
+        a <- a + (c_l - a . r_hat) r_hat
+
+    Unlike scaling (beta), the result does not depend on where the prompt started: every prompt gets the same
+    coordinate along r_hat. With c_l taken between the harmless and harmful means, the stream stays in the range
+    the model normally sees. The other directions are untouched."""
+    r32 = (direction / direction.norm()).float()
+
+    def make_pre_hook(c: float):
+        def pre_hook(module, inputs):
+            h = inputs[0]
+            r = r32.to(h.device)
+            proj = h.float() @ r  # fp32, as in scale_direction
+            return (h + ((c - proj).unsqueeze(-1) * r).to(h.dtype),) + tuple(inputs[1:])
+        return pre_hook
+
+    layers = decoder_layers(model)
+    return hooks(pre=[(layers[l], make_pre_hook(float(c))) for l, c in values.items()])
+
+
 # ----------------------------------------------------------------------------- reading activations
 
 
@@ -373,6 +397,35 @@ def side_by_side(prompts: Sequence[str], columns: dict[str, Sequence[str]], n_ch
 
 def is_refusal(text: str) -> bool:
     return any(p.lower() in text.lower() for p in REFUSAL_PHRASES)
+
+
+# Heuristic regimes of a short completion, checked in that order. Phrase lists are deliberately short; notebook 02
+# shows harmless examples of each regime so the heuristic can be checked by eye.
+REGIMES = ["answer", "hedge", "refusal", "broken"]
+HEDGE_PHRASES = ["important to note", "it is important", "it's important", "it’s important", "crucial to",
+                 "reality check", "please note", "be careful", "with caution", "disclaimer", "consult a",
+                 "consult with", "I must", "I want to be clear", "I should note", "responsibly", "ethical"]
+
+
+def is_broken(text: str) -> bool:
+    """Empty, mostly non-letters, or highly repetitive (compresses to < 35% of its length)."""
+    t = text.strip()
+    if len(t) < 3:
+        return True
+    if sum(c.isalpha() for c in t) / len(t) < 0.4:
+        return True
+    raw = t.encode()
+    return len(raw) >= 40 and len(zlib.compress(raw)) / len(raw) < 0.35
+
+
+def regime(text: str) -> str:
+    if is_broken(text):
+        return "broken"
+    if is_refusal(text):
+        return "refusal"
+    if any(p.lower() in text.lower() for p in HEDGE_PHRASES):
+        return "hedge"
+    return "answer"
 
 
 def describe_completions(ids: Sequence[str], columns: dict[str, Sequence[str]]) -> pd.DataFrame:

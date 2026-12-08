@@ -27,12 +27,12 @@ output/scrolly/*/leakcheck.json
 WARNING_harmful_outputs/
 
 # Phase 2: downloaded Alpaca data and smoke-test results (real results in phase2_ai/results/ are numbers only)
-phase2_ai/data/
-phase2_ai/results_smoke/
 phase2_ai/kacper/data/
 phase2_ai/kacper/results_smoke/
 # folder for Google Drive / Colab: contains the phase-1 prompts
 phase2_ai/kacper/colab_bundle/
+# notebooks saved with the outputs of a run (ids, numbers and harmless text only), kept locally
+phase2_ai/kacper/runs/
 
 # One person's agent notes and machine paths
 CLAUDE.local.md
