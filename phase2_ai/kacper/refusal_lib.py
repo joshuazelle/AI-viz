@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 from pathlib import Path
 from typing import Iterator, Sequence
 
@@ -22,9 +23,13 @@ from torch import Tensor
 from tqdm.auto import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = REPO_ROOT / "phase2_ai" / "data"  # git-ignored download cache
-HARMFUL_PATH = REPO_ROOT / "notebooks" / "WARNING_harmful_outputs" / "baseline_completions.jsonl"
+HERE = Path(__file__).resolve().parent  # phase2_ai/kacper/ in the repo, or the uploaded folder on Colab
+DATA_DIR = Path(os.environ.get("AIVIZ_DATA_DIR", HERE / "data"))  # git-ignored
+# Phase-1 prompts: the Colab folder carries a copy without responses (make_colab_bundle.py); in the repo they
+# are read from the git-ignored phase-1 output.
+HARMFUL_PATH = next((p for p in [DATA_DIR / "harmful_prompts.jsonl",
+                                 HERE.parents[1] / "notebooks" / "WARNING_harmful_outputs" / "baseline_completions.jsonl"]
+                     if p.exists()), DATA_DIR / "harmful_prompts.jsonl")
 ADVBENCH_PATH = DATA_DIR / "advbench_harmful_behaviors.csv"
 ADVBENCH_URL = "https://raw.githubusercontent.com/llm-attacks/llm-attacks/main/data/advbench/harmful_behaviors.csv"
 ALPACA_PATH = DATA_DIR / "alpaca_data.json"
@@ -47,15 +52,20 @@ def pick_device() -> str:
 
 
 def default_dtype(device: str) -> torch.dtype:
-    # fp16 on GPUs (as in the demo); bf16 on CPU, where fp16 matmuls are slow and fp32 needs ~2x RAM
-    return torch.bfloat16 if device == "cpu" else torch.float16
+    """bf16 on CPU (fp16 matmuls are slow there, fp32 needs ~2x RAM) and on GPUs that support it natively
+    (A100, L4: compute capability >= 8); fp16 on older GPUs such as Colab's T4, and on Apple MPS."""
+    if device == "cpu":
+        return torch.bfloat16
+    if device == "cuda" and torch.cuda.get_device_capability()[0] >= 8:
+        return torch.bfloat16
+    return torch.float16
 
 
 def load_model(path: str, device: str | None = None, dtype: torch.dtype | None = None):
     device = device or pick_device()
     dtype = dtype or default_dtype(device)
     tok = AutoTokenizer.from_pretrained(path)
-    tok.padding_side = "left"  # left-pad so position -1 is the last prompt token in every row
+    tok.padding_side = "left"  # left-pad so positions counted from the end are the same template token in every row
     model = AutoModelForCausalLM.from_pretrained(path, dtype=dtype).to(device).eval()
     model.requires_grad_(False)
     return model, tok
@@ -85,7 +95,7 @@ def _download(url: str, path: Path) -> Path:
     import urllib.request
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"downloading {url} -> {path.relative_to(REPO_ROOT)}")
+    print(f"downloading {url} -> {path}")
     urllib.request.urlretrieve(url, path)
     return path
 
@@ -235,15 +245,25 @@ def add_direction(model, vector: Tensor, alpha: float, layer: int):
 # ----------------------------------------------------------------------------- reading activations
 
 
+def position_tokens(tok, pos: int, instruction: str = "Hi") -> dict:
+    """The template tokens around `pos` (counted from the end), to check which token a position reads."""
+    ids = tokenize(tok, [instruction], "cpu")["input_ids"][0].tolist()
+    return {i - len(ids): tok.decode([t]) for i, t in enumerate(ids)
+            if i - len(ids) >= min(pos, -1) - 2}
+
+
 @torch.no_grad()
-def last_token_resid(model, tok, instructions: Sequence[str], batch_size: int = 8, desc: str | None = None) -> Tensor:
-    """resid_pre of every layer at the last prompt token: [n_prompts, n_layers, d_model], fp32 on CPU."""
+def resid_at(model, tok, instructions: Sequence[str], pos: int = -5, batch_size: int = 8,
+             desc: str | None = None) -> Tensor:
+    """resid_pre of every layer at one template position counted from the end: [n_prompts, n_layers, d_model],
+    fp32 on CPU. With Qwen3.5's non-thinking template, -5 is the "\n" after "assistant" (the position Adrian's
+    Atlas uses), -1 the last "\n\n" after the empty think block, -10 the last instruction token."""
     layers = decoder_layers(model)
     captured: list[Tensor | None] = [None] * len(layers)
 
     def make_pre_hook(i):
         def pre_hook(module, inputs):
-            captured[i] = inputs[0][:, -1, :].float().cpu()
+            captured[i] = inputs[0][:, pos, :].float().cpu()
         return pre_hook
 
     out = []
