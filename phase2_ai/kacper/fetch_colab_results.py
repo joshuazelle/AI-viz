@@ -2,7 +2,7 @@
 
     uv run python phase2_ai/kacper/fetch_colab_results.py [notebook]
 
-The last cell of colab_bundle/01_refusal_direction_colab.ipynb packs results/<model>/ (numbers only) into its
+The cell after the export in colab_bundle/01_refusal_direction_colab.ipynb packs results/<model>/ (numbers only) into its
 output; save the notebook in VS Code first, then run this.
 """
 

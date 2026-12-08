@@ -17,7 +17,7 @@
 **From VS Code (Google Colab extension), no Drive needed:**
 1. Open `phase2_ai/kacper/colab_bundle/01_refusal_direction_colab.ipynb`, then *Select Kernel* → *Colab* → a new server with a GPU (a T4 is enough for 4B; A100 and L4 use bf16). TPUs are not supported.
 2. Run all. The first cell unpacks the code and prompts packed into it to `/content/kacper/` and installs a current `transformers`; Alpaca and the model are downloaded on the Colab machine.
-3. Save the notebook. Its last cell packed `results/<model>/` (numbers only) into its output; `uv run python phase2_ai/kacper/fetch_colab_results.py` copies them into `phase2_ai/kacper/results/`.
+3. Save the notebook. The cell after the export (section 8) packed `results/<model>/` (numbers only) into its output; `uv run python phase2_ai/kacper/fetch_colab_results.py` copies them into `phase2_ai/kacper/results/`.
 
 `drive.mount()` does not work from VS Code: it needs a sign-in popup that the extension cannot show.
 

@@ -6,7 +6,7 @@ Writes phase2_ai/kacper/colab_bundle/ (git-ignored, because it contains the phas
 
     01_refusal_direction_colab.ipynb   For VS Code + the Colab extension (no Drive needed). Its first cell carries
                                        refusal_lib.py and the phase-1 prompts (responses dropped) and unpacks them on
-                                       the Colab machine; Alpaca is downloaded there. Its last cell packs the results
+                                       the Colab machine; Alpaca is downloaded there. The cell after the export packs the results
                                        into the notebook's outputs: save the notebook, then run
                                        fetch_colab_results.py to copy them into results/.
     refusal_lib.py, *.ipynb, data/     For Colab in the browser: upload the folder's contents to MyDrive/AIVIZ/kacper/.
