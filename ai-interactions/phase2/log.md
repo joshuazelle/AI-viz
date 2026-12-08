@@ -33,3 +33,11 @@ Adrian asked to prototype the paired outcome idea with a new visual direction an
 
 - "prototype it for me. make it really pretty. do not make it look like stock ai-design, but something actually interesting, so new visual direction, u know. think neal.fun!" → AI: prototyped the prior paired-outcomes proposal as a playful print-style comparison with one transformation → we: open for review.
 - (failure) A narrow layout let two neighboring outcome labels touch. The final prototype uses the Phase I term “Borderline” at narrow widths, and the browser check verifies the labels fit.
+
+## Session: After the refusal (Adrian, Codex)
+
+Adrian asked for an original animated talk with The Last Boring Slide as a reference and wanted more depth than the opening findings. Codex built an eight-scene talk that keeps the same prompt tiles across the later outcomes, the help-related word matches, the original-model projection, and a random-direction control. The local export reproduced 38 of 41 matched comparisons for self-harm, 26 of 29 for high-risk advice, and 56 versus 2 opening-score crossings among 86 prompts for the fitted and random directions. The matched comparisons reuse prompts. The opening-score experiment concerns the first token. The talk is open for review.
+
+- "MAKE A VERSION OF THE LAST BORING SLIDE, FOR THIS." and "like, not a copy, but a similar vibe." → AI: reused the prompt tiles as the recurring visual in a new full-screen sequence with keyboard controls and optional playback → we: open for review.
+- "and the talk should not just follow those, but dig deeper and all." → AI: added a fixed-layer comparison within source, severity, and attack style, plus a separate first-token check against an equal-length random direction → we: open for review.
+- (failure) The text leak check flagged two shared runs in an ordinary flex layout declaration. The talk now uses the app’s Tailwind classes for that layout. The unchanged check found zero shared runs.

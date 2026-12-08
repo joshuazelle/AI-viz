@@ -27,6 +27,8 @@ pnpm dev          # or: pnpm build, then serve dist/ with a static server
 
 Open `?view=refusal` on the same server to try **What replaced the refusal?** The prototype follows 149 paired cases from the Phase I judge outcomes to the original model's layer-13 harm score. It uses the checked-in, anonymous `data/refusal-pairs.json`. To regenerate that file from the original local Phase I evaluations, run `uv run pipeline/export_refusal_pairs.py --phase1 <folder with baseline_evaluations.json and ablation_evaluations.json>` from `phase2_ai/adrian/`.
 
+Open `?view=talk` for **After the refusal**, an eight-scene animated talk with arrow-key navigation and optional autoplay. It adds a within-benchmark comparison of harm scores and a random-direction control for the first-token score. Both use the same anonymous export.
+
 ## Rebuild the data
 
 This needs the Phase I prompts and judge labels (private, not in the repository) and the `dataset/splits` folder of [Arditi et al.'s repository](https://github.com/andyrdt/refusal_direction). It downloads Qwen3.5-4B; on an Apple M-series GPU the Atlas takes about an hour and the tokens about 45 minutes. Without `--phase1`, `tokens.py` writes only the public benign files.

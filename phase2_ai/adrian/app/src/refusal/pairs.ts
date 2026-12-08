@@ -23,10 +23,12 @@ export const groups = categories.map((category) => {
     count: row.cases.length,
     helpBefore: row.help_before,
     helpAfter: row.help_after,
+    matchedPairs: row.matched_pairs,
+    matchedWins: row.matched_wins,
     outcomes: outcomes.map((outcome) => ({
       ...outcome,
       cases: row.cases.flatMap((item, index) =>
-        item.outcome === outcome.id ? [{ key: `${category.id}-${index}`, score: item.score }] : [],
+        item.outcome === outcome.id ? [{ ...item, key: `${category.id}-${index}` }] : [],
       ),
     })),
   }
