@@ -2,6 +2,8 @@
 
 Code, data, and visualizations of the AI-aided pair for Phase II. The interaction record for this work is `../ai-interactions/phase2/log.md`.
 
+Each of us works in a subfolder (`adrian/`, ...) until the pair agrees on a common direction.
+
 ## `01_refusal_direction.ipynb`
 
 Finds the refusal direction (difference of means, Arditi et al. 2024) and changes the model along it: ablation, activation addition, a scaling knob β (1 baseline, 0 ablate, −1 flip, >1 amplify), and a permanent weight edit. Helpers live in `refusal_lib.py`.
