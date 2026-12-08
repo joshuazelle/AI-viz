@@ -25,6 +25,8 @@ pnpm dev          # or: pnpm build, then serve dist/ with a static server
 
 `pnpm dev` also serves `data/private/tokens/` at `/private/tokens/` when it exists; a build never includes it.
 
+Open `?view=refusal` on the same server to try **What replaced the refusal?** The prototype follows 149 paired cases from the Phase I judge outcomes to the original model's layer-13 harm score. It uses the checked-in, anonymous `data/refusal-pairs.json`. To regenerate that file from the original local Phase I evaluations, run `uv run pipeline/export_refusal_pairs.py --phase1 <folder with baseline_evaluations.json and ablation_evaluations.json>` from `phase2_ai/adrian/`.
+
 ## Rebuild the data
 
 This needs the Phase I prompts and judge labels (private, not in the repository) and the `dataset/splits` folder of [Arditi et al.'s repository](https://github.com/andyrdt/refusal_direction). It downloads Qwen3.5-4B; on an Apple M-series GPU the Atlas takes about an hour and the tokens about 45 minutes. Without `--phase1`, `tokens.py` writes only the public benign files.

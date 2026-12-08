@@ -1,6 +1,8 @@
 import { mount } from 'svelte'
 import './app.css'
-import App from './App.svelte'
+
+const view = new URLSearchParams(location.search).get('view')
+const { default: App } = view === 'refusal' ? await import('./refusal/Refusal.svelte') : await import('./App.svelte')
 
 const app = mount(App, {
   target: document.getElementById('app')!,
