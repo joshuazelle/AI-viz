@@ -31,7 +31,7 @@ An interactive page that shows, for every prompt of the Phase I set, what Qwen3.
 
 ## Out of scope
 
-- Thinking mode; the 2B model of the human-only pair (a cross-size check may follow if the group agrees).
+- Thinking mode.
 - Live model in the browser.
 
 ## Edge cases
