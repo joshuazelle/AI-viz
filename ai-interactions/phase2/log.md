@@ -102,3 +102,19 @@ Notebook 02 did not run: the Colab kernel crashed while loading the model, and K
 
   The AI checked one claim that the agents could not check without reading prompt text, by comparing hashed endings of each prompt and printing only counts. All 30 prefix-injection prompts end in the same 6 words, so their harm reading is a fixed-token artefact. Fiction-framed prompts have 29 different endings out of 30, so their result is not.
 - "b1 is good for intro, a1 is kinda clear but mby interesting, a2 is good, c1 could be interesting, d2 leave out, a3 leave, b3d3 can mby be connected to the c1 story, rest is clear----- story is good can we now make a full scroll story of what we have, so start with what we ended in phase 1 then what we did in the 01 notebook (might be some overlap so skip that just the interesting vis) and then with our new 4 figures" → AI: rebuild the story page in three parts. (1) Where Phase I ended: Phase I counts and the direction sketch. (2) Notebook 01: where the dial works (causal layer sweep), pushing harmless prompts into refusal, and turning β too far breaks the model. (3) The new figures: B01 → A01 → A02 → the refusal and harm arrows only partly overlap and turn through the layers (D03 with B03) → C01. Short guiding titles and subtitles instead of prose. The chapters on the Atlas layers, tokens, over-refusal and the clamp leave the page → we: the figure choice as stated by Kacper (B01, A01, A02, C01 in; D02 and A03 out; B03/D03 linked to C01), the structure as proposed.
+- Story page rebuilt (`phase2_ai/kacper/story/`) by one agent in the agreed structure:
+  - Hero: the Atlas flow of 1,456 prompts through 32 layers.
+  - Phase I recap with the direction sketch.
+  - Notebook 01: layer sweep, dose, β cliff with text examples.
+  - Five new figures: B01, A01, A02, an Overlap/Turning bridge combining D03 and B03, and C01.
+  - Two-line takeaway and notes.
+
+  The new figures' data comes from the explore builders' data functions, not from numbers copied by hand. The old layers, tokens, over-refusal and clamp chapters leave the page; their files stay. Checked:
+  - the leak check on 3,000 Phase I texts;
+  - screenshots in desktop and mobile, light and dark, with no console errors.
+
+  Not done:
+  - The dose and β figures show their finding only after scrolling through their steps.
+  - The Turning view was not screenshotted.
+
+  → we: open (Kacper reviews).

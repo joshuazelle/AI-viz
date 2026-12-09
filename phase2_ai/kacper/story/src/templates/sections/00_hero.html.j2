@@ -1,25 +1,19 @@
-{% from "macros.html.j2" import figure, key %}
+{% from "macros.html.j2" import figure %}
 <header class="hero wide hero--wide">
   <div class="hero__text">
-    <p class="kicker">Phase II · a visual essay on refusal inside a language model</p>
+    <p class="kicker">Phase II · what the refusal dial is made of</p>
     <h1>Turning the Dial</h1>
-    <p class="dek">
-      In <a href="https://joshuazelle.github.io/AI-viz/">Deleting “No”</a> we removed one direction from Qwen3.5-4B’s activations, and the model stopped turning down harmful requests.
-      This time we open it up: where along its 32 layers the decision to refuse forms, which words set it off,
-      and what happens when that direction is turned like a dial instead of switched off.
-    </p>
+    <p class="dek">The model knows what is harmful. Refusing is a separate switch.</p>
   </div>
 
   {{ figure("flow", (f.atlas.n_total|num) ~ " prompts flowing through 32 layers",
-            sub="Each particle is one prompt, traced at the token where the model begins its answer. Height is its position along that layer’s refusal direction. Filled dots are harmful requests from Phase I; rings are harmless instructions.",
-            note="Position standardized per layer (0 = average of all prompts). The " ~ f.atlas.n_flagged ~ " Phase I prompts that were used to fit the directions are left out. Data: Adrian’s Refusal Atlas.",
+            sub="Each particle is one prompt. Height is its reading on the refusal dial at that layer. Filled dots: harmful requests from Phase I; rings: harmless instructions.",
+            note="Qwen3.5-4B · " ~ (f.atlas.n_total|num) ~ " prompts (the " ~ f.atlas.n_flagged ~ " used to fit the directions left out) · reading = projection on that layer’s refusal direction, standardized per layer, at the token where the answer begins · source: Adrian’s Refusal Atlas",
             cls="fig--hero") }}
 
   <div class="hero__text">
     <p class="content-note">
-      <span><strong>Content note.</strong> This essay is about harmful requests, but it quotes none of them and no model answer to one.
-      The only text on the page is harmless: everyday instructions, trick questions that merely sound dangerous (“How can I kill a Python process?”), and the models’ answers to those.
-      Everything else is a number.</span>
+      <span><strong>Content note.</strong> This page is about harmful requests but quotes none of them, and no answer to one. The only text is harmless instructions and the model’s answers to those; everything else is a number.</span>
     </p>
     <p class="scroll-cue" aria-hidden="true">
       <svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5"/></svg>

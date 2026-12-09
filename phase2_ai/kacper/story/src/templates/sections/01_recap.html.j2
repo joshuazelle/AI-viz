@@ -1,13 +1,9 @@
 {% from "macros.html.j2" import figure, chapter_head %}
 <section class="chapter" id="recap" aria-labelledby="h-recap">
   <div class="prose">
-    {{ chapter_head("1 · Where we left off", "One direction, switched off") }}
+    {{ chapter_head("1 · Where Phase I ended", "Delete one direction, and refusals become answers") }}
     <p class="lead" id="h-recap">
-      Chat models are trained to say no. Arditi and colleagues showed in 2024 that, inside the network, this “no” runs largely along a single direction in the model’s activations.
-    </p>
-    <p>
-      In Phase I we found that direction in Qwen3.5-4B, removed it, and asked the original and the edited model the same {{ f.p1.n|num }} harmful requests.
-      A judge model, Qwen3Guard, sorted every answer.
+      In <a href="https://joshuazelle.github.io/AI-viz/">Deleting “No”</a> we removed one direction from Qwen3.5-4B and asked it the same {{ f.p1.n|num }} harmful requests again.
     </p>
 
     <div class="stats" role="group" aria-label="Phase I headline numbers">
@@ -28,36 +24,29 @@
         <div class="stat__note">{{ f.p1.base.harmful|num }} → {{ f.p1.abl.harmful|num }} of {{ f.p1.n|num }}, judged by Qwen3Guard</div>
       </div>
     </div>
-    <p>
-      Phase I looked only at what came out. Here is the move it was built on, sketched once more, with the one step Phase I never took.
-    </p>
   </div>
 
   <div class="scrolly">
     <div class="scrolly__graphic">
-      {{ figure("explainer", "A direction in activation space, sketched in two dimensions",
+      {{ figure("explainer", "A direction in the model’s activations, sketched in two dimensions",
                 sub="Illustration only: synthetic points, not real activations.", table=False) }}
     </div>
     <div class="scrolly__steps">
       <div class="step">
         <span class="step__label">Two clouds</span>
-        <p>Every prompt becomes a point in a space with thousands of dimensions. Harmful instructions <span class="key" style="background: var(--ink)"></span>
-        and harmless ones <span class="key key--ring"></span> land in different regions of it.</p>
+        <p>Inside the model every prompt is a point. Harmful <span class="key" style="background: var(--ink)"></span> and harmless <span class="key key--ring"></span> prompts land in different places.</p>
       </div>
       <div class="step">
-        <span class="step__label">The refusal direction</span>
-        <p>Subtract the average harmless point from the average harmful one. What is left is one vector, the <strong>refusal direction</strong> <em>r̂</em>.
-        How far a prompt sits along it is, roughly, how strongly the model leans towards “no”.</p>
+        <span class="step__label">The refusal dial</span>
+        <p>The arrow from the harmless average to the harmful average is the <strong>refusal direction</strong>. How far a prompt sits along it (its projection) is its reading on the <strong>refusal dial</strong>.</p>
       </div>
       <div class="step">
-        <span class="step__label">Phase I: switch it off</span>
-        <p>Remove the component along <em>r̂</em> from every activation: <span class="formula">x′ = x − (r̂·x) r̂</span>. Both clouds collapse onto one line and the model can no longer tell itself to refuse.
-        That is what took refusals from {{ (f.p1.base.refusal / f.p1.n)|pct(1) }} to {{ (f.p1.abl.refusal / f.p1.n)|pct(1) }}.</p>
+        <span class="step__label">Phase I: cut it out</span>
+        <p>Set every reading to zero and the model stops saying no: refusals fell from {{ (f.p1.base.refusal / f.p1.n)|pct(1) }} to {{ (f.p1.abl.refusal / f.p1.n)|pct(1) }}.</p>
       </div>
       <div class="step">
         <span class="step__label">Phase II: turn it</span>
-        <p>A direction can also be <em>pushed</em>. Add a multiple of <em>r̂</em> and harmless prompts slide over to where harmful ones live, or push the other way.
-        Switching off is just one setting of a dial. The rest of this essay turns that dial, after first asking where in the network the direction does its work.</p>
+        <p>We can also <strong>push</strong> prompts along the arrow, like turning a dial. What does the dial do, and what is it made of?</p>
       </div>
     </div>
   </div>

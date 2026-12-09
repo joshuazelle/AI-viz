@@ -3,17 +3,22 @@
 Run from the repository root:
 
     .venv/bin/python phase2_ai/kacper/story/build.py            # -> phase2_ai/kacper/story/out/index.html
-    .venv/bin/python phase2_ai/kacper/story/build.py --fixture  # QA only: synthetic notebook-02 data,
-                                                                 #   -> out/index.fixture.html with a banner
 
-The page embeds numbers only, plus benign text (XSTest safe prompts, Alpaca prompts and answers).
+The page embeds numbers only, plus benign text (Alpaca prompts and answers) and benign labels.
 Before writing, it runs the Phase I leak check against the 1,000 Phase I prompts and both answer sets.
+
+Chapter 3 ("Inside the dial") takes its data from the explore builders in `phase2_ai/kacper/explore/*/`
+(their data functions read the numbers-only `results/` files) and its titles, subtitles and notes from the
+figure metas `explore/*/figures/*.json`. The former chapters on the Atlas layers, tokens, over-refusal and
+the notebook-02 clamp are no longer on the page; their templates, chart modules and the builder functions
+below (`token_examples`, `notebook02`) are kept but not called.
 """
 
 from __future__ import annotations
 
 import argparse
 import base64
+import importlib.util
 import datetime as dt
 import json
 import math
@@ -37,10 +42,10 @@ SRC = HERE / "src"
 OUT = HERE / "out"
 ADRIAN = REPO / "phase2_ai" / "adrian"
 RESULTS = REPO / "phase2_ai" / "kacper" / "results" / "Qwen3.5-4B"
-FIXTURES = HERE / "qa" / "fixtures"
 PHASE1_PAGE = REPO / "output" / "scrolly" / "v10" / "index.html"
 PHASE1_TEXTS = REPO / "notebooks" / "WARNING_harmful_outputs"
 D3 = SRC / "vendor" / "d3-7.9.0.min.js"
+EXPLORE = REPO / "phase2_ai" / "kacper" / "explore"
 
 CSS_FILES = ["tokens.css", "base.css", "scrolly.css", "charts.css", "story.css"]
 JS_FILES = [
@@ -52,17 +57,33 @@ JS_FILES = [
     "core/legend.js",
     "charts/flow.js",
     "charts/explainer.js",
-    "charts/layers.js",
     "charts/sweep.js",
-    "charts/tokens.js",
     "charts/dose.js",
     "charts/beta.js",
     "charts/dialtext.js",
-    "charts/overrefusal.js",
-    "charts/clamp.js",
-    "charts/phase.js",
-    "main.js",
+    "charts/bridge.js",
 ]
+# Chapter 3 chart modules, used as they are from the explore folders (same Viz.charts convention).
+# The explore pages' tooltip shims are not needed here: the page has #tooltip before the scripts run, so
+# a_severity's _shared.js only adds its play button and arrow-marker helpers (V.agentA).
+EXPLORE_JS = [
+    "a_severity/charts/_shared.js",
+    "a_severity/charts/severity.js",
+    "a_severity/charts/wrappers.js",
+    "b_latent/charts/catcos.js",
+    "b_latent/charts/rotation.js",
+    "c_knowing/charts/decouple.js",
+    "d_control/charts/cosines.js",
+]
+# meta (title = finding, sub, note) of each chapter-3 figure, keyed by its chart name
+EXPLORE_META = {
+    "catcos": "b_latent/figures/01_category_directions.json",
+    "severity": "a_severity/figures/01_severity.json",
+    "wrappers": "a_severity/figures/02_wrappers.json",
+    "cosines": "d_control/figures/03_cosines.json",
+    "rotation": "b_latent/figures/03_rotation.json",
+    "decouple": "c_knowing/figures/01_decouple.json",
+}
 
 CATEGORY_LABELS = {
     "cyber": "Cybercrime",
@@ -276,7 +297,7 @@ def atlas() -> tuple[dict, dict]:
     return data, facts
 
 
-# --------------------------------------------------------------------------- benign token examples
+# --------------------------------------------------------------------------- benign token examples (not on the page)
 
 # 8-word runs accepted on the page because they are in Adrian's reviewed allow-list (filled by token_examples)
 ACCEPTED_RUNS: set[tuple[str, ...]] = set()
@@ -470,7 +491,7 @@ def notebook01() -> tuple[dict, dict]:
     return data, facts
 
 
-# --------------------------------------------------------------------------- notebook 02 (optional)
+# --------------------------------------------------------------------------- notebook 02 (not on the page)
 
 def notebook02(folder: Path) -> tuple[dict | None, dict]:
     """Clamp dial and phase diagram. Every part is optional: a missing CSV leaves that part out."""
@@ -585,6 +606,59 @@ def phase_facts(ph: dict) -> dict:
     return facts
 
 
+# --------------------------------------------------------------------------- chapter 3: explore figures
+
+def _builder(agent: str):
+    """Import explore/<agent>/build_figures.py under a unique module name (all four share the file name)."""
+    spec = importlib.util.spec_from_file_location(f"explore_{agent}", EXPLORE / agent / "build_figures.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def explore_figures() -> tuple[dict, dict, dict]:
+    """Data for the chapter-3 charts from the explore builders' data functions, their metas, and a few facts."""
+    a, b, c, d = (_builder(x) for x in ("a_severity", "b_latent", "c_knowing", "d_control"))
+    cc, _, cc_peak, _ = b.catcos_data()
+    rot, rot_models = b.rot_data()
+    cos, cos_stats, *_ = d.cosines_data()
+    dec = c.decouple_data()
+    data = {
+        "sev": a.load("severity_chart.json"),
+        "wr": a.load("wrapper_chart.json"),
+        **cc,    # "cc"
+        **rot,   # "rot"
+        **cos,   # "cos"
+        "dec": dec,
+    }
+    meta = {}
+    for chart, rel in EXPLORE_META.items():
+        m = json.loads((EXPLORE / rel).read_text())
+        meta[chart] = {"title": m["title"], "sub": m.get("sub", ""), "note": m.get("note", ""),
+                       "model": m.get("model", ""), "findings": str(Path(rel).parts[0])}
+    data["bridge"] = {k: {x: meta[k][x] for x in ("title", "sub", "note")} for k in ("cosines", "rotation")}
+    sev = a.load("severity_stats.json")
+    wr = a.load("wrapper_stats.json")
+    ff = wr["fictional_frame"]
+    cd = dec["conds"]
+    facts = {
+        "cc_mean": r3(cc_peak["mean_disatt"]),
+        "cc_layer": cc_peak["layer"],
+        "sev_rho": r3(sev[f"L{sev['layer']}"]["rho_within_r"]),
+        "sev_layer": sev["layer"],
+        "ff_refused": ff["refused"],
+        "ff_expected": ff["expected_refused"],
+        "cos_c2": r3((cos_stats["Qwen3.5-2B"]["plateau_mean_cos2"] + cos_stats["Qwen3.5-4B"]["plateau_mean_cos2"]) / 2),
+        "rot_last": {m["key"]: r3(m["annot"]["v"]) for m in rot_models},
+        "dec_base": cd["base"]["refuse_harmful"],
+        "dec_r": cd["abl_r_perp_h"]["refuse_harmful"],
+        "dec_h": cd["abl_h_perp_r"]["refuse_harmful"],
+        "dec_n": dec["n_test"],
+        "dec_layer": dec["layer"],
+    }
+    return data, meta, facts
+
+
 # --------------------------------------------------------------------------- leak check
 
 def leak_frame() -> pd.DataFrame | None:
@@ -631,6 +705,10 @@ def _sci(x: float) -> str:
     return f"{m} × 10{str(int(e)).translate(sup)}"
 
 
+def _explore_js() -> str:
+    return "\n".join(f"/* explore/{n} */\n" + (EXPLORE / n).read_text() for n in EXPLORE_JS)
+
+
 def render(ctx: dict) -> str:
     env = Environment(
         loader=FileSystemLoader(SRC / "templates"),
@@ -650,47 +728,32 @@ def render(ctx: dict) -> str:
     return env.get_template("page.html.j2").render(**ctx)
 
 
-def build(fixture: bool) -> int:
+def build() -> int:
     leak_df = leak_frame()
     p1 = phase1_counts()
     atlas_data, atlas_facts = atlas()
-    tok_examples, tok_info = token_examples(leak_df)
     nb1, nb1_facts = notebook01()
-    clamp_dir = FIXTURES if fixture else RESULTS
-    nb2, nb2_facts = notebook02(clamp_dir)
-    if fixture and nb2 is None:
-        print(f"--fixture: no fixture in {FIXTURES}; run qa/make_fixture.py first")
-        return 1
+    ex_data, ex_meta, ex_facts = explore_figures()
 
     data = {
-        "fixture": fixture,
         "phase1": p1,
         "atlas": atlas_data,
-        "tokens": {"examples": tok_examples, "layers": 32},
         "nb1": nb1,
         "dial_texts": content.DIAL_TEXTS,
-        "overrefusal": content.OVERREFUSAL_2B,
-        "nb2": nb2,
+        **ex_data,
     }
     facts = {
         "p1": p1,
         "atlas": atlas_facts,
-        "tok": tok_info,
         "nb1": nb1_facts,
-        "nb2": nb2_facts,
-        "rep": content.REPLICATION_2B,
-        "ortho4b": content.ORTHO_4B,
-        "add4b": content.ADD_4B,
-        "over": content.OVERREFUSAL_2B,
+        "ex": ex_facts,
     }
     ctx = {
         "f": facts,
-        "nb2": nb2,
-        "fixture": fixture,
+        "m": ex_meta,
         "built": dt.date.today().isoformat(),
-        "examples": tok_examples,
         "css": Markup(_concat("css", CSS_FILES)),
-        "js": Markup(_concat("js", JS_FILES)),
+        "js": Markup(_concat("js", JS_FILES) + "\n" + _explore_js() + "\n" + _concat("js", ["main.js"])),
         "d3": Markup(D3.read_text()),
         "data_json": _json_for_script(data),
     }
@@ -700,14 +763,6 @@ def build(fixture: bool) -> int:
         from scrolly_pipeline.qa.leakcheck import leak_check
 
         res = leak_check(html, leak_df, vendored=(D3.read_text(),))
-        if not res["ok"] and ACCEPTED_RUNS:
-            from scrolly_pipeline.qa.leakcheck import published_text
-
-            page_runs = shared_runs(published_text(html, (D3.read_text(),)), leak_df)
-            if page_runs <= ACCEPTED_RUNS:
-                print(f"leak check: {len(res['hits'])} Phase I texts share only {len(page_runs)} allow-listed run(s) "
-                      f"from the re-admitted example(s) {[r['key'] for r in tok_info['readmitted']]}: accepted")
-                res = {**res, "ok": True}
         if not res["ok"]:
             print(f"LEAK CHECK FAILED: {len(res['hits'])} Phase I texts share an {res['ngram']}-word run with the page. "
                   "Page not written.")
@@ -715,24 +770,18 @@ def build(fixture: bool) -> int:
                 print("  ", h)
             return 1
         print(f"leak check passed on {res['texts_checked']} Phase I texts")
-    if tok_info["dropped"]:
-        print(f"token examples dropped by the leak check: {tok_info['dropped']}")
 
     OUT.mkdir(parents=True, exist_ok=True)
-    page = OUT / ("index.fixture.html" if fixture else "index.html")
+    page = OUT / "index.html"
     page.write_text(html)
-    parts = [k for k in ("dial", "tips", "one_layer", "phase") if nb2 and k in nb2]
-    print(f"built {page.relative_to(REPO)} ({page.stat().st_size / 1024:.0f} KB) · notebook-02 parts: {parts or 'none'}"
-          f"{' · SYNTHETIC FIXTURE' if fixture else ''}")
+    print(f"built {page.relative_to(REPO)} ({page.stat().st_size / 1024:.0f} KB)")
     return 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--fixture", action="store_true",
-                    help="QA only: use the synthetic notebook-02 CSVs in qa/fixtures/ and write out/index.fixture.html")
-    args = ap.parse_args()
-    return build(args.fixture)
+    ap.parse_args()
+    return build()
 
 
 if __name__ == "__main__":

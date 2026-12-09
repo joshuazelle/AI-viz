@@ -16,7 +16,11 @@
       instances.push(chart);
       if (chart.table) V.table.attach(fig, chart.table);
       const section = fig.closest(".scrolly");
-      if (section && chart.step) V.scroller(section, (i) => chart.step(i));
+      if (section && chart.step) {
+        // a step may name the chart state it shows (data-step), so a section can use a subset of a chart's steps
+        const map = [...section.querySelectorAll(".step")].map((s, i) => (s.dataset.step ? Number(s.dataset.step) : i));
+        V.scroller(section, (i) => chart.step(map[i]));
+      }
     } catch (err) {
       console.error(`Chart "${fig.dataset.chart}" failed`, err);
     }

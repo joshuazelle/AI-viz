@@ -595,6 +595,27 @@ input[type="range"]:focus-visible { outline: 2px solid var(--ink); outline-offse
 .chip__score { margin-left: 6px; font-size: 0.6875rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .chip__score--pos { color: var(--tok); font-weight: 600; }
 
+/* -- chapter 3: figures from phase2_ai/kacper/explore ----------------------------
+   Severity ramp amber -> orange -> crimson (a_severity, validated with the dataviz validator in both modes);
+   refused blue lifted in dark mode, where #256abf nearly vanishes on #1a1a19 (a_severity's check). */
+:root { --sev-1: #be9a11; --sev-2: #c75a1e; --sev-3: #9c365d; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --sev-1: #be9a11; --sev-2: #c75a1e; --sev-3: #9c365d; --g-refused: #4a90e2; }
+}
+:root[data-theme="dark"] { --sev-1: #be9a11; --sev-2: #c75a1e; --sev-3: #9c365d; --g-refused: #4a90e2; }
+.controls .play {
+  font: 500 0.8125rem system-ui, sans-serif; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); cursor: pointer;
+}
+.controls .play:hover { color: var(--ink); }
+.controls .play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bridge-toggle { margin: 0 0 10px; }
+.bridge-pane[hidden], .chart-caption[hidden] { display: none; }
+.inside-q { margin-top: 56px; }
+.inside-q h3 { margin-bottom: 4px; }
+.inside-q .step-num { font: 600 0.75rem system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.takeaway { font-size: 1.25rem; line-height: 1.45; }
+
 
 body { padding: 2.5rem 1rem 4rem; }
 .solo { max-width: 1100px; margin: 0 auto; }
