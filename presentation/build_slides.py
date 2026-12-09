@@ -35,6 +35,15 @@ NOTEBOOK_IMAGES = {
 }
 
 
+# screenshots of a scripted Atlas demo (public mode, no prompt or reply text):
+# node presentation/qa/atlas_shots.mjs presentation/qa/atlas_demo_steps.json <dir>, then saved as JPEG in img/
+ATLAS_SHOTS = ["atlas_1_original", "atlas_2_ablated", "atlas_3_movement", "atlas_4_reader"]
+
+
+def file_image(name: str) -> str:
+    return "data:image/jpeg;base64," + base64.b64encode((HERE / "img" / f"{name}.jpg").read_bytes()).decode()
+
+
 def notebook_image(path: Path, cell: int, k: int) -> str:
     nb = json.loads(path.read_text())
     imgs = [o["data"]["image/png"] for o in nb["cells"][cell].get("outputs", []) if "image/png" in o.get("data", {})]
@@ -64,7 +73,7 @@ def main() -> int:
     js = (story._concat("js", [f for f in story.JS_FILES if f != "core/scroller.js"]) + "\n" + story._explore_js()
           + "\n" + (HERE / "src" / "slides.js").read_text())
     html = env.get_template("slides.html.j2").render(
-        f=facts, m=ex_meta, img={k: v and notebook_image(*v) for k, v in NOTEBOOK_IMAGES.items()},
+        f=facts, m=ex_meta, img={**{k: notebook_image(*v) for k, v in NOTEBOOK_IMAGES.items()}, **{k: file_image(k) for k in ATLAS_SHOTS}},
         built=dt.date.today().isoformat(), css=Markup(css), js=Markup(js), d3=Markup(story.D3.read_text()),
         data_json=story._json_for_script(data),
     )

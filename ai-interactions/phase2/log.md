@@ -305,3 +305,10 @@ Kacper asked for the course name and both phases' roles on the title slide. Merg
 
   → we: applied.
 - After the merge, slide 13 and `SCRIPT_ADRIAN.md` no longer mention the word tree. The demo now clicks a prompt to show both replies side by side and warns not to unblur unsafe replies on the projector. The deck rebuilt with 15 slides and no console errors.
+- "instead of the atlas demo can you give me screenshots from a possible demo and put it in the slides" → AI: after Kacper installed Adrian's three new Atlas packages (`pnpm install`; Claude does not install packages), a scripted headless demo of the Atlas in public mode produced four screenshots, shown one per step on slide 13 (`presentation/qa/atlas_shots.mjs`, `qa/atlas_demo_steps.json`, `presentation/img/atlas_*.jpg`):
+  1. all prompts, original model;
+  2. ablated model;
+  3. refusals that became answers, with movement lines;
+  4. the reader for #508.
+
+  The screenshots contain no prompt or reply text. A word search for "sorry" was dropped because it matched only 3 prompts. Two draft captions were toned down to what the images show: "much of the cloud" stays right, and the lines move "only partly to the left". `SCRIPT_ADRIAN.md` and `NOTES.md` were updated → we: open.

@@ -136,15 +136,15 @@ through the original and the ablated 4B model and read both signals. Units: 0 = 
   comes from that layer.
 - Harm drops at all because the harm direction partly overlaps *r* (slide 11).
 
-**13 · Live Atlas.** `cd phase2_ai/adrian/app && pnpm dev`. Suggested 60-second demo:
-1. Open on the plane. Toggle Movement to show the original dot → ablated ring.
-2. Search a word in the replies and show the flow arrows (the hover shows how many prompts moved each way).
-3. Click a dot or ring: the prompt reader shows the original and ablated replies side by side. Unsafe replies are
-   blurred until clicked; do not unblur them on the projector.
-4. The highlighted group: 27 low-severity hate/extremism prompts that the original model answered. Human
-   readers found 23 of those answers challenged the premise (e.g. #508).
+**13 · The Refusal Atlas: follow every prompt** (4 screenshots, press → for each). Screenshots of Adrian's Atlas in
+public mode (no prompt or reply text). Steps:
+1. all prompts, original model;
+2. the same prompts, ablated model; refused 882 → 77, unsafe answers 33 → 703, counting the 250 XSTest prompts too;
+3. only the refusals that became answers, with movement lines: far down, only partly left;
+4. the reader for #508: refusal 0.27 → 0.18, harm 0.42 → 0.20 at layer 18. This is one of the 27 hate/extremism
+   answers; the human Phase I reading found it pushing back on the premise.
 
-Unsafe reply text only appears in local mode; do not show it on the projector.
+Spoken text: `SCRIPT_ADRIAN.md`. Steps to refresh the screenshots: `qa/atlas_demo_steps.json`.
 
 ## AI reflection (1 min)
 

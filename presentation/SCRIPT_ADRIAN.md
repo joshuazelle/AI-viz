@@ -21,19 +21,28 @@ completely, but the model still sees about half of the harm.
 
 **Point at:** the purple arrow from the filled dot (before) to the ring (after).
 
-## Slide 13 · "Live: the Refusal Atlas"
+## Slide 13 · "The Refusal Atlas: follow every prompt" (press → three times)
 
-Switch to the Atlas (`cd phase2_ai/adrian/app && pnpm dev`, open in the browser before the talk).
+These are screenshots of the Atlas, so there is nothing to switch to. Each press shows the next one.
 
-> "This is the Refusal Atlas, where you can follow every prompt."
-1. "Same plane: harm across, refusal up. A filled dot is the original model, a ring the ablated one."
-2. *(type a word into the search)* "Search a word in the answers; the arrows show where those prompts moved."
-3. *(click a dot or ring)* "Click any prompt: the reader shows its original and ablated replies side by
-   side, and where it sits in both models."
-4. *(highlight group)* "In Phase I we read the answers by hand. For 27 low-severity hate and extremism requests the
-   model answered, but in 23 of them it pushed back on the premise. Here you can click them and see both answers."
+> *(screenshot 1)* "This is my Refusal Atlas with all prompts in the original model. Blue was refused, grey answered
+> safely, red answered unsafely. Same axes as before: right is more harmful, up is more refusing.
+> *(screenshot 2)* Now the same prompts in the ablated model. Refusals go from 882 to 77, unsafe answers from 33 to
+> 703. Everything drops down, but much of the cloud stays on the right.
+> *(screenshot 3)* Here only the prompts whose refusal became an answer, with a line from where each one was to where
+> it is now. They fall far down, but move only partly to the left: the model still sees the harm.
+> *(screenshot 4)* And you can click any prompt. This one, number 508, is from the 27 hate and extremism requests
+> the model answered. When we read the answers by hand in Phase I, we saw it pushing back on the premise. The reader
+> shows its readings in both models; the text itself only opens on a local machine."
 
-Unsafe replies are blurred until clicked, and only exist in local mode. Do not unblur them on the projector.
+**Point at:** the blue cloud (1), the red cloud on the right (2), the long lines (3), the two numbers boxes "Refusal
+0.27 / Harm 0.42" vs "0.18 / 0.20" in the reader (4).
+
+The counts on screenshot 2 include the 250 safe XSTest prompts, not only the 1,000 Phase I requests.
+
+To refresh the screenshots after an Atlas change: start the Atlas (`pnpm dev`), then
+`ATLAS=<its URL> node presentation/qa/atlas_shots.mjs presentation/qa/atlas_demo_steps.json <folder>` and save them as
+`presentation/img/atlas_*.jpg`.
 
 ## Likely questions
 
