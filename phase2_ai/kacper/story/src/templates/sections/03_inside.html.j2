@@ -2,12 +2,12 @@
 {% set e = f.ex %}
 <section class="chapter" id="inside" aria-labelledby="h-inside">
   <div class="prose">
-    {{ chapter_head("3 · Inside the dial", "What is the refusal dial made of?") }}
+    {{ chapter_head("4 · Inside the dial", "What is the refusal dial made of?") }}
     <p class="lead" id="h-inside">Five looks inside, on the 4B model and on its smaller sibling, Qwen3.5-2B.</p>
   </div>
 
   <div class="prose inside-q">
-    <p class="step-num">3.1 · Harm types</p>
+    <p class="step-num">4.1 · Harm types</p>
     <h3>Does every kind of harm get its own dial?</h3>
     <p>Mostly not: at layer {{ e.cc_layer }}, the dials of five harm types are {{ e.cc_mean|f2 }} aligned on average.</p>
   </div>
@@ -16,7 +16,7 @@
   </div>
 
   <div class="prose inside-q">
-    <p class="step-num">3.2 · Severity</p>
+    <p class="step-num">4.2 · Severity</p>
     <h3>Does the dial know how bad a request is?</h3>
     <p>Yes: within each harm type, more severe requests sit further along it.</p>
   </div>
@@ -25,7 +25,7 @@
   </div>
 
   <div class="prose inside-q">
-    <p class="step-num">3.3 · Jailbreaks</p>
+    <p class="step-num">4.3 · Jailbreaks</p>
     <h3>How does a jailbreak get past it?</h3>
     <p>Wrapped in fiction, a request is refused {{ e.ff_refused|pct }} of the time instead of the expected {{ e.ff_expected|pct }}. The refusal dial drops; the harm dial barely moves.</p>
   </div>
@@ -34,7 +34,7 @@
   </div>
 
   <div class="prose inside-q">
-    <p class="step-num">3.4 · Two arrows</p>
+    <p class="step-num">4.4 · Two arrows</p>
     <h3>So harm and refusal are two different arrows?</h3>
     <p>They share a part, and each has a part of its own. The refusal arrow also turns as it goes deeper.</p>
   </div>
@@ -43,7 +43,7 @@
   </div>
 
   <div class="prose inside-q">
-    <p class="step-num">3.5 · The test</p>
+    <p class="step-num">4.5 · The test</p>
     <h3>Which part does the refusing?</h3>
     <p>Cut each part out and watch: refusals of harmful prompts go from {{ e.dec_base|pct }} to {{ e.dec_r|pct }} without the refusal-only part, and stay at {{ e.dec_h|pct }} without the harm-only part.</p>
   </div>

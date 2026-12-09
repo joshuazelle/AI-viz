@@ -56,6 +56,7 @@ JS_FILES = [
     "core/scroller.js",
     "core/legend.js",
     "charts/flow.js",
+    "charts/mechanics.js",
     "charts/explainer.js",
     "charts/sweep.js",
     "charts/dose.js",
