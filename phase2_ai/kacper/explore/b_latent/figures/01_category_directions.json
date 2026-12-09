@@ -1,0 +1,14 @@
+{
+  "file": "b_latent/figures/01_category_directions.html",
+  "title": "Five harm types mostly share one refusal dial",
+  "sub": "Each square: how aligned two harm types' refusal dials are (1 = identical). Right: the average, layer by layer.",
+  "note": "Qwen3.5-2B · 369 held-out harmful prompts in 5 categories (Phase I rows 0–499) vs 125 Alpaca · per-category refusal direction = category mean − harmless mean at position −5 · how aligned = cosine, noise-corrected by split halves (30 splits) · one axis (PC1) carries 91% of the 5 directions at layer 14 vs 98% with shuffled labels · source: shared 2B cache",
+  "agent": "b_latent",
+  "model": "Qwen3.5-2B",
+  "tier": "talk",
+  "story_order": 1,
+  "question": "Does each harm category have its own refusal direction, or do they share one?",
+  "expectation": "Categories as different as cyber and self-harm would need clearly different directions.",
+  "verdict": "mixed",
+  "finding": "After correcting for sampling noise the 5 category directions have mean cosine 0.91 at layer 14 (lowest 0.74 at layer 6); one axis carries 91% of their variance (shuffled-label null 98%, so the categories mostly, not fully, share one direction), and the parts orthogonal to the shared direction are still reliable (split-half cos 0.59). Only 5 of 10 categories (4 crime-like + self-harm) were in the cache."
+}

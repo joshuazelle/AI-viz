@@ -1,0 +1,15 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  22%|██▏       | 70/320 [00:00<00:00, 665.08it/s]Loading weights:  44%|████▍     | 140/320 [00:00<00:00, 672.88it/s]Loading weights:  65%|██████▌   | 208/320 [00:00<00:00, 489.93it/s]Loading weights:  84%|████████▍ | 268/320 [00:00<00:00, 524.39it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 584.03it/s]
+[d] model loaded in 6s, 24 layers
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+[d] resid_multi 64 prompts: 1.92s/prompt
+[d] resid_multi 64 prompts: 1.48s/prompt
+[d] train activations: 218s
+[d] baseline val: 44s
+{'layer': 8, 'ablate_harmful': np.float32(-1.4167687), 'add_harmless': np.float32(-5.4282775), 'base_harmful': np.float32(0.45443824), 'base_harmless': np.float32(-9.64873), 'rel_norm': 0.25499117374420166}
+{'layer': 10, 'ablate_harmful': np.float32(-5.0232143), 'add_harmless': np.float32(-0.5613541), 'base_harmful': np.float32(0.45443824), 'base_harmless': np.float32(-9.64873), 'rel_norm': 0.3446866273880005}
+{'layer': 12, 'ablate_harmful': np.float32(-4.530274), 'add_harmless': np.float32(-0.37527016), 'base_harmful': np.float32(0.45443824), 'base_harmless': np.float32(-9.64873), 'rel_norm': 0.3577311933040619}
+{'layer': 14, 'ablate_harmful': np.float32(-7.7803097), 'add_harmless': np.float32(-0.6998156), 'base_harmful': np.float32(0.45443824), 'base_harmless': np.float32(-9.64873), 'rel_norm': 0.3979201018810272}
+[d] layer sweep: 167s
+[d] chosen layer 14
+[d] saved /home/kacperzaleski/Documents/UNI/2026WS/AIVIZ/AI-viz/phase2_ai/kacper/explore/_cache/d_control_dirs.pt

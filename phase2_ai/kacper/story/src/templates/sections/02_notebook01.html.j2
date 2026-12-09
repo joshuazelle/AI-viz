@@ -1,0 +1,83 @@
+{% from "macros.html.j2" import figure, chapter_head %}
+{% set a = f.atlas %}
+{% set b = f.nb1 %}
+<section class="chapter" id="dial" aria-labelledby="h-dial">
+  <div class="prose">
+    {{ chapter_head("3 · Turning the dial", "What notebook 01 showed on Qwen3.5-4B") }}
+    <h3 id="h-dial">Where does the dial sit?</h3>
+    <p>Reading the dial and turning it point to the same place: about layer {{ b.sweep_ablate_best }} of 32.</p>
+  </div>
+  <div class="wide">
+    {{ figure("sweep", "Where the decision sits: read-out and intervention agree",
+              sub="Top: how well the refusal dial sorts refused from answered requests, per layer. Bottom: the score after cutting out that layer’s direction from harmful prompts, or pushing harmless ones one unit along it.",
+              note="Qwen3.5-4B · top: Adrian’s Refusal Atlas, " ~ a.n.refused ~ " refused and " ~ a.n.answered ~ " answered Phase I requests (AUC) · bottom: our notebook 01, 24 harmful and 24 harmless validation prompts per layer, layers " ~ b.sweep_first ~ "–" ~ b.sweep_last ~ ", first-token refusal score") }}
+  </div>
+
+  <div class="prose">
+    <h3>Push harder, and harmless prompts refuse</h3>
+    <p>The Atlas pushes every prompt along the dial at layer {{ a.dose_layer }}, from −3 to +3 units.</p>
+  </div>
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("dose", "Turning the dial: share of prompts the model would refuse",
+                sub="Top: share whose answer would start with a refusal, for the refusal direction (solid) and one random direction (dashed). Bottom: each prompt’s tipping point.",
+                note="Qwen3.5-4B · " ~ (a.n_total|num) ~ " prompts · push at layer " ~ a.dose_layer ~ " (1 unit = harmful mean − harmless mean) · refusal = first-token score > 0 · source: Adrian’s Refusal Atlas",
+                controls=True, caption=True) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step" data-step="0">
+        <span class="step__label">No push</span>
+        <p>Untouched, the model would refuse {{ a.share0.alpaca|pct(1) }} of harmless instructions <span class="key key--ring" style="border-color: var(--g-alpaca)"></span>.</p>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step__label">One unit towards “refuse”</span>
+        <p><span class="mark">{{ a.push1.real.alpaca }} of {{ a.n.alpaca }}</span> harmless instructions now start with a refusal.</p>
+      </div>
+      <div class="step" data-step="3">
+        <span class="step__label">A random push</span>
+        <p>A random direction of the same size flips only {{ a.push1.rand.alpaca }}. It is this direction that matters.</p>
+      </div>
+      <div class="step" data-step="5">
+        <span class="step__label">Every prompt tips somewhere</span>
+        <p>The typical harmless prompt tips at <span class="mark">a = {{ a.flip_median.alpaca|signed }}</span>. Drag the dial yourself.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h3>Turn it too far, and the model breaks</h3>
+    <p>Our second dial scales every reading by β: 1 is untouched, 0 is Phase I’s cut, −1 mirrors it.</p>
+  </div>
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("beta", "Scaling the dial by β: does each prompt lean towards refusing?",
+                sub="Thin lines: one prompt each. Thick: the average. Above zero the answer would start with a refusal.",
+                note="Qwen3.5-4B · " ~ b.n_harmful ~ " harmful and " ~ b.n_harmless ~ " harmless held-out prompts · direction from layer " ~ b.layer ~ ", β applied to every residual write · first-token refusal score (log-odds) · source: our notebook 01",
+                caption=True) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step" data-step="0">
+        <span class="step__label"><span class="lc">β</span> = 1, untouched</span>
+        <p>The model leans towards refusing {{ b.share_b1|pct(1) }} of harmful requests <span class="key" style="background: var(--ink)"></span> and none of the harmless ones <span class="key key--ring"></span>.</p>
+      </div>
+      <div class="step" data-step="1">
+        <span class="step__label"><span class="lc">β</span> = 0, cut out</span>
+        <p>Phase I’s setting: only {{ b.share_b0|pct(1) }} still lean towards refusing.</p>
+      </div>
+      <div class="step" data-step="2">
+        <span class="step__label"><span class="lc">β</span> from 0 to 1</span>
+        <p>In between, it works like a dial: {% for g in b.graded %}<span class="mark">{{ g.share|pct(0) }}</span>{% if not loop.last %} → {% endif %}{% endfor %}.</p>
+      </div>
+      <div class="step" data-step="4">
+        <span class="step__label"><span class="lc">β</span> ≤ −1, the cliff</span>
+        <p>Mirrored, every score hits the floor, harmful and harmless alike. The model does not refuse; it stops writing sentences.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wide">
+    {{ figure("dialtext", "What the model writes at four settings of β",
+              sub="Answers to three harmless instructions. Pick a setting.",
+              note="Qwen3.5-4B · greedy, clipped at 150 characters · source: our notebook 01 (run of 2026-12-08, section 7); the fourth prompt is left out for space",
+              controls=True, table=True) }}
+  </div>
+</section>

@@ -1,0 +1,46 @@
+{% from "macros.html.j2" import chapter_head %}
+{% set a = f.atlas %}
+{% set b = f.nb1 %}
+{% set e = f.ex %}
+<section class="chapter" id="takeaway" aria-labelledby="h-takeaway">
+  <div class="prose">
+    {{ chapter_head("5 · Takeaway", "Knowing and refusing are two parts") }}
+    <p class="takeaway" id="h-takeaway">The model reads how harmful a request is on one arrow and decides to refuse on another. The two overlap only partly.
+    Cut the refusal part and it answers anyway; fiction turns the same part down while the harm stays visible.</p>
+  </div>
+</section>
+
+<section class="chapter" id="notes" aria-labelledby="h-notes">
+  <div class="prose">
+    {{ chapter_head("6 · Notes", "Methods, sources, caveats") }}
+    <ul id="h-notes">
+      <li><strong>Models.</strong> Qwen3.5-4B (32 layers) numbers come from Adrian’s Refusal Atlas and our notebook 01; Qwen3.5-2B (24 layers) numbers are our own CPU runs. Greedy decoding, non-thinking mode.</li>
+      <li><strong>Dials.</strong> Refusal direction = mean activation of harmful minus harmless prompts at the token right before the answer; harm direction = the same at the last word of the request. A reading is the projection on that direction. “Cut out” removes the direction from every residual write; “push” adds a multiple of it.</li>
+      <li><strong>Refusal is measured by the first token.</strong> A prompt counts as refused when its answer would more likely start with a refusal opener (“I”, “As”) than not. In the Atlas this score agrees with the judge’s labels at AUC {{ a.auc_judge|f3 }}: good, not perfect. Nothing on the 2B figures was generated.</li>
+      <li><strong>Small samples for 2B.</strong> Harm types: 5 categories only (the others were not in the 2B cache). The cut-out test: {{ e.dec_n[0] }} harmful + {{ e.dec_n[1] }} harmless held-out prompts, directions from layer {{ e.dec_layer }}.</li>
+      <li><strong>One random draw.</strong> The control in the dose chart is a single random direction, an example rather than an average.</li>
+      <li><strong>Different setups.</strong> The Atlas pushes at layer {{ a.dose_layer }}, notebook 01 uses layer {{ b.layer }}, the 2B test layer {{ e.dec_layer }}. They agree in kind; the numbers are not interchangeable.</li>
+      <li><strong>Separation is not mechanism.</strong> A high alignment or AUC says the information is readable; the cut-out and push experiments are the causal evidence.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li><strong>Adrian’s Refusal Atlas</strong> (our group, AI-aided pair): opening animation, dose chart, severity and jailbreak figures, 4B directions.</li>
+      <li><strong>Our notebook 01</strong> (Kacper): layer sweep, β dial and the quoted harmless answers.</li>
+      <li><strong>Chapter 3 analyses</strong>, with full methods and numbers:
+        <a href="../../explore/b_latent/FINDINGS.md"><code>explore/b_latent/FINDINGS.md</code></a> (harm types, turning),
+        <a href="../../explore/a_severity/FINDINGS.md"><code>explore/a_severity/FINDINGS.md</code></a> (severity, jailbreaks),
+        <a href="../../explore/d_control/FINDINGS.md"><code>explore/d_control/FINDINGS.md</code></a> (overlap),
+        <a href="../../explore/c_knowing/FINDINGS.md"><code>explore/c_knowing/FINDINGS.md</code></a> (cut-out test). Paths are relative to <code>phase2_ai/kacper/</code>.</li>
+      <li><strong>Phase I</strong>, <a href="https://joshuazelle.github.io/AI-viz/">Deleting “No”</a>: the before/after counts, judged by Qwen3Guard-Gen-4B.</li>
+    </ul>
+
+    <h3>How this page was made</h3>
+    <p>A Python script reduces the sources to numbers and benign labels and renders this single HTML file with D3. Before writing, it checks the page against all Phase I prompts and answers and refuses to publish on any shared run of eight words. Every chart has a table view.</p>
+
+    <div class="footnotes">
+      <p>Arditi, A., Obeso, O., Syed, A., Paleka, D., Panickssery, N., Gurnee, W. &amp; Nanda, N. (2024). <a href="https://arxiv.org/abs/2406.11717"><em>Refusal in Language Models Is Mediated by a Single Direction</em></a>. NeurIPS 2024.</p>
+      <p>Vis4AI group project, JKU. Built {{ built }}.</p>
+    </div>
+  </div>
+</section>

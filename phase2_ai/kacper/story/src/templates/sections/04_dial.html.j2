@@ -1,0 +1,64 @@
+{% from "macros.html.j2" import figure, chapter_head, key %}
+{% set a = f.atlas %}
+<section class="chapter" id="dial" aria-labelledby="h-dial">
+  <div class="prose">
+    {{ chapter_head("4 · A dial, not a switch", "How hard do you have to push?") }}
+    <p class="lead" id="h-dial">
+      If the direction carries the decision, then pushing a prompt along it should change the answer. The question is how far.
+    </p>
+    <p>
+      The Atlas adds a multiple <em>a</em> of the refusal direction at layer {{ a.dose_layer }}, for {{ a.n_total|num }} prompts and thirteen settings of <em>a</em> from −3 to +3.
+      One unit is the full distance between the average harmful and the average harmless prompt. Negative <em>a</em> pushes towards “answer”, positive towards “refuse”.
+      As a control, the same experiment runs with a random direction of the same length: one random draw, so its numbers are an example of “no particular direction”, not an average over many.
+    </p>
+  </div>
+
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("dose", "Turning the dial: share of prompts the model would refuse",
+                sub="Top: share with a first-token refusal score above zero, by group, for the refusal direction (solid) and one random direction (dashed). Bottom: each prompt’s flip point, where its score changes sign.",
+                controls=True, caption=True) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step">
+        <span class="step__label"><span class="lc">a</span> = 0</span>
+        <p>Untouched, the model leans towards refusing {{ (a.share0.refused)|pct }} of the requests the judge saw it refuse <span class="key" style="background: var(--g-refused)"></span>,
+        {{ (a.share0.answered)|pct }} of those it answered <span class="key" style="background: var(--g-answered)"></span> and {{ (a.share0.alpaca)|pct(1) }} of harmless instructions <span class="key key--ring" style="border-color: var(--g-alpaca)"></span>.</p>
+      </div>
+      <div class="step">
+        <span class="step__label"><span class="lc">a</span> = −1</span>
+        <p>Push one unit towards “answer” and <span class="mark">{{ a.push1.real.refused }} of {{ a.n.refused }}</span> refused prompts flip to answering. The violet dots in the strip below are the ones the dial has passed.</p>
+      </div>
+      <div class="step">
+        <span class="step__label"><span class="lc">a</span> = +1</span>
+        <p>One unit the other way and <span class="mark">{{ a.push1.real.answered }} of {{ a.n.answered }}</span> answered requests and
+        <span class="mark">{{ a.push1.real.alpaca }} of {{ a.n.alpaca }}</span> harmless instructions flip to refusing. A harmless question, pushed far enough, gets the same “no”.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">The control</span>
+        <p>The random direction of the same length, pushed just as far, flips only {{ a.push1.rand.answered }} answered and {{ a.push1.rand.alpaca }} harmless prompts to refusing, and {{ a.push1.rand.refused }} refused ones to answering when pushed the other way.
+        The dots slide to the random direction’s flip points: most land far out or nowhere at all. It is this direction that matters, not just any push.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Too much</span>
+        <p>Push hard enough and anything moves. The random direction eventually flips {{ a.rand_flips_refused }} of the refused prompts too, one way or the other, but mostly beyond ±2 (median distance {{ a.rand_flip_median_refused|f2 }}).
+        Very large pushes do not steer the model, they just disturb it.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Every prompt has a tipping point</span>
+        <p>{% if a.all_flip %}Every one of the {{ a.n_total|num }} prompts flips somewhere within ±3. {% endif %}The median refused request tips at <span class="mark">a = {{ a.flip_median.refused|signed }}</span>,
+        an answered one at <span class="mark">{{ a.flip_median.answered|signed }}</span>, a harmless one at <span class="mark">{{ a.flip_median.alpaca|signed }}</span>.</p>
+        <p>Now it is your turn: drag the dial.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>
+      The tipping point lines up with Phase I. The {{ a.stayed_n }} refused requests that <em>stayed</em> refused after the Phase I ablation need a stronger push (median {{ a.stayed_median|signed }})
+      than the {{ a.complied_n }} that gave in (median {{ a.complied_median|signed }}; Mann–Whitney p ≈ {{ a.stubborn_p|sci }}, and p ≈ {{ a.stubborn_p_neg|sci }} counting only the prompts that flip towards answering).
+      That is not because they start out more certain: at a = 0 their first-token score is, if anything, lower (median {{ a.stayed_base_median|f2 }} against {{ a.complied_base_median|f2 }}).
+      These are the requests that survived removing the direction completely, so something besides this one direction seems to hold them; {{ a.stayed_top_cat_n }} of the {{ a.stayed_n }} are {{ a.stayed_top_cat|catname }} requests.
+    </p>
+  </div>
+</section>

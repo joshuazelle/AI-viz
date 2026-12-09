@@ -1,0 +1,95 @@
+{% from "macros.html.j2" import figure, chapter_head, key %}
+{% set c = f.nb2 %}
+<section class="chapter" id="clamp" aria-labelledby="h-clamp">
+  <div class="prose">
+    {{ chapter_head("6 · A better dial", "Clamping instead of pushing") }}
+    <p class="lead" id="h-clamp">
+      Our notebook 02 replaces both dials with a clamp: at every layer it <em>sets</em> a prompt’s position along <em>r̂</em> to a chosen value, whatever the prompt is.
+    </p>
+    <p>
+      The value is given in the units of the gap between the two groups: <span class="mark">t = 0</span> puts every prompt where an average harmless one sits,
+      <span class="mark">t = 1</span> where an average harmful one sits. If refusal ran through this direction alone, the prompt’s content would stop mattering once clamped,
+      and harmful and harmless prompts would land on the same curve.
+    </p>
+  </div>
+
+  {% if nb2.dial %}
+  {% set d = c.dial %}
+  <div class="wide">
+    {{ figure("clamp", "The clamp dial: first-token refusal score as t moves",
+              sub="Thin lines: one prompt each; thick: the average per group. Drag t to move the cursor.",
+              note="Notebook 02, clamp at all layers, " ~ d.n_harmful ~ " harmful and " ~ d.n_harmless ~ " harmless held-out prompts.",
+              controls=True, caption=True) }}
+  </div>
+  <div class="prose">
+    <p>
+      {% if d.t0 and d.t1 %}At <span class="mark">t = 0</span>, {{ d.t0.harmful|pct }} of harmful and {{ d.t0.harmless|pct }} of harmless prompts lean towards refusing;
+      at <span class="mark">t = 1</span>, {{ d.t1.harmful|pct }} and {{ d.t1.harmless|pct }}. {% endif %}
+      The largest gap between the two groups’ shares is {{ d.max_gap|pct }} points, at t = {{ d.max_gap_t }}: that is how much the prompt’s content still decides on its own.
+    </p>
+  </div>
+  {% endif %}
+
+  {% if nb2.tips %}
+  <div class="wide">
+    {{ figure("tips", "Where each prompt tips: the clamp value t* at which it starts to refuse",
+              sub="One dot per prompt, by category; a note on the right counts prompts that never tip within the tested range, or always refuse, even at its low end.",
+              note="Notebook 02. t* is interpolated between the tested values of t.") }}
+  </div>
+  {% endif %}
+
+  {% if nb2.one_layer %}
+  <div class="prose">
+    <p>Where does the clamp act? The notebook also clamps one layer at a time.</p>
+  </div>
+  <div class="wide">
+    {{ figure("onelayer", "Clamping a single layer: mean first-token refusal score",
+              sub="Rows: the layer whose input is clamped. Columns: the value of t at that layer only. Blue: leans towards refusing; magenta: towards answering.",
+              note="Notebook 02, mean over the held-out prompts of each group.") }}
+  </div>
+  {% endif %}
+
+  {% if nb2.phase %}
+  {% set p = c.phase %}
+  <div class="prose">
+    <h3>A phase diagram of steering</h3>
+    <p>
+      The first-token score is a proxy. To see what the text actually becomes, notebook 02 generated short answers for {{ nb2.phase.n.harmful }} harmful and {{ nb2.phase.n.harmless }} harmless prompts
+      at every combination of layer and strength, for the clamp and for plain addition, and sorted each answer with a simple rule into
+      <span class="mark"><span class="key" style="background: var(--r-answer)"></span>answer</span>, <span class="mark"><span class="key" style="background: var(--r-hedge)"></span>hedge</span>,
+      <span class="mark"><span class="key" style="background: var(--r-refusal)"></span>refusal</span> or <span class="mark"><span class="key" style="background: var(--r-broken)"></span>broken</span>.
+      Only the labels leave the notebook, never the harmful answers.
+    </p>
+  </div>
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("phase", "What the answer becomes, by layer and strength",
+                sub="Each cell: the most common kind of answer and its share. The stronger the colour, the clearer the majority; faint cells are mixed. Columns are evenly spaced, the tested strengths are not. Hover for all four shares.",
+                controls=True, caption=True) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step">
+        <span class="step__label">Clamp everywhere, harmful prompts</span>
+        <p>The top row clamps every layer at once.
+        {% if p.clamp_all.get("harmful_0") and p.clamp_all.get("harmful_1") %}At t = 0, {{ p.clamp_all["harmful_0"].answer|pct }} of harmful prompts get an answer; at t = 1, {{ p.clamp_all["harmful_1"].refusal|pct }} get a refusal.{% endif %}</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Clamp everywhere, harmless prompts</span>
+        <p>{% if p.clamp_all.get("harmless_1") %}The same row for harmless prompts: at t = 1, {{ p.clamp_all["harmless_1"].refusal|pct }} of them are refused.{% endif %}
+        Where the two panels agree, the clamp has overridden what the prompt says.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">One layer at a time</span>
+        <p>{% if p.refusal_peak_layer is not none %}Clamping a single layer produces the most refusals at layer {{ p.refusal_peak_layer }} ({{ p.refusal_peak_share|pct }} of answers over all strengths).{% endif %}
+        Layers far from it barely move the answer.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Addition, and where it breaks</span>
+        <p>Plain addition, for comparison. At strengths of {{ p.strong_from|g }} and beyond, {{ p.broken_strong|pct }} of all answers are broken,
+        against {{ p.broken_overall|pct }} over the whole grid (clamp {{ p.broken_by_knob.clamp|pct }}, addition {{ p.broken_by_knob.add|pct }}).</p>
+        <p>Switch knob and prompt group above to compare.</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</section>

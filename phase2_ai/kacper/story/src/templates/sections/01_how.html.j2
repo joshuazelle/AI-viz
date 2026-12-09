@@ -1,0 +1,42 @@
+{% from "macros.html.j2" import figure, chapter_head %}
+<section class="chapter" id="how" aria-labelledby="h-how">
+  <div class="prose">
+    {{ chapter_head("1 · How it works", "One arrow, read at one spot, removed everywhere") }}
+    <p class="lead" id="h-how">Four choices define the refusal direction and the ablation. Each step below names one.</p>
+  </div>
+
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("mechanics", "Where the refusal direction is read, and where it is removed",
+                sub="Columns: the tokens of one harmless prompt. Rows: layers. Each vertical line is one token’s residual stream.",
+                note="Diagram, not data · Qwen3.5-4B: 32 layers, 2,560 numbers per token · chat template with thinking turned off · ablation as in Arditi et al. (2024)",
+                table=False) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step">
+        <span class="step__label">A transformer, layer by layer</span>
+        <p>The prompt is cut into tokens. Qwen3.5-4B passes them upward through 32 layers. At the top, the last token predicts the first word of the answer.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">The residual stream</span>
+        <p>Each token carries one vector of 2,560 numbers up through the model. No layer overwrites it: each one reads it and <strong>adds</strong> its result on top. This running sum is the <strong>residual stream</strong>.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Choice 1 · Which token</span>
+        <p>We read the stream at the line break right after “assistant” (5 tokens from the end), where the model is about to answer. It is the same template token for every prompt.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Choice 2 · Which layer</span>
+        <p>And at one layer: layer 13 of 32 in Phase I. Rerunning the paper’s selection, which tries every layer and position, picks the same spot.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Choice 3 · The direction</span>
+        <p>Average that vector over many harmful prompts, and over many harmless ones. The <strong>difference of the two means</strong> is the refusal direction <em>r</em>.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Choice 4 · Remove it everywhere</span>
+        <p>A hook subtracts the <em>r</em> part from <strong>every write</strong> into the stream, at every layer and every token. It is the same single <em>r</em> from layer 13 each time.</p>
+      </div>
+    </div>
+  </div>
+</section>

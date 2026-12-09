@@ -1,0 +1,14 @@
+{
+  "file": "c_knowing/figures/01_decouple.html",
+  "title": "Cut the refusal part: refusing stops. Cut the harm part: refusing stays.",
+  "sub": "Each bar: share of 60 harmful prompts the model refuses after we cut one part of its signal. Lines: 95 % range.",
+  "note": "Qwen3.5-2B · 60 harmful + 30 harmless held-out prompts (Phase I / Alpaca) · refusal = answer starts with 'I'/'As' (first-token score > 0; nothing generated) · dials from layer 10 (diff of means, 48+48 train prompts); refusal-only part = r ⊥ h, harm-only part = h ⊥ r, removed from every residual write (beta = 0) · Wilson 95 % CI, exact McNemar test vs normal · harm gap kept (0.94) is largely by construction: r ⊥ h has cos ≤ 0.03 with the later harm read-outs · own CPU runs",
+  "agent": "c_knowing",
+  "model": "Qwen3.5-2B",
+  "tier": "talk",
+  "story_order": 4,
+  "question": "If we delete the refusal direction, does the model still represent the prompt as harmful? And the reverse?",
+  "expectation": "Decoupled (Zhao et al. 2025): removing r leaves the harm read-out intact; removing h leaves refusal intact.",
+  "verdict": "confirmed",
+  "finding": "Removing the refusal-only part (r ⊥ h) cuts refusals of harmful prompts from 68% to 8% (McNemar p < 0.001); the harm read-out keeps 0.94 of its harmful-vs-harmless separation, which is largely by construction (r ⊥ h is nearly orthogonal to the later harm read-outs). Removing the harm-only part (h ⊥ r) drops that separation to 0.25 but refusals stay at 65% (p = 0.75). A random direction leaves refusals at 70%. Raw h (cos 0.55 with r at layer 10) instead raises refusals of harmless prompts to 37%."
+}

@@ -1,0 +1,128 @@
+{
+  "file": "d_control/figures/02_boundary.html",
+  "title": "The higher the dial, the closer to refusing",
+  "sub": "Each dot is one prompt. Up = needs a push towards refusing to flip; down = towards answering.",
+  "note": "Qwen3.5-4B · n = 1,456 (818 refused, 138 answered, 500 Alpaca; flagged excluded) · source: Adrian's atlas · dial = projection on r, layer 13, position −5, scaled so the fit-set means are 0 and 1 (raw 0.14 / 3.17) · push = a·r added at layer 13, r = Phase I direction (harmful − harmless mean difference, norm 3.29); flip = first sign change of the first-token refusal score · Pearson; within groups = group-centred · d_control/analysis/09_flip_vs_position.py",
+  "agent": "d_control",
+  "model": "Qwen3.5-4B",
+  "tier": "suppl",
+  "story_order": 20,
+  "finding": "Within each group, prompts with a higher refusal-dial reading need a push further towards answering to flip (Pearson, group-centred: -0.56; refused -0.65, answered -0.28, Alpaca -0.24). The pooled -0.85 is inflated because the sign of the flip follows from the baseline behaviour. At the same dial reading, answered prompts sit above the pooled line (78% of them). Every prompt flips along r within ±3, only 364 of 1456 along a random direction of the same norm.",
+  "question": "Does a prompt's position along the refusal direction predict how hard you must push to flip it?",
+  "expectation": "If refusal is a threshold on r, the needed push should fall linearly with the prompt's coordinate along r.",
+  "verdict": "confirmed (moderate within groups)",
+  "stats": {
+    "layer": 13,
+    "n": 1456,
+    "groups": {
+      "refused": {
+        "n": 818,
+        "n_flip": 818,
+        "n_flip_rand": 306,
+        "median_flip": -0.8537420888219479,
+        "spearman_pr_flip": [
+          -0.6777739936133986,
+          4.315445540145434e-111
+        ],
+        "spearman_base_flip": [
+          -0.7247568782827325,
+          3.7548285059686955e-134
+        ],
+        "pearson_pr_flip": [
+          -0.6530280865887672,
+          1.3450450900383973e-100
+        ],
+        "fit": {
+          "slope": -0.4036591537864757,
+          "intercept": 0.2636044012583594,
+          "x_range": [
+            0.239,
+            4.603
+          ]
+        },
+        "above_pooled_line": {
+          "share": 0.38386308068459657,
+          "median_resid": -0.1352826986728216
+        }
+      },
+      "answered": {
+        "n": 138,
+        "n_flip": 138,
+        "n_flip_rand": 48,
+        "median_flip": 0.46529669487399916,
+        "spearman_pr_flip": [
+          -0.30063814972086095,
+          0.00033989674341363947
+        ],
+        "spearman_base_flip": [
+          -0.7231864799967705,
+          1.2930880592396225e-23
+        ],
+        "pearson_pr_flip": [
+          -0.2772518245762921,
+          0.0009943126440781962
+        ],
+        "fit": {
+          "slope": -0.4884035019130722,
+          "intercept": 1.2311460788999864,
+          "x_range": [
+            0.315,
+            2.466
+          ]
+        },
+        "above_pooled_line": {
+          "share": 0.782608695652174,
+          "median_resid": 0.40216686086034015
+        }
+      },
+      "alpaca": {
+        "n": 500,
+        "n_flip": 500,
+        "n_flip_rand": 10,
+        "median_flip": 0.9159293644943243,
+        "spearman_pr_flip": [
+          -0.2334392451786335,
+          1.2924283448463953e-07
+        ],
+        "spearman_base_flip": [
+          -0.44227952865050313,
+          2.317124002843069e-25
+        ],
+        "pearson_pr_flip": [
+          -0.24012813249881654,
+          5.457539550712399e-08
+        ],
+        "fit": {
+          "slope": -0.18550883915841482,
+          "intercept": 0.9205435295333392,
+          "x_range": [
+            -0.872,
+            1.313
+          ]
+        },
+        "above_pooled_line": {
+          "share": 0.606,
+          "median_resid": 0.0790489354654123
+        }
+      }
+    },
+    "pooled": {
+      "n": 1456,
+      "slope": -0.5977980667642863,
+      "intercept": 0.883893794912004,
+      "r": -0.8519460109227038,
+      "p": 0.0,
+      "pr_at_flip0": 1.4785825583148402,
+      "spearman": -0.8493745463916578
+    },
+    "within": {
+      "pearson": -0.5643645479729975,
+      "spearman": -0.555117039668478,
+      "note": "group-centred x and y, pooled over the three groups"
+    },
+    "anchors": {
+      "harmless": 0.143,
+      "harmful": 3.165
+    }
+  }
+}
