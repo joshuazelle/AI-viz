@@ -78,8 +78,8 @@
       return true
     })
   })
-  const activeRadius = $derived(width < 500 ? 3.2 : 4.2)
-  const contextRadius = $derived(width < 500 ? 1.7 : 2.8)
+  const activeRadius = $derived(width < 500 ? 5 : 6)
+  const contextRadius = $derived(width < 500 ? 3.25 : 4)
 
   // Draw the highlighted observations last so they can be picked within dense groups.
   const ordered = $derived(highlighted.size
@@ -163,24 +163,25 @@
       {#each ordered as p (p.n)}
         {@const active = highlighted.has(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
-        {@const transform = `translate(${xs(p.ph[layer]!)} ${ys(p.pr[layer]!)}) scale(${active ? activeRadius : contextRadius})`}
+        {@const x = xs(p.ph[layer]!)}
+        {@const y = ys(p.pr[layer]!)}
         {#if filtered && !active}
-          <path d={mark.path} {transform} fill={mark.color} fill-opacity="0.13" class="pointer-events-none" />
+          <circle cx={x} cy={y} r={contextRadius} fill={mark.color} fill-opacity="0.13" class="pointer-events-none" />
         {:else}
-          <path d={mark.path} {transform} vector-effect="non-scaling-stroke" stroke-linejoin="round"
+          <circle cx={x} cy={y} r={active ? activeRadius : contextRadius}
             fill={mark.color} fill-opacity={highlighted.size && !active ? 0.52 : 0.95}
             class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 0.85 : 2}
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
             onclick={() => { inspectedKey = undefined; onselect(p) }}
             onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(p) } }}>
             <title>Prompt #{p.n}, {mark.label}</title>
-          </path>
+          </circle>
         {/if}
       {/each}
       {#if showSelected}
         <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
           <circle cx={sx} cy={sy} r="7" class="fill-white stroke-neutral-900" stroke-width="1.4" />
-          <path d={outcomes[pairedOutcome(selected)].path} transform="translate({sx} {sy}) scale(4)" fill={outcomes[pairedOutcome(selected)].color} />
+          <circle cx={sx} cy={sy} r="4.8" fill={outcomes[pairedOutcome(selected)].color} />
           {#if ex !== undefined && ey !== undefined}
             <path transform="translate({ex},{ey})" d="M0 -5.5 5.5 0 0 5.5 -5.5 0Z" class="fill-white stroke-neutral-900" stroke-width="1.8" />
           {/if}
@@ -212,7 +213,7 @@
   <div class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-700 shadow-sm sm:left-4">
     <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:flex sm:flex-wrap">
       {#each legend as item (item.label)}
-        <li class="inline-flex items-center gap-1.5"><svg aria-hidden="true" class="size-3" viewBox="-1.5 -1.5 3 3"><path d={item.path} fill={item.color} /></svg>{item.label}</li>
+        <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full" style:background-color={item.color}></span>{item.label}</li>
       {/each}
     </ul>
     {#if hasGroup}
