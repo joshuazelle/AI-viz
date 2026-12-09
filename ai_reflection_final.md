@@ -1,8 +1,12 @@
 # Phase 2 reflections on AI use
 
+> The Phase I reflection is in ai_reflection_midpoint.md.
+
 Gen AI Team Phase 2 was Adrian Kaiser (k12222840) and Kacper Zaleski (k12215861).
 
 ## AI pair
+
+### What we did
 
 We used Claude Code and Codex; the important prompts and our decisions are in `ai-interactions/phase2/log.md`.
 
@@ -10,7 +14,7 @@ Kacper sent four agents out in parallel to look for new hypotheses. In one after
 
 ### Insights
 
-First, we quickly realized that Codex does not really have taste when it comes to building UI and that Claude, for whatever reason, is much better at that. Further, if you do not actively a) prevent AI from producing UI that looks like it was made by AI or b) give it examples or guidance how to build your UI, it will look AI-made, and with that, I mean, kind of boring. We gave our agents access to playwright-controlled browsers, which means they could also interact with the pages and take screenshots. Along with some other CLI tools (like one to crop or zoom into pictures or to make a grid of pictures, or to take every Nth frame from a video), agents are much better at producing what seems to be coherent and good UI. Further, they take any instruction you give them, and make it their personal mission to perfectly fulfill the strictest, most specific version of that, until you have something that kind of does what you wanted, but is also super hard to change because of a thousand assumptions baked in that you never made, but the agent did. Regardless, if you are careful, give good guidance on what you want (or tell it to broadly explore and brainstorm), give it tools that let it inspect it's own results, it will do wonderful work.
+First, in our experience, Codex does not really have taste when it comes to building UI and that Claude, for whatever reason, is much better at that. Further, if you do not actively a) prevent AI from producing UI that looks like it was made by AI or b) give it examples or guidance how to build your UI, it will look AI-made, and with that, I mean, kind of boring. We gave our agents access to playwright-controlled browsers, which means they could also interact with the pages and take screenshots. Along with some other CLI tools (like one to crop or zoom into pictures or to make a grid of pictures, or to take every Nth frame from a video), agents are much better at producing what seems to be coherent and good UI. Further, they take any instruction you give them, and make it their personal mission to perfectly fulfill the strictest, most specific version of that, until you have something that kind of does what you wanted, but is also super hard to change because of a thousand assumptions baked in that you never made, but the agent did. Regardless, if you are careful, give good guidance on what you want (or tell it to broadly explore and brainstorm), give it tools that let it inspect it's own results, it will do wonderful work.
 
 Also, AI is great for falsifying something when there is a clear yes/no decision procedure, i.e. it can write a program that decides yes/no (tho to be fair, you have to audit the program).
 
@@ -40,6 +44,14 @@ Compared to last time with AI we noticed it is quite a difference to go back to 
 
 ## Comparison between the two
 
+### Speed versus understanding
+
 As said in our presentation and slides, the main difference is that the ai pair can move much quicker and explore more ideas simultaneously while the human pairs in both phases felt quite constraint. But in the end we feel like the process of trying to understand what the agents produced and follow the ideas could take actually the same time in the end. Or not the same time but there is definetly a shift of time from "doing the work" to trying to understand the work. Because when one does the work more oneself one doesnt need to spend any additional time understanding it, at the expense of moving slower.
 
+### Questions, findings and confidence
+
 The two pairs also asked different questions. The human pair asked _why_ this layer and token, and their selection checks show why the strongest layer in our sweep (17) is the wrong choice. We varied what the direction does and found the split between knowing and refusing. The human pair trusted their results because they built every step themselves, we trusted them only after repeated reviews by different agents combined with some intuition of ours.
+
+### Visualizations
+
+The visualizations differed in the same way. The human pair made static matplotlib figures in their notebooks (selection curves, box plots, a token x layer heatmap), which stay close to the analysis and are easy to check. We built interactive things, a scroll story, slides with live charts and the Refusal Atlas. With AI, trying out many designs and approaches of visualizing concepts is cheaper, tho, at some point, decision fatigue sets in and it becomes hard to decide which of three choices is the best after having made dozens of choices like that.
