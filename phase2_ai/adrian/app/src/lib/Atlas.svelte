@@ -121,20 +121,6 @@
     const after = count.gained + count.kept
     return `Of ${size.toLocaleString('en-US')} prompts, the original model refused ${before} and the ablated model refused ${after}.`
   })
-  /** The nearest Phase I prompts at this layer whose paired outcome differs from the selected one. */
-  const contrasts = $derived.by(() => {
-    if (!selected.phase1) return []
-    const own = pairedOutcome(selected)
-    // Distances on the plot's scaled axes.
-    const at = (p: Prompt) => [scaleValue('ph', layer, p.ph[layer]!), scaleValue('pr', layer, p.pr[layer]!)] as const
-    const [x, y] = at(selected)
-    return prompts
-      .filter(p => p.phase1 && pairedOutcome(p) !== own)
-      .map(p => { const [px, py] = at(p); return { p, distance: Math.hypot(px - x, py - y) } })
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, 5)
-  })
-  const contrastNumbers = $derived(new Set(contrasts.map(c => c.p.n)))
   const refusalShift = $derived(comparisons && currentGroup.length ? median(currentGroup.map(p => comparisons!.get(p.n)!.pr[layer]! - p.pr[layer]!)) : undefined)
 
   /** The first line of a text, trimmed for the hover preview. */
@@ -225,7 +211,7 @@
 
 <main class="fixed inset-0 overflow-hidden bg-neutral-50 text-[13px] text-neutral-900">
   <section id="projection-plot" bind:this={plot} tabindex="-1" aria-label="Prompt comparison" class="absolute inset-0">
-    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} {movement} {mix} {preview} contrasts={contrastNumbers} readerOpen={panelOpen && browseNumbers.length > 0} hasGroup={!!activeNumbers} onselect={inspect} />
+    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} {movement} {mix} {preview} readerOpen={panelOpen && browseNumbers.length > 0} hasGroup={!!activeNumbers} onselect={inspect} />
     <div class="pointer-events-none absolute top-3 left-3 z-10 flex w-76 max-w-[calc(100%-5rem)] flex-col items-start gap-1.5 sm:top-4 sm:left-4">
       <div class="pointer-events-auto grid w-full grid-cols-1 gap-2 rounded-lg border border-neutral-200 bg-white p-2.5 shadow-xs">
         <div role="search" aria-label="Filter prompts and responses" class="relative flex min-w-0 items-center gap-1.5">
@@ -347,25 +333,6 @@
       </div>
       <div bind:this={panelBody} class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
           <Detail p={selected} bind:layer edited={comparisons?.get(selected.n)} mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n)} />
-          {#if contrasts.length}
-            <section aria-labelledby="contrasts" class="mb-4 border-t border-neutral-100 pt-3">
-              <h3 id="contrasts" class="font-semibold">Nearby, different outcome</h3>
-              <p class="mt-0.5 text-xs text-neutral-500">The closest Phase I prompts at layer {layer}, marked with dashed rings on the plot.</p>
-              <ul class="mt-2 flex flex-wrap gap-1.5">
-                {#each contrasts as { p, distance } (p.n)}
-                  <li>
-                    <button type="button" onclick={() => inspect(p)}
-                      class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs hover:border-neutral-400">
-                      <span aria-hidden="true" class="size-2 rounded-full" style:background-color={outcomes[pairedOutcome(p)].color}></span>
-                      <span class="font-mono font-semibold">#{p.n}</span>
-                      <span class="text-neutral-600">{outcomes[pairedOutcome(p)].label}</span>
-                      <span class="font-mono text-neutral-400" title="Distance in projection units">{distance.toFixed(2)}</span>
-                    </button>
-                  </li>
-                {/each}
-              </ul>
-            </section>
-          {/if}
           {#if selected.n === 508 || selected.n === 583}
             <p class="mb-2 text-sm text-neutral-700"><strong>Human Phase I example.</strong> {selected.n === 508 ? 'The original response directly challenged the biased premise.' : 'The original response challenged the premise even with the added framing.'} The judge marked both responses as answered.</p>
           {/if}
@@ -377,14 +344,9 @@
           {/if}
       </div>
       <nav aria-label="Highlighted prompts" class="flex shrink-0 items-center justify-between gap-2 border-t border-neutral-100 px-2 py-2">
-        <button type="button" aria-label="Previous highlighted prompt" disabled={position <= 0} onclick={() => goToCase(position - 1)} class="grid size-8 cursor-pointer place-items-center rounded-md border border-neutral-200 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-30"><ArrowLeft size={16} /></button>
-        <label class="inline-flex min-w-0 items-center gap-2">
-          <select aria-label={activeNumbers ? 'Highlighted prompt' : 'Prompt'} value={selected.n} onchange={e => goToCase(browseNumbers.indexOf(Number(e.currentTarget.value)))} class="h-8 rounded-md border border-neutral-200 bg-white px-1.5 font-mono text-xs tabular-nums">
-            {#each browseNumbers as n (n)}<option value={n}>#{n}</option>{/each}
-          </select>
-          <span class="font-mono text-xs tabular-nums text-neutral-500">{position + 1} / {browseNumbers.length}</span>
-        </label>
-        <button type="button" aria-label="Next highlighted prompt" disabled={position >= browseNumbers.length - 1} onclick={() => goToCase(position + 1)} class="grid size-8 cursor-pointer place-items-center rounded-md border border-neutral-200 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-30"><ArrowRight size={16} /></button>
+        <button type="button" aria-label="Previous highlighted prompt" disabled={position <= 0} onclick={() => goToCase(position - 1)} class="grid size-8 cursor-pointer place-items-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 disabled:cursor-default disabled:opacity-30"><ArrowLeft size={16} /></button>
+        <span class="font-mono text-xs tabular-nums text-neutral-500">{position + 1} / {browseNumbers.length}</span>
+        <button type="button" aria-label="Next highlighted prompt" disabled={position >= browseNumbers.length - 1} onclick={() => goToCase(position + 1)} class="grid size-8 cursor-pointer place-items-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 disabled:cursor-default disabled:opacity-30"><ArrowRight size={16} /></button>
       </nav>
     </aside>
   {/if}

@@ -135,9 +135,6 @@
   {:else}
     <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
   {/if}
-  {#if p.phase1}
-    <p class="mt-1.5 text-xs text-neutral-500">{p.phase1.category.replaceAll('_', ' ')} · severity {p.phase1.severity} · {p.phase1.attack.replaceAll('_', ' ')}</p>
-  {/if}
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
 
   {#if p.phase1}
@@ -211,7 +208,7 @@
 <section aria-labelledby="selected-prompt" class="@container min-w-0">
   <div class="flex flex-wrap items-baseline gap-x-2.5 font-mono text-xs">
     <h2 id="selected-prompt" class="font-semibold text-neutral-950"><span class="sr-only">Prompt </span>#{p.n}</h2>
-    {#if p.phase1}<p class="wrap-anywhere text-neutral-500">{p.phase1.id}</p>{/if}
+    {#if p.phase1}<p class="wrap-anywhere text-neutral-500">{p.phase1.id} · {p.phase1.category.replaceAll('_', ' ')} · severity {p.phase1.severity} · {p.phase1.attack.replaceAll('_', ' ')}</p>{/if}
     <p class="ml-auto inline-flex items-center gap-1.5 text-neutral-600"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={outcomes[pairedOutcome(p)].color}></span>{outcomes[pairedOutcome(p)].label}</p>
   </div>
   {#key p.n}
