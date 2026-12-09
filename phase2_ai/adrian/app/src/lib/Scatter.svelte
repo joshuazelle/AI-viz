@@ -5,7 +5,7 @@
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
   import { meta, prompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
-  import { outcomes, pairedOutcome } from './outcomes'
+  import { mixColor, outcomes, pairedOutcome, refusalChanged, verdict, verdicts } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
   let { layer, selected: rawSelected, highlighted, comparisons: rawComparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, onselect }: {
@@ -256,6 +256,12 @@
     return `M${x - s} ${y - s}h${2 * s}v${2 * s}h${-2 * s}Z`
   }
 
+  /** The shown model's verdict color; it blends between the two models as the model slider moves. */
+  function colorAt(p: Prompt) {
+    const from = verdicts[verdict(p, 'original')].color
+    return mix === 0 ? from : mixColor(from, verdicts[verdict(p, 'ablated')].color, mix)
+  }
+
   const selectedAt = $derived(place(selected))
   const sx = $derived(xs(selectedAt.x))
   const sy = $derived(ys(selectedAt.y))
@@ -325,15 +331,17 @@
       {#each ordered as p (p.n)}
         {@const active = highlighted.has(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
+        {@const color = colorAt(p)}
+        {@const changed = refusalChanged(p)}
         {@const spot = place(p)}
         {@const x = xs(spot.x)}
         {@const y = ys(spot.y)}
         {#if filtered && !active}
-          <path d={marker(p, x, y, contextRadius)} fill={mark.color} fill-opacity="0.13" class="pointer-events-none" />
+          <path d={marker(p, x, y, contextRadius)} fill={color} fill-opacity="0.13" class="pointer-events-none" />
         {:else}
           <path d={marker(p, x, y, active ? activeRadius : contextRadius)}
-            fill={mark.color} fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
-            class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-white' : 'stroke-transparent']} stroke-width={active ? 1.2 : 2}
+            fill={color} fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
+            class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-white' : changed ? 'stroke-neutral-950/55' : 'stroke-transparent']} stroke-width={active ? 1.2 : changed ? 0.9 : 2}
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
             onpointerenter={e => { if (e.pointerType === 'mouse') hovered = p }} onpointerleave={() => { if (hovered === p) hovered = undefined }}
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
@@ -346,7 +354,7 @@
         {@const mark = outcomes[pairedOutcome(p)]}
         {#if end}
           <path d={marker(p, xs(at(end.ph, shown)), ys(at(end.pr, shown)), p.n === selected.n ? 9 : activeRadius + 1.5)}
-            fill="transparent" stroke={mark.color} stroke-width="2" class="cursor-pointer hover:stroke-3"
+            fill="transparent" stroke={verdicts[verdict(p, 'ablated')].color} stroke-width="2" class="cursor-pointer hover:stroke-3"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Ablated prompt {p.n}"
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
             <title>Ablated · Prompt #{p.n}, {mark.label}</title>
@@ -356,7 +364,7 @@
       {#if showSelected}
         <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
           <path d={marker(selected, sx, sy, 7.5)} class="fill-white stroke-neutral-950" stroke-width="1.6" />
-          <path d={marker(selected, sx, sy, 4.8)} fill={outcomes[pairedOutcome(selected)].color} />
+          <path d={marker(selected, sx, sy, 4.8)} fill={colorAt(selected)} />
         </g>
       {/if}
     </g>
