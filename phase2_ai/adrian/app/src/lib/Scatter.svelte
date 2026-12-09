@@ -1,15 +1,17 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import Minus from '@lucide/svelte/icons/minus'
   import Plus from '@lucide/svelte/icons/plus'
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
-  import { prompts, type EditedProjection, type Prompt } from './atlas'
+  import { meta, prompts, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
-  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, onselect }: {
+  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, onselect }: {
     layer: number
+    /** Where each dot sits between its original (0) and ablated (1) position. */
+    mix?: number
     movement?: boolean
     readerOpen?: boolean
     selected: Prompt
@@ -22,15 +24,52 @@
   let width = $state(900)
   let height = $state(600)
   let svg: SVGSVGElement
-  const allStates = $derived([...prompts, ...(comparisons?.values() ?? [])])
-  function extent(key: 'ph' | 'pr') {
-    const values = allStates.map(p => p[key][layer]!)
-    return { min: Math.min(0, ...values), max: Math.max(0, ...values) }
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+  // The drawn layer eases toward `layer`, so a layer change reads as motion instead of a jump.
+  let shown = $state(untrack(() => layer))
+  $effect(() => {
+    const target = layer
+    if (reducedMotion.matches) {
+      shown = target
+      return
+    }
+    const from = untrack(() => shown)
+    const duration = Math.min(700, 260 + 60 * Math.abs(target - from))
+    let start: number | undefined
+    let id = 0
+    const tick = (time: number) => {
+      start ??= time
+      const t = Math.min(1, (time - start) / duration)
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+      shown = t === 1 ? target : from + (target - from) * eased
+      if (t < 1) id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  })
+  /** A per-layer value at a fractional layer, interpolated between the two neighbors. */
+  function at(values: number[], l: number) {
+    const low = Math.floor(l)
+    const fraction = l - low
+    return fraction ? values[low]! + (values[low + 1]! - values[low]!) * fraction : values[low]!
   }
-  const harm = $derived(extent('ph'))
-  const refusal = $derived(extent('pr'))
-  const spanX = $derived(harm.max - harm.min || 1)
-  const spanY = $derived(refusal.max - refusal.min || 1)
+  /** The drawn position of a prompt in data coordinates. */
+  function place(p: Prompt) {
+    const x = at(p.ph, shown)
+    const y = at(p.pr, shown)
+    const end = mix > 0 ? comparisons?.get(p.n) : undefined
+    return end ? { x: x + (at(end.ph, shown) - x) * mix, y: y + (at(end.pr, shown) - y) * mix } : { x, y }
+  }
+
+  const allStates = $derived([...prompts, ...(comparisons?.values() ?? [])])
+  const extents = $derived(Array.from({ length: meta.nLayers }, (_, l) => {
+    const span = (key: 'ph' | 'pr') => {
+      const values = allStates.map(p => p[key][l]!)
+      return { min: Math.min(0, ...values), max: Math.max(0, ...values) }
+    }
+    return { harm: span('ph'), refusal: span('pr') }
+  }))
   const left = 47
   const top = 14
   const right = $derived(Math.max(left + 1, width - 18))
@@ -40,9 +79,20 @@
   const center = $derived({ x: (left + right) / 2, y: (top + bottom) / 2 })
 
   type Camera = { x: number; y: number; unit: number; layer: number }
-  const fitted = $derived({
-    x: (harm.min + harm.max) / 2, y: (refusal.min + refusal.max) / 2, layer,
-    unit: Math.min(Math.max(1, plotWidth - 28) / spanX, Math.max(1, plotHeight - 80) / spanY),
+  function fitAt(l: number) {
+    const { harm, refusal } = extents[l]!
+    return {
+      x: (harm.min + harm.max) / 2, y: (refusal.min + refusal.max) / 2,
+      unit: Math.min(Math.max(1, plotWidth - 28) / (harm.max - harm.min || 1), Math.max(1, plotHeight - 80) / (refusal.max - refusal.min || 1)),
+    }
+  }
+  const fitted = $derived.by(() => {
+    const low = Math.floor(shown)
+    const fraction = shown - low
+    const a = fitAt(low)
+    if (!fraction) return { ...a, layer }
+    const b = fitAt(low + 1)
+    return { layer, x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction, unit: a.unit * (b.unit / a.unit) ** fraction }
   })
   let view = $state.raw<Camera>()
   const camera = $derived(view?.layer === layer && view.unit >= fitted.unit ? view : fitted)
@@ -74,7 +124,6 @@
   }
 
   // Wheel notches and zoom buttons set a target; each frame covers part of the remaining distance.
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let pendingZoom = 0
   let zoomAnchor: Point = { x: 0, y: 0 }
   let flight: { from: Camera; start: number } | undefined
@@ -161,7 +210,9 @@
   const focusPrompt = $derived(showSelected ? selected.n : matches[0]?.n)
   // Regroup the arrows only when the scale crosses a doubling, not on every zoom frame.
   const groupUnit = $derived(2 ** Math.round(Math.log2(camera.unit)))
-  const field = $derived(hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / groupUnit) : undefined)
+  // Arrows and the selected pair's labels describe the measured layer, so they wait until the motion settles.
+  const settled = $derived(shown === layer && mix === 0)
+  const field = $derived(settled && hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / groupUnit) : undefined)
   let inspectedKey = $state<string>()
   function selectPrompt(p: Prompt) {
     inspectedKey = undefined
@@ -187,9 +238,10 @@
     const wingY = backX / 2
     return `M${x - backX - wingX} ${y - backY + wingY} L${x} ${y} L${x - backX + wingX} ${y - backY - wingY}`
   }
-  const sx = $derived(xs(selected.ph[layer]!))
-  const sy = $derived(ys(selected.pr[layer]!))
-  const edited = $derived(comparisons?.get(selected.n))
+  const selectedAt = $derived(place(selected))
+  const sx = $derived(xs(selectedAt.x))
+  const sy = $derived(ys(selectedAt.y))
+  const edited = $derived(settled ? comparisons?.get(selected.n) : undefined)
   const ex = $derived(edited ? xs(edited.ph[layer]!) : undefined)
   const ey = $derived(edited ? ys(edited.pr[layer]!) : undefined)
   const originalAbove = $derived(ey === undefined || sy <= ey)
@@ -259,8 +311,9 @@
       {#each ordered as p (p.n)}
         {@const active = highlighted.has(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
-        {@const x = xs(p.ph[layer]!)}
-        {@const y = ys(p.pr[layer]!)}
+        {@const spot = place(p)}
+        {@const x = xs(spot.x)}
+        {@const y = ys(spot.y)}
         {#if filtered && !active}
           <circle cx={x} cy={y} r={contextRadius} fill={mark.color} fill-opacity="0.13" class="pointer-events-none" />
         {:else}
@@ -277,7 +330,7 @@
         {@const end = comparisons?.get(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
         {#if end}
-          <circle cx={xs(end.ph[layer]!)} cy={ys(end.pr[layer]!)} r={p.n === selected.n ? 9 : activeRadius + 1.5}
+          <circle cx={xs(at(end.ph, shown))} cy={ys(at(end.pr, shown))} r={p.n === selected.n ? 9 : activeRadius + 1.5}
             fill="transparent" stroke={mark.color} stroke-width="2" class="cursor-pointer hover:stroke-3"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Ablated prompt {p.n}"
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
@@ -290,7 +343,7 @@
           <circle cx={sx} cy={sy} r="7.5" class="fill-white stroke-neutral-950" stroke-width="1.6" />
           <circle cx={sx} cy={sy} r="4.8" fill={outcomes[pairedOutcome(selected)].color} />
           <g text-anchor="middle" paint-order="stroke" stroke={stage} stroke-linejoin="round" stroke-width="4" class="font-mono">
-            <text x={labelX(sx, 30)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-[11px] font-medium">Original</text>
+            {#if settled}<text x={labelX(sx, 30)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-[11px] font-medium">Original</text>{/if}
             {#if ex !== undefined && ey !== undefined}
               {@const tx = labelX(ex, 58)}
               {@const ty = ey + (originalAbove ? 21 : -28)}
@@ -318,11 +371,11 @@
     <g class="pointer-events-none font-mono text-[10.5px] font-medium tabular-nums" aria-hidden="true">
       {#if readoutX}
         <rect x={sx - 24} y={bottom + 5} width="48" height="16" rx="2" class="fill-neutral-950" />
-        <text x={sx} y={bottom + 16.5} text-anchor="middle" class="fill-white">{readout(selected.ph[layer]!)}</text>
+        <text x={sx} y={bottom + 16.5} text-anchor="middle" class="fill-white">{readout(selectedAt.x)}</text>
       {/if}
       {#if readoutY}
         <rect x="16" y={sy - 8} width="44" height="16" rx="2" class="fill-neutral-950" />
-        <text x="38" y={sy + 3.5} text-anchor="middle" class="fill-white">{readout(selected.pr[layer]!)}</text>
+        <text x="38" y={sy + 3.5} text-anchor="middle" class="fill-white">{readout(selectedAt.y)}</text>
       {/if}
     </g>
   </svg>
@@ -332,7 +385,6 @@
     </p>
   {/if}
   <div class={['absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4', readerOpen && 'lg:right-[calc(clamp(23rem,36vw,37rem)+2rem)]']}>
-    <span class="pointer-events-none hidden px-1 font-mono text-[11px] text-neutral-500 lg:block"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
     <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch gap-0.5 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-xs sm:flex-row sm:items-center">
       <button type="button" aria-label="Zoom out" disabled={camera.unit <= fitted.unit} class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100 disabled:cursor-default disabled:text-neutral-300" onclick={() => easeZoom(center, -Math.log(1.5))}><Minus size={16} /></button>
       <output aria-label="Zoom" class="hidden px-1 font-mono text-[11px] tabular-nums text-neutral-500 sm:block">{zoomLabel}×</output>

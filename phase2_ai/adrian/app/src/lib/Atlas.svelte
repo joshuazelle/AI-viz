@@ -2,6 +2,8 @@
   import { onMount, tick } from 'svelte'
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
+  import Pause from '@lucide/svelte/icons/pause'
+  import Play from '@lucide/svelte/icons/play'
   import Search from '@lucide/svelte/icons/search'
   import X from '@lucide/svelte/icons/x'
   import editedUrl from '../../../data/atlas-ablated.json?url'
@@ -51,7 +53,33 @@
   let picked = $state.raw(initialPrompt ?? byNumber.get(startingGroup?.numbers[0] ?? 508)!)
   let cohortID = $state(startingGroup && (!initialPrompt || startingGroup.numbers.includes(initialPrompt.n)) ? startingGroup.id : '')
   let layer = $state(18)
-  let movement = $state(true)
+  let movement = $state(false)
+  let mix = $state(0)
+  let playing = $state(0)
+  /** Plays the dots from their current mix to the other model's positions. */
+  function playModels() {
+    cancelAnimationFrame(playing)
+    if (playing) {
+      playing = 0
+      return
+    }
+    const from = mix
+    const to = mix >= 0.5 ? 0 : 1
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mix = to
+      playing = 0
+      return
+    }
+    const duration = 1600 * Math.abs(to - from)
+    const start = performance.now()
+    const tick = (time: number) => {
+      const t = Math.min(1, (time - start) / duration)
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+      mix = from + (to - from) * eased
+      playing = t < 1 ? requestAnimationFrame(tick) : 0
+    }
+    playing = requestAnimationFrame(tick)
+  }
   let comparisons = $state.raw<Map<number, EditedProjection>>()
   let comparisonError = $state(false)
   let textIndex = $state.raw<TextIndex>(publicTextIndex)
@@ -191,9 +219,9 @@
 
 <main class="fixed inset-0 overflow-hidden bg-neutral-50 text-[13px] text-neutral-900">
   <section id="projection-plot" bind:this={plot} tabindex="-1" aria-label="Prompt comparison" class="absolute inset-0">
-    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} {movement} readerOpen={panelOpen && browseNumbers.length > 0} hasGroup={!!activeNumbers} onselect={inspect} />
+    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} {movement} {mix} readerOpen={panelOpen && browseNumbers.length > 0} hasGroup={!!activeNumbers} onselect={inspect} />
     <div class="pointer-events-none absolute top-3 left-3 z-10 flex w-76 max-w-[calc(100%-5rem)] flex-col items-start gap-1.5 sm:top-4 sm:left-4">
-      <div class="pointer-events-auto grid w-full gap-2 rounded-lg border border-neutral-200 bg-white p-2.5 shadow-xs">
+      <div class="pointer-events-auto grid w-full grid-cols-1 gap-2 rounded-lg border border-neutral-200 bg-white p-2.5 shadow-xs">
         <div role="search" aria-label="Filter prompts and responses" class="relative flex min-w-0 items-center gap-1.5">
           <Search size={14} class="pointer-events-none absolute left-2.5 text-neutral-400" />
           <input aria-label={textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'} type="search" bind:value={query}
@@ -222,6 +250,16 @@
           <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="min-w-0 flex-1 accent-neutral-950" />
           <output for="layer" class="w-7 text-right font-mono font-semibold tabular-nums">L{layer}</output>
         </label>
+        <div class="flex items-center gap-2">
+          <span class="w-14 shrink-0 text-neutral-500">Model</span>
+          <button type="button" aria-label={mix >= 0.5 ? 'Play back to the original model' : 'Play to the ablated model'} disabled={!comparisons} onclick={playModels}
+            class="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md bg-neutral-950 text-white hover:bg-neutral-700 disabled:cursor-default disabled:bg-neutral-300">
+            {#if playing}<Pause size={12} />{:else}<Play size={12} />{/if}
+          </button>
+          <input aria-label="Original to ablated model" type="range" min="0" max="1" step="0.01" bind:value={mix} disabled={!comparisons}
+            oninput={() => { cancelAnimationFrame(playing); playing = 0 }} class="min-w-0 flex-1 accent-neutral-950" />
+          <output class="w-15 text-right font-mono text-xs tabular-nums">{mix === 0 ? 'original' : mix === 1 ? 'ablated' : `${Math.round(mix * 100)}%`}</output>
+        </div>
         <div class="border-t border-neutral-100 pt-2">
           <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs sm:grid-cols-1 sm:text-[13px]">
             {#each legend as item (item.label)}
