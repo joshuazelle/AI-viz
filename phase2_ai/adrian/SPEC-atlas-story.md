@@ -29,6 +29,13 @@ Goal: a quieter Atlas that shows where each outcome lives. Done when:
 
 Checks: type check, build and leak check pass; screenshots of the plot and reader at 1,440, 1,100 and 390 pixels; zoom stops at 0.75×.
 
+## Scaled axes and verdict colors (branch atlas-scaled)
+
+- Both axes are scaled per layer with the original model's anchors: 0 is the mean harmless fit prompt, 1 the mean harmful one. Both models use the same anchors. Group evidence keeps raw projections.
+- Dot color follows the model slider: blue refused, gray answered and safe, red answered and unsafe, blended during play. A thin dark outline marks prompts whose refusal judgment differs between the models. Shape stays for the prompt set.
+- Reader: ID and labels above the prompt; the prompt colored by token alignment on its own scale (prompt tokens align about 20 times less than reply tokens); then the original and ablated replies side by side in boxes with judgment chips and the scaled projections in each footer. Locally, unsafe replies show their words; the public page hides them. No neighbor list, no number picker.
+- Kept refusals sit higher after ablation: the ablated refusal projection separates kept from lost with AUC 0.77 at layer 18 (0.71 at layer 24), without the fitting prompts. A −1 push along the refusal direction drops the opening score more for lost than kept refusals (AUC 0.83; random direction 0.63).
+
 ## Fullscreen plot and prompt panel
 
 For each highlighted prompt, draw the original position as a filled dot and the ablated position as a hollow ring of the same outcome color. Select either endpoint to open the same pair. Keep the rings when movement arrows are off. Check the highlighted IDs and ring coordinates after changing the group, layer and search, including an empty selection.
