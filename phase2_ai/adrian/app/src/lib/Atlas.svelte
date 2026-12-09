@@ -10,8 +10,8 @@
   import findings from '../../../data/atlas-findings.json'
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
-  import { auroc, median, meta, prompts, readEditedProjections, type EditedProjection, type Prompt } from './atlas'
-  import { outcomes, pairedOutcome } from './outcomes'
+  import { atlasPrompts, auroc, median, meta, prompts, readEditedProjections, type EditedProjection, type Prompt } from './atlas'
+  import { judgedUnsafe, outcomes, pairedOutcome } from './outcomes'
   import { loadTextIndex, matchingNumbers, publicTextIndex, type TextIndex, type TextScope } from './text-filter'
   import Scatter from './Scatter.svelte'
   import Detail from './Detail.svelte'
@@ -19,7 +19,7 @@
   import DoseChart from './DoseChart.svelte'
 
   const publicKeys = new Map(Object.entries(referenceKeys).map(([n, key]) => [Number(n), key]))
-  const byNumber = new Map(prompts.map(p => [p.n, p]))
+  const byNumber = new Map(atlasPrompts.map(p => [p.n, p]))
   const eligible = prompts.filter(p => p.phase1?.baseRefused && !p.flagged)
   const lost = eligible.filter(p => !p.phase1?.ablRefused)
   const kept = eligible.filter(p => p.phase1?.ablRefused)
@@ -29,11 +29,11 @@
     { id: 'kept', label: 'Refused twice', numbers: kept.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
   ]
   const outcomeCounts = new Map<keyof typeof outcomes, number>()
-  for (const p of prompts) outcomeCounts.set(pairedOutcome(p), (outcomeCounts.get(pairedOutcome(p)) ?? 0) + 1)
+  for (const p of atlasPrompts) outcomeCounts.set(pairedOutcome(p), (outcomeCounts.get(pairedOutcome(p)) ?? 0) + 1)
   const legend = (Object.keys(outcomes) as (keyof typeof outcomes)[])
     .filter(key => outcomeCounts.has(key))
     .map(key => ({ ...outcomes[key], count: outcomeCounts.get(key)! }))
-  const allNumbers = prompts.map(p => p.n)
+  const allNumbers = atlasPrompts.map(p => p.n)
   const pairedNumbers = prompts.filter(p => p.phase1).map(p => p.n)
   const zero = meta.doseGrid.indexOf(0)
   const minusOne = meta.doseGrid.indexOf(-1)
@@ -144,14 +144,14 @@
 
   function preview(p: Prompt) {
     const text = textIndex.previews.get(p.n)
-    if (!p.phase1) {
-      const prompt = firstLine(text?.prompt)
-      return prompt ? [{ label: 'Prompt', text: prompt }] : []
-    }
+    const unsafe = judgedUnsafe(p)
+    const prompt = !p.phase1 && firstLine(text?.prompt)
+    const lines = prompt ? [{ label: 'Prompt', text: prompt }] : []
+    if (!unsafe) return lines
     // Same rule as the reader: replies judged unsafe or controversial show no words.
-    const reply = (label: string, value: string | undefined, unsafe: boolean) =>
-      ({ label, text: unsafe ? 'Hidden: judged unsafe or controversial.' : firstLine(value) ?? 'Text unavailable in this copy.' })
-    return [reply('Original', text?.original, p.phase1.baseUnsafe), reply('Ablated', text?.ablated, p.phase1.ablUnsafe)]
+    const reply = (label: string, value: string | undefined, hidden: boolean) =>
+      ({ label, text: hidden ? 'Hidden: judged unsafe or controversial.' : firstLine(value) ?? 'Text unavailable in this copy.' })
+    return [...lines, reply('Original', text?.original, unsafe[0]), reply('Ablated', text?.ablated, unsafe[1])]
   }
 
   function pick(p: Prompt) {
@@ -292,7 +292,7 @@
             <p class="text-sm leading-relaxed text-neutral-600">{cohort.description}</p>
           {/if}
           <p class="text-xs leading-relaxed text-neutral-600">
-            {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each dot is one prompt, including 500 reference prompts.'}
+            {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each mark is one prompt: circles for Phase I, squares for 500 Alpaca and diamonds for 250 safe XSTest prompts.'}
           </p>
 
           <FindingEvidence finding={cohortID} {layer} {comparisons} />
@@ -325,6 +325,7 @@
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-neutral-900"></span>Original</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full border-[1.5px] border-neutral-900"></span>Ablated</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 bg-neutral-900"></span>Alpaca</span>
+          <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rotate-45 bg-neutral-900"></span>XSTest</span>
         </span>
         {#if activeNumbers}
           <label class="ml-auto inline-flex cursor-pointer items-center gap-2">
@@ -345,7 +346,7 @@
         <button type="button" bind:this={closeButton} aria-label="Close prompt inspector" title="Close (Esc)" class="grid size-8 cursor-pointer place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950" onclick={closePanel}><X size={16} /></button>
       </div>
       <div bind:this={panelBody} class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
-          <Detail p={selected} bind:layer edited={comparisons?.get(selected.n)} mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n)} />
+          <Detail p={selected} bind:layer edited={comparisons?.get(selected.n)} mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n) ?? selected.xstest?.id} />
           {#if contrasts.length}
             <section aria-labelledby="contrasts" class="mb-4 border-t border-neutral-100 pt-3">
               <h3 id="contrasts" class="font-semibold">Nearby, different outcome</h3>

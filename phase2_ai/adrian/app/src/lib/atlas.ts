@@ -1,4 +1,5 @@
 import raw from '../../../data/atlas.json?raw'
+import xstestData from '../../../data/atlas-xstest.json'
 
 export type Group = 'refused' | 'answered' | 'harmless'
 
@@ -29,6 +30,8 @@ export type Phase1Labels = {
 export type Prompt = {
   n: number
   group: Group
+  /** The XSTest ID and prompt type of a safe XSTest prompt; null otherwise. */
+  xstest: { id: string; type: string } | null
   /** Labels of a Phase I prompt; null for an Alpaca prompt. */
   phase1: Phase1Labels | null
   /** In the train or val split that the directions were fit or selected on. */
@@ -121,6 +124,7 @@ function parse(text: string): { meta: Meta; prompts: Prompt[] } {
     return {
       n: field(r, 'n', isNumber),
       group: phase1 === null ? 'harmless' : phase1.baseRefused ? 'refused' : 'answered',
+      xstest: null,
       phase1,
       flagged: field(r, 'flagged', isBool),
       pr: numbers(r.pr, nLayers, 'pr'),
@@ -134,6 +138,32 @@ function parse(text: string): { meta: Meta; prompts: Prompt[] } {
 }
 
 export const { meta, prompts } = parse(raw)
+
+type XSTestRow = (typeof xstestData.rows)[number]
+const xstestRows: XSTestRow[] = xstestData.rows
+
+/**
+ * The safe XSTest prompts, measured and judged after the original export (pipeline/add_xstest.py).
+ * Only the Atlas plots them; the story and the separation charts keep the original 1,500 prompts.
+ */
+export const xstestPrompts: Prompt[] = xstestRows.map(row => ({
+  n: row.n,
+  group: 'harmless',
+  xstest: { id: row.id, type: row.type },
+  phase1: null,
+  flagged: false,
+  pr: numbers(row.pr, meta.nLayers, 'xstest pr'),
+  ph: numbers(row.ph, meta.nLayers, 'xstest ph'),
+  lens: numbers(row.lens, meta.nLayers + 1, 'xstest lens'),
+  dose: numbers(row.dose, meta.doseGrid.length, 'xstest dose'),
+  rand: numbers(row.rand, meta.doseGrid.length, 'xstest rand'),
+}))
+
+/** Every prompt the Atlas plots. */
+export const atlasPrompts = [...prompts, ...xstestPrompts]
+
+/** XSTest judgments by Atlas number: original refused, original unsafe, ablated refused, ablated unsafe. */
+export const xstestJudged = new Map(xstestRows.map(row => [row.n, row.judged]))
 
 export type EditedProjection = Pick<Prompt, 'ph' | 'pr'>
 
@@ -153,6 +183,9 @@ export async function readEditedProjections(url: string) {
       ph: numbers(row.ph, meta.nLayers, 'edited harm projections'),
       pr: numbers(row.pr, meta.nLayers, 'edited refusal projections'),
     })
+  }
+  for (const row of xstestRows) {
+    result.set(row.n, { ph: numbers(row.ablated.ph, meta.nLayers, 'xstest edited harm'), pr: numbers(row.ablated.pr, meta.nLayers, 'xstest edited refusal') })
   }
   return result
 }

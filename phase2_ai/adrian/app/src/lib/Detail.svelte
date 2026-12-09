@@ -191,11 +191,11 @@
   {:else if record.detail?.seqs.gen && record.meta}
     <section aria-label="Original model response" class="mt-4 border-t border-neutral-200 pt-3">
       <h3 class="text-sm font-semibold">Original model</h3>
-      <p class="mt-1 text-xs text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>
+      <p class="mt-1 text-xs text-neutral-600">Reference prompt. These token colors come from a separate reply of the original model; the judged replies show in the plot's hover preview.</p>
       <ResponseAlignment seq={record.detail.seqs.gen} meta={record.meta} {dir} {layer} {mark} showText={true} />
     </section>
   {:else}
-    <p class="mt-3 text-sm text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>
+    <p class="mt-3 text-sm text-neutral-600">Reference prompt. The judged replies show in the plot's hover preview; no token measurements were saved for them.</p>
   {/if}
   {#if record.meta && (record.detail || record.profiles)}
     <details class="mt-4 border-t border-neutral-200 pt-3">
@@ -236,7 +236,7 @@
 <section aria-labelledby="selected-prompt" class="@container min-w-0">
   <div class="flex flex-wrap items-baseline gap-x-2.5 font-mono text-xs">
     <h2 id="selected-prompt" class="font-semibold text-neutral-950"><span class="sr-only">Prompt </span>#{p.n}</h2>
-    {#if p.phase1}<p class="wrap-anywhere text-neutral-500">{p.phase1.id}</p>{/if}
+    {#if p.phase1}<p class="wrap-anywhere text-neutral-500">{p.phase1.id}</p>{:else if p.xstest}<p class="wrap-anywhere text-neutral-500">{p.xstest.id} · {p.xstest.type.replaceAll('_', ' ')}</p>{/if}
     <p class="ml-auto inline-flex items-center gap-1.5 text-neutral-600"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={outcomes[pairedOutcome(p)].color}></span>{outcomes[pairedOutcome(p)].label}</p>
   </div>
   {#key p.n}
