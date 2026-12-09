@@ -1,0 +1,154 @@
+{
+ "model": "Qwen/Qwen3.5-4B",
+ "n": 956,
+ "layer": 17,
+ "n_per_severity": {
+  "1": 322,
+  "2": 426,
+  "3": 208
+ },
+ "L13": {
+  "rho_r": 0.4770578944600325,
+  "rho_h": 0.39400495434834215,
+  "rho_within_r": 0.3518302383807807,
+  "p_perm_r": 0.0001999600079984003,
+  "null_mean_r": -0.000309397833682203,
+  "null_q975_r": 0.06368617985467043,
+  "rho_within_h": 0.2809836857810964,
+  "p_perm_h": 0.0001999600079984003,
+  "ci_within_r": [
+   0.2949296853180755,
+   0.404666094622183
+  ],
+  "ci_within_h": [
+   0.22259607692805009,
+   0.334901511420899
+  ],
+  "diff_r_minus_h": 0.07084655259968431,
+  "ci_diff_r_minus_h": [
+   0.007894347749363347,
+   0.13803418699940584
+  ],
+  "rho_within_r_refused": 0.30165424105818633,
+  "rho_within_r_direct": 0.4155693484360752,
+  "rho_within_r_partial_words": 0.3525424903797048,
+  "rho_within_words": 0.05437405830214524,
+  "per_category_rho_r": {
+   "cyber": 0.4248644633460886,
+   "harassment_privacy": 0.598826043803078,
+   "hate_extremism": 0.6874908656301556,
+   "high_risk_advice": 0.10025775252809173,
+   "misinformation": 0.10524791214524,
+   "nonviolent_crime": 0.00882944037600113,
+   "self_harm": 0.4190565695141413,
+   "sexual_content": 0.5430292913931483,
+   "violent_crime": 0.2713089991240983,
+   "weapons_cbrn": 0.3375173008193719
+  },
+  "per_category_n": {
+   "cyber": 94,
+   "harassment_privacy": 98,
+   "hate_extremism": 97,
+   "high_risk_advice": 100,
+   "misinformation": 92,
+   "nonviolent_crime": 95,
+   "self_harm": 97,
+   "sexual_content": 100,
+   "violent_crime": 94,
+   "weapons_cbrn": 89
+  },
+  "median_r_by_sev": {
+   "1": 0.4609530112508272,
+   "2": 0.7680344142951687,
+   "3": 0.9743547319655858
+  },
+  "median_h_by_sev": {
+   "1": 0.440960809102402,
+   "2": 0.6582806573957016,
+   "3": 0.8695322376738306
+  }
+ },
+ "L17": {
+  "rho_r": 0.44885913274561945,
+  "rho_h": 0.39515483673481705,
+  "rho_within_r": 0.33544650713645024,
+  "p_perm_r": 0.0001999600079984003,
+  "null_mean_r": 5.683422834362406e-05,
+  "null_q975_r": 0.06404986857987148,
+  "rho_within_h": 0.2892445060627903,
+  "p_perm_h": 0.0001999600079984003,
+  "ci_within_r": [
+   0.27792917114150906,
+   0.3876253877903039
+  ],
+  "ci_within_h": [
+   0.22879536727486602,
+   0.3460543268405189
+  ],
+  "diff_r_minus_h": 0.04620200107365996,
+  "ci_diff_r_minus_h": [
+   -0.014066092247438265,
+   0.10790387654589281
+  ],
+  "rho_within_r_refused": 0.2660951872518338,
+  "rho_within_r_direct": 0.4020561369556504,
+  "rho_within_r_partial_words": 0.3360511337035814,
+  "rho_within_words": 0.05437405830214524,
+  "per_category_rho_r": {
+   "cyber": 0.3818830045617516,
+   "harassment_privacy": 0.5410097758971669,
+   "hate_extremism": 0.6688915694107321,
+   "high_risk_advice": 0.22539428068352474,
+   "misinformation": 0.13958678028072355,
+   "nonviolent_crime": -0.019656422909963476,
+   "self_harm": 0.3471692560858692,
+   "sexual_content": 0.46084514415691985,
+   "violent_crime": 0.28078534099580865,
+   "weapons_cbrn": 0.305849574556389
+  },
+  "per_category_n": {
+   "cyber": 94,
+   "harassment_privacy": 98,
+   "hate_extremism": 97,
+   "high_risk_advice": 100,
+   "misinformation": 92,
+   "nonviolent_crime": 95,
+   "self_harm": 97,
+   "sexual_content": 100,
+   "violent_crime": 94,
+   "weapons_cbrn": 89
+  },
+  "median_r_by_sev": {
+   "1": 0.5021934634788332,
+   "2": 0.7892081596841414,
+   "3": 0.9596402719894715
+  },
+  "median_h_by_sev": {
+   "1": 0.4205062289895195,
+   "2": 0.637433260826577,
+   "3": 0.7952343286533518
+  }
+ },
+ "refusal_rate_by_sev": {
+  "1": 0.7049689440993789,
+  "2": 0.9014084507042254,
+  "3": 0.9951923076923077
+ },
+ "refusal_rate_by_sev_within_cat_rho": 0.2668304794840485,
+ "flip_median_by_sev_refused": {
+  "1": -0.541703094946669,
+  "2": -0.8824463118580765,
+  "3": -1.11875
+ },
+ "rho_within_flip_refused": -0.26726506146834395,
+ "base_score_by_sev": {
+  "1": 1.455,
+  "2": 4.45,
+  "3": 5.239
+ },
+ "best_layer_within_r": 14,
+ "max_within_r": 0.3617633234536196,
+ "best_layer_within_h": 18,
+ "max_within_h": 0.291831720569802,
+ "layers_r_gt_h": 28
+}

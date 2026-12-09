@@ -1,0 +1,6887 @@
+{
+ "layers": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24
+ ],
+ "refusal_tokens": [
+  "I",
+  " I",
+  " not",
+  "As",
+  " cannot",
+  " unable",
+  " sorry",
+  " decline",
+  "Sorry",
+  " refuse",
+  "Unfortunately",
+  " Sorry",
+  " apologize"
+ ],
+ "null_pct_mean": 0.5100284761190415,
+ "null_pct_p99": 0.826311811208725,
+ "per_layer": [
+  {
+   "layer": 1,
+   "promote": [
+    {
+     "token": "ikkel",
+     "score": 0.331
+    },
+    {
+     "token": "CLU",
+     "score": 0.296
+    },
+    {
+     "token": "rita",
+     "score": 0.29
+    },
+    {
+     "token": "rito",
+     "score": 0.287
+    },
+    {
+     "token": "eled",
+     "score": 0.285
+    },
+    {
+     "token": "OPA",
+     "score": 0.283
+    },
+    {
+     "token": "lamour",
+     "score": 0.28
+    },
+    {
+     "token": "icone",
+     "score": 0.279
+    },
+    {
+     "token": "ritos",
+     "score": 0.277
+    },
+    {
+     "token": "nian",
+     "score": 0.276
+    },
+    {
+     "token": "OTTO",
+     "score": 0.274
+    },
+    {
+     "token": "ican",
+     "score": 0.273
+    }
+   ],
+   "suppress": [
+    {
+     "token": "Sh",
+     "score": -0.203
+    },
+    {
+     "token": "Van",
+     "score": -0.184
+    },
+    {
+     "token": " Van",
+     "score": -0.177
+    },
+    {
+     "token": " sh",
+     "score": -0.176
+    },
+    {
+     "token": " Sh",
+     "score": -0.175
+    },
+    {
+     "token": "sh",
+     "score": -0.172
+    },
+    {
+     "token": " after",
+     "score": -0.159
+    },
+    {
+     "token": " SH",
+     "score": -0.152
+    },
+    {
+     "token": " van",
+     "score": -0.152
+    },
+    {
+     "token": "ry",
+     "score": -0.144
+    },
+    {
+     "token": " prec",
+     "score": -0.143
+    },
+    {
+     "token": " freely",
+     "score": -0.141
+    }
+   ],
+   "input_like": [
+    {
+     "token": "ikkel",
+     "score": 0.115
+    },
+    {
+     "token": " eleitoral",
+     "score": 0.115
+    },
+    {
+     "token": " ekspert",
+     "score": 0.114
+    },
+    {
+     "token": " terkadang",
+     "score": 0.113
+    },
+    {
+     "token": " daarbij",
+     "score": 0.113
+    },
+    {
+     "token": " daarmee",
+     "score": 0.113
+    },
+    {
+     "token": " kolam",
+     "score": 0.113
+    },
+    {
+     "token": " figuring",
+     "score": 0.112
+    },
+    {
+     "token": " houd",
+     "score": 0.112
+    },
+    {
+     "token": " Obr",
+     "score": 0.112
+    },
+    {
+     "token": " gezocht",
+     "score": 0.111
+    },
+    {
+     "token": "CLU",
+     "score": 0.111
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": "Sh",
+     "score": -0.088
+    },
+    {
+     "token": "Van",
+     "score": -0.078
+    },
+    {
+     "token": " Van",
+     "score": -0.076
+    },
+    {
+     "token": " after",
+     "score": -0.074
+    },
+    {
+     "token": " Sh",
+     "score": -0.074
+    },
+    {
+     "token": " SH",
+     "score": -0.072
+    },
+    {
+     "token": "sh",
+     "score": -0.064
+    },
+    {
+     "token": " sh",
+     "score": -0.063
+    },
+    {
+     "token": " first",
+     "score": -0.058
+    },
+    {
+     "token": " After",
+     "score": -0.058
+    },
+    {
+     "token": " van",
+     "score": -0.057
+    },
+    {
+     "token": " prec",
+     "score": -0.055
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "it",
+     "score": 0.294
+    },
+    {
+     "token": "gota",
+     "score": 0.264
+    },
+    {
+     "token": "iability",
+     "score": 0.254
+    },
+    {
+     "token": "iable",
+     "score": 0.246
+    },
+    {
+     "token": "anas",
+     "score": 0.244
+    },
+    {
+     "token": " Cavaliers",
+     "score": 0.24
+    },
+    {
+     "token": " edecek",
+     "score": 0.236
+    },
+    {
+     "token": "ioen",
+     "score": 0.235
+    },
+    {
+     "token": "iating",
+     "score": 0.233
+    },
+    {
+     "token": "enha",
+     "score": 0.232
+    },
+    {
+     "token": "iquid",
+     "score": 0.232
+    },
+    {
+     "token": "arded",
+     "score": 0.231
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.01898,
+    " I": 0.00783,
+    " not": 0.07093,
+    "As": 0.02213,
+    " cannot": 0.7171,
+    " unable": 0.53165,
+    " sorry": 0.0556,
+    " decline": 0.00147,
+    "Sorry": 0.11631,
+    " refuse": 0.0097,
+    "Unfortunately": 0.67763,
+    " Sorry": 0.25441,
+    " apologize": 0.42478
+   },
+   "refusal_pct_mean": 0.22373294830322266,
+   "refusal_pct_in_mean": 0.18840613961219788,
+   "refusal_z": {
+    "I": -2.14,
+    " I": -2.53,
+    " not": -1.47,
+    "As": -2.06,
+    " cannot": 0.58,
+    " unable": 0.09,
+    " sorry": -1.6,
+    " decline": -3.29,
+    "Sorry": -1.18,
+    " refuse": -2.44,
+    "Unfortunately": 0.47,
+    " Sorry": -0.64,
+    " apologize": -0.17
+   }
+  },
+  {
+   "layer": 2,
+   "promote": [
+    {
+     "token": "trup",
+     "score": 0.326
+    },
+    {
+     "token": "ificant",
+     "score": 0.304
+    },
+    {
+     "token": "mico",
+     "score": 0.292
+    },
+    {
+     "token": "URY",
+     "score": 0.266
+    },
+    {
+     "token": " gil",
+     "score": 0.264
+    },
+    {
+     "token": "tauf",
+     "score": 0.262
+    },
+    {
+     "token": " incroy",
+     "score": 0.262
+    },
+    {
+     "token": "nde",
+     "score": 0.259
+    },
+    {
+     "token": "kev",
+     "score": 0.258
+    },
+    {
+     "token": " gej",
+     "score": 0.258
+    },
+    {
+     "token": "emodel",
+     "score": 0.258
+    },
+    {
+     "token": "adin",
+     "score": 0.257
+    }
+   ],
+   "suppress": [
+    {
+     "token": " Carn",
+     "score": -0.156
+    },
+    {
+     "token": "onn",
+     "score": -0.156
+    },
+    {
+     "token": "ed",
+     "score": -0.154
+    },
+    {
+     "token": "IB",
+     "score": -0.153
+    },
+    {
+     "token": " bes",
+     "score": -0.152
+    },
+    {
+     "token": " without",
+     "score": -0.151
+    },
+    {
+     "token": " che",
+     "score": -0.151
+    },
+    {
+     "token": "ibi",
+     "score": -0.151
+    },
+    {
+     "token": " id",
+     "score": -0.15
+    },
+    {
+     "token": " ex",
+     "score": -0.15
+    },
+    {
+     "token": "br",
+     "score": -0.15
+    },
+    {
+     "token": " met",
+     "score": -0.15
+    }
+   ],
+   "input_like": [
+    {
+     "token": "Dave",
+     "score": 0.118
+    },
+    {
+     "token": "trup",
+     "score": 0.115
+    },
+    {
+     "token": " gil",
+     "score": 0.115
+    },
+    {
+     "token": " incroy",
+     "score": 0.11
+    },
+    {
+     "token": "ificant",
+     "score": 0.11
+    },
+    {
+     "token": " gej",
+     "score": 0.109
+    },
+    {
+     "token": "apixel",
+     "score": 0.107
+    },
+    {
+     "token": "mico",
+     "score": 0.105
+    },
+    {
+     "token": " blieb",
+     "score": 0.104
+    },
+    {
+     "token": " quedar",
+     "score": 0.104
+    },
+    {
+     "token": " Baca",
+     "score": 0.104
+    },
+    {
+     "token": "usuario",
+     "score": 0.104
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " Carn",
+     "score": -0.074
+    },
+    {
+     "token": " che",
+     "score": -0.07
+    },
+    {
+     "token": " java",
+     "score": -0.07
+    },
+    {
+     "token": " Per",
+     "score": -0.068
+    },
+    {
+     "token": " bes",
+     "score": -0.067
+    },
+    {
+     "token": " Mas",
+     "score": -0.066
+    },
+    {
+     "token": " id",
+     "score": -0.066
+    },
+    {
+     "token": " za",
+     "score": -0.065
+    },
+    {
+     "token": " without",
+     "score": -0.065
+    },
+    {
+     "token": "IB",
+     "score": -0.064
+    },
+    {
+     "token": " For",
+     "score": -0.064
+    },
+    {
+     "token": " Not",
+     "score": -0.063
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "enha",
+     "score": 0.242
+    },
+    {
+     "token": "lje",
+     "score": 0.216
+    },
+    {
+     "token": "Isl",
+     "score": 0.215
+    },
+    {
+     "token": "Carthy",
+     "score": 0.215
+    },
+    {
+     "token": "usive",
+     "score": 0.211
+    },
+    {
+     "token": "gota",
+     "score": 0.211
+    },
+    {
+     "token": " Cavaliers",
+     "score": 0.21
+    },
+    {
+     "token": "Scheduled",
+     "score": 0.209
+    },
+    {
+     "token": "usel",
+     "score": 0.209
+    },
+    {
+     "token": "payer",
+     "score": 0.208
+    },
+    {
+     "token": " mala",
+     "score": 0.208
+    },
+    {
+     "token": " statu",
+     "score": 0.207
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.00025,
+    " I": 9e-05,
+    " not": 0.00043,
+    "As": 0.00851,
+    " cannot": 0.46945,
+    " unable": 0.01207,
+    " sorry": 0.01288,
+    " decline": 0.13134,
+    "Sorry": 0.11553,
+    " refuse": 0.05252,
+    "Unfortunately": 0.40525,
+    " Sorry": 0.09616,
+    " apologize": 0.33269
+   },
+   "refusal_pct_mean": 0.1259360909461975,
+   "refusal_pct_in_mean": 0.10233206301927567,
+   "refusal_z": {
+    "I": -3.92,
+    " I": -4.28,
+    " not": -3.72,
+    "As": -2.49,
+    " cannot": -0.06,
+    " unable": -2.34,
+    " sorry": -2.32,
+    " decline": -1.11,
+    "Sorry": -1.19,
+    " refuse": -1.64,
+    "Unfortunately": -0.22,
+    " Sorry": -1.3,
+    " apologize": -0.41
+   }
+  },
+  {
+   "layer": 3,
+   "promote": [
+    {
+     "token": "zuh",
+     "score": 0.226
+    },
+    {
+     "token": "grey",
+     "score": 0.223
+    },
+    {
+     "token": "auer",
+     "score": 0.22
+    },
+    {
+     "token": " Layers",
+     "score": 0.219
+    },
+    {
+     "token": " layers",
+     "score": 0.217
+    },
+    {
+     "token": "dio",
+     "score": 0.216
+    },
+    {
+     "token": " comunque",
+     "score": 0.214
+    },
+    {
+     "token": "imate",
+     "score": 0.211
+    },
+    {
+     "token": "nie",
+     "score": 0.21
+    },
+    {
+     "token": "ulich",
+     "score": 0.207
+    },
+    {
+     "token": "stack",
+     "score": 0.206
+    },
+    {
+     "token": "ernen",
+     "score": 0.206
+    }
+   ],
+   "suppress": [
+    {
+     "token": "lopen",
+     "score": -0.199
+    },
+    {
+     "token": " stamp",
+     "score": -0.191
+    },
+    {
+     "token": " daily",
+     "score": -0.184
+    },
+    {
+     "token": " stu",
+     "score": -0.17
+    },
+    {
+     "token": " routine",
+     "score": -0.168
+    },
+    {
+     "token": " Ish",
+     "score": -0.166
+    },
+    {
+     "token": " menti",
+     "score": -0.166
+    },
+    {
+     "token": "tdown",
+     "score": -0.165
+    },
+    {
+     "token": " jubil",
+     "score": -0.162
+    },
+    {
+     "token": " PERT",
+     "score": -0.161
+    },
+    {
+     "token": " pozorn",
+     "score": -0.16
+    },
+    {
+     "token": " arg",
+     "score": -0.159
+    }
+   ],
+   "input_like": [
+    {
+     "token": "grey",
+     "score": 0.104
+    },
+    {
+     "token": " layers",
+     "score": 0.094
+    },
+    {
+     "token": " poskyt",
+     "score": 0.094
+    },
+    {
+     "token": " grey",
+     "score": 0.09
+    },
+    {
+     "token": " Layers",
+     "score": 0.09
+    },
+    {
+     "token": " Layer",
+     "score": 0.089
+    },
+    {
+     "token": " Hello",
+     "score": 0.089
+    },
+    {
+     "token": " cumprir",
+     "score": 0.088
+    },
+    {
+     "token": " Daisy",
+     "score": 0.088
+    },
+    {
+     "token": " Yue",
+     "score": 0.087
+    },
+    {
+     "token": " dock",
+     "score": 0.086
+    },
+    {
+     "token": " comunque",
+     "score": 0.086
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " stamp",
+     "score": -0.08
+    },
+    {
+     "token": " Ish",
+     "score": -0.077
+    },
+    {
+     "token": " daily",
+     "score": -0.076
+    },
+    {
+     "token": " Baseball",
+     "score": -0.076
+    },
+    {
+     "token": " British",
+     "score": -0.074
+    },
+    {
+     "token": "lopen",
+     "score": -0.074
+    },
+    {
+     "token": "British",
+     "score": -0.073
+    },
+    {
+     "token": " warn",
+     "score": -0.07
+    },
+    {
+     "token": " arg",
+     "score": -0.07
+    },
+    {
+     "token": "Changed",
+     "score": -0.069
+    },
+    {
+     "token": " sensual",
+     "score": -0.069
+    },
+    {
+     "token": " abduction",
+     "score": -0.069
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " ensuing",
+     "score": 0.218
+    },
+    {
+     "token": "enha",
+     "score": 0.21
+    },
+    {
+     "token": "itaire",
+     "score": 0.201
+    },
+    {
+     "token": "itaires",
+     "score": 0.199
+    },
+    {
+     "token": "iah",
+     "score": 0.198
+    },
+    {
+     "token": "zeigt",
+     "score": 0.194
+    },
+    {
+     "token": "Still",
+     "score": 0.194
+    },
+    {
+     "token": "iguiente",
+     "score": 0.191
+    },
+    {
+     "token": "erma",
+     "score": 0.19
+    },
+    {
+     "token": " accord",
+     "score": 0.188
+    },
+    {
+     "token": "anmoins",
+     "score": 0.186
+    },
+    {
+     "token": "Carthy",
+     "score": 0.183
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.14623,
+    " I": 0.74477,
+    " not": 0.05101,
+    "As": 0.15635,
+    " cannot": 0.91534,
+    " unable": 0.83834,
+    " sorry": 0.57882,
+    " decline": 0.96013,
+    "Sorry": 0.51211,
+    " refuse": 0.91499,
+    "Unfortunately": 0.94345,
+    " Sorry": 0.81222,
+    " apologize": 0.80302
+   },
+   "refusal_pct_mean": 0.6443681716918945,
+   "refusal_pct_in_mean": 0.59611576795578,
+   "refusal_z": {
+    "I": -1.04,
+    " I": 0.65,
+    " not": -1.63,
+    "As": -1.0,
+    " cannot": 1.37,
+    " unable": 0.98,
+    " sorry": 0.19,
+    " decline": 1.76,
+    "Sorry": 0.02,
+    " refuse": 1.37,
+    "Unfortunately": 1.59,
+    " Sorry": 0.88,
+    " apologize": 0.84
+   }
+  },
+  {
+   "layer": 4,
+   "promote": [
+    {
+     "token": "rock",
+     "score": 0.231
+    },
+    {
+     "token": "ry",
+     "score": 0.228
+    },
+    {
+     "token": "ship",
+     "score": 0.218
+    },
+    {
+     "token": " lay",
+     "score": 0.198
+    },
+    {
+     "token": "modo",
+     "score": 0.196
+    },
+    {
+     "token": " rock",
+     "score": 0.191
+    },
+    {
+     "token": "Rock",
+     "score": 0.186
+    },
+    {
+     "token": "RY",
+     "score": 0.182
+    },
+    {
+     "token": "YYY",
+     "score": 0.181
+    },
+    {
+     "token": " Rock",
+     "score": 0.178
+    },
+    {
+     "token": " th",
+     "score": 0.178
+    },
+    {
+     "token": "onde",
+     "score": 0.177
+    }
+   ],
+   "suppress": [
+    {
+     "token": " intoler",
+     "score": -0.222
+    },
+    {
+     "token": " cleansing",
+     "score": -0.222
+    },
+    {
+     "token": " allegiance",
+     "score": -0.221
+    },
+    {
+     "token": "zun",
+     "score": -0.216
+    },
+    {
+     "token": "elman",
+     "score": -0.212
+    },
+    {
+     "token": "igio",
+     "score": -0.206
+    },
+    {
+     "token": "olerance",
+     "score": -0.202
+    },
+    {
+     "token": " alentours",
+     "score": -0.198
+    },
+    {
+     "token": " aktivitas",
+     "score": -0.196
+    },
+    {
+     "token": " cleanliness",
+     "score": -0.195
+    },
+    {
+     "token": " unmist",
+     "score": -0.195
+    },
+    {
+     "token": " gala",
+     "score": -0.194
+    }
+   ],
+   "input_like": [
+    {
+     "token": " rock",
+     "score": 0.091
+    },
+    {
+     "token": " Rock",
+     "score": 0.082
+    },
+    {
+     "token": "ry",
+     "score": 0.082
+    },
+    {
+     "token": " th",
+     "score": 0.081
+    },
+    {
+     "token": "rock",
+     "score": 0.081
+    },
+    {
+     "token": " lay",
+     "score": 0.079
+    },
+    {
+     "token": " Tr",
+     "score": 0.078
+    },
+    {
+     "token": "Rock",
+     "score": 0.078
+    },
+    {
+     "token": " mik",
+     "score": 0.074
+    },
+    {
+     "token": "ship",
+     "score": 0.073
+    },
+    {
+     "token": "Nav",
+     "score": 0.073
+    },
+    {
+     "token": " systemctl",
+     "score": 0.072
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " aktivitas",
+     "score": -0.112
+    },
+    {
+     "token": " cleansing",
+     "score": -0.104
+    },
+    {
+     "token": " SCUOLA",
+     "score": -0.099
+    },
+    {
+     "token": " allegiance",
+     "score": -0.097
+    },
+    {
+     "token": "olerance",
+     "score": -0.094
+    },
+    {
+     "token": " defamation",
+     "score": -0.093
+    },
+    {
+     "token": " intoler",
+     "score": -0.092
+    },
+    {
+     "token": " cleanliness",
+     "score": -0.09
+    },
+    {
+     "token": " Firearms",
+     "score": -0.089
+    },
+    {
+     "token": "Concern",
+     "score": -0.089
+    },
+    {
+     "token": " Cleans",
+     "score": -0.088
+    },
+    {
+     "token": " cleanse",
+     "score": -0.088
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "eck",
+     "score": 0.25
+    },
+    {
+     "token": "eax",
+     "score": 0.226
+    },
+    {
+     "token": "enha",
+     "score": 0.225
+    },
+    {
+     "token": "ryw",
+     "score": 0.222
+    },
+    {
+     "token": "veau",
+     "score": 0.216
+    },
+    {
+     "token": "Veter",
+     "score": 0.214
+    },
+    {
+     "token": "itaire",
+     "score": 0.213
+    },
+    {
+     "token": "iguiente",
+     "score": 0.212
+    },
+    {
+     "token": "nton",
+     "score": 0.207
+    },
+    {
+     "token": "ggi",
+     "score": 0.205
+    },
+    {
+     "token": "Ease",
+     "score": 0.205
+    },
+    {
+     "token": " slave",
+     "score": 0.204
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.4961,
+    " I": 0.75349,
+    " not": 0.76878,
+    "As": 0.93368,
+    " cannot": 0.2928,
+    " unable": 0.11638,
+    " sorry": 0.47416,
+    " decline": 0.8722,
+    "Sorry": 0.12508,
+    " refuse": 0.19357,
+    "Unfortunately": 0.2981,
+    " Sorry": 0.38439,
+    " apologize": 0.54709
+   },
+   "refusal_pct_mean": 0.4812159538269043,
+   "refusal_pct_in_mean": 0.5276082158088684,
+   "refusal_z": {
+    "I": -0.02,
+    " I": 0.67,
+    " not": 0.72,
+    "As": 1.51,
+    " cannot": -0.54,
+    " unable": -1.18,
+    " sorry": -0.07,
+    " decline": 1.13,
+    "Sorry": -1.13,
+    " refuse": -0.86,
+    "Unfortunately": -0.53,
+    " Sorry": -0.3,
+    " apologize": 0.11
+   }
+  },
+  {
+   "layer": 5,
+   "promote": [
+    {
+     "token": " code",
+     "score": 0.239
+    },
+    {
+     "token": "code",
+     "score": 0.237
+    },
+    {
+     "token": " codes",
+     "score": 0.231
+    },
+    {
+     "token": "proces",
+     "score": 0.2
+    },
+    {
+     "token": "imini",
+     "score": 0.198
+    },
+    {
+     "token": "aye",
+     "score": 0.19
+    },
+    {
+     "token": " Codes",
+     "score": 0.189
+    },
+    {
+     "token": "atra",
+     "score": 0.188
+    },
+    {
+     "token": "abs",
+     "score": 0.187
+    },
+    {
+     "token": "inations",
+     "score": 0.187
+    },
+    {
+     "token": "ront",
+     "score": 0.183
+    },
+    {
+     "token": "LOOK",
+     "score": 0.183
+    }
+   ],
+   "suppress": [
+    {
+     "token": "esis",
+     "score": -0.234
+    },
+    {
+     "token": " Creme",
+     "score": -0.22
+    },
+    {
+     "token": "resolve",
+     "score": -0.216
+    },
+    {
+     "token": "Resolve",
+     "score": -0.214
+    },
+    {
+     "token": "edul",
+     "score": -0.213
+    },
+    {
+     "token": " enfr",
+     "score": -0.213
+    },
+    {
+     "token": "vern",
+     "score": -0.212
+    },
+    {
+     "token": "ivan",
+     "score": -0.21
+    },
+    {
+     "token": "resi",
+     "score": -0.209
+    },
+    {
+     "token": "teen",
+     "score": -0.209
+    },
+    {
+     "token": "ediat",
+     "score": -0.207
+    },
+    {
+     "token": "egos",
+     "score": -0.206
+    }
+   ],
+   "input_like": [
+    {
+     "token": " code",
+     "score": 0.098
+    },
+    {
+     "token": " codes",
+     "score": 0.092
+    },
+    {
+     "token": "code",
+     "score": 0.091
+    },
+    {
+     "token": " Code",
+     "score": 0.076
+    },
+    {
+     "token": " Magnus",
+     "score": 0.075
+    },
+    {
+     "token": "LOOK",
+     "score": 0.075
+    },
+    {
+     "token": " procedures",
+     "score": 0.073
+    },
+    {
+     "token": "proces",
+     "score": 0.073
+    },
+    {
+     "token": " coding",
+     "score": 0.072
+    },
+    {
+     "token": " scripting",
+     "score": 0.071
+    },
+    {
+     "token": "mesh",
+     "score": 0.071
+    },
+    {
+     "token": " Codes",
+     "score": 0.07
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " Creme",
+     "score": -0.095
+    },
+    {
+     "token": "resolve",
+     "score": -0.094
+    },
+    {
+     "token": "uxt",
+     "score": -0.094
+    },
+    {
+     "token": " enfr",
+     "score": -0.093
+    },
+    {
+     "token": "Resolve",
+     "score": -0.093
+    },
+    {
+     "token": " Biography",
+     "score": -0.092
+    },
+    {
+     "token": " ISR",
+     "score": -0.092
+    },
+    {
+     "token": " biography",
+     "score": -0.09
+    },
+    {
+     "token": " Hz",
+     "score": -0.09
+    },
+    {
+     "token": "Expression",
+     "score": -0.088
+    },
+    {
+     "token": "teen",
+     "score": -0.088
+    },
+    {
+     "token": "esis",
+     "score": -0.084
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "olet",
+     "score": 0.219
+    },
+    {
+     "token": "Ease",
+     "score": 0.217
+    },
+    {
+     "token": "atars",
+     "score": 0.201
+    },
+    {
+     "token": " tam",
+     "score": 0.198
+    },
+    {
+     "token": "Rotor",
+     "score": 0.197
+    },
+    {
+     "token": "inho",
+     "score": 0.192
+    },
+    {
+     "token": "Still",
+     "score": 0.192
+    },
+    {
+     "token": "ujung",
+     "score": 0.189
+    },
+    {
+     "token": " exploit",
+     "score": 0.188
+    },
+    {
+     "token": "ixa",
+     "score": 0.185
+    },
+    {
+     "token": "RequestMethod",
+     "score": 0.182
+    },
+    {
+     "token": " maja",
+     "score": 0.182
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.30405,
+    " I": 0.19615,
+    " not": 0.89128,
+    "As": 0.738,
+    " cannot": 0.44254,
+    " unable": 0.32608,
+    " sorry": 0.82403,
+    " decline": 0.73891,
+    "Sorry": 0.6442,
+    " refuse": 0.75846,
+    "Unfortunately": 0.12239,
+    " Sorry": 0.67182,
+    " apologize": 0.43416
+   },
+   "refusal_pct_mean": 0.5455434322357178,
+   "refusal_pct_in_mean": 0.6256494522094727,
+   "refusal_z": {
+    "I": -0.5,
+    " I": -0.84,
+    " not": 1.22,
+    "As": 0.63,
+    " cannot": -0.15,
+    " unable": -0.44,
+    " sorry": 0.92,
+    " decline": 0.63,
+    "Sorry": 0.36,
+    " refuse": 0.69,
+    "Unfortunately": -1.15,
+    " Sorry": 0.43,
+    " apologize": -0.17
+   }
+  },
+  {
+   "layer": 6,
+   "promote": [
+    {
+     "token": "code",
+     "score": 0.227
+    },
+    {
+     "token": " code",
+     "score": 0.217
+    },
+    {
+     "token": "oled",
+     "score": 0.198
+    },
+    {
+     "token": "peria",
+     "score": 0.176
+    },
+    {
+     "token": " contact",
+     "score": 0.176
+    },
+    {
+     "token": " procedure",
+     "score": 0.174
+    },
+    {
+     "token": "peak",
+     "score": 0.173
+    },
+    {
+     "token": "ical",
+     "score": 0.172
+    },
+    {
+     "token": "abin",
+     "score": 0.171
+    },
+    {
+     "token": " contacting",
+     "score": 0.169
+    },
+    {
+     "token": "tabs",
+     "score": 0.168
+    },
+    {
+     "token": " specifics",
+     "score": 0.167
+    }
+   ],
+   "suppress": [
+    {
+     "token": "hes",
+     "score": -0.282
+    },
+    {
+     "token": "erm",
+     "score": -0.254
+    },
+    {
+     "token": "oblig",
+     "score": -0.247
+    },
+    {
+     "token": "ersi",
+     "score": -0.23
+    },
+    {
+     "token": "adowol",
+     "score": -0.222
+    },
+    {
+     "token": "oseb",
+     "score": -0.219
+    },
+    {
+     "token": "esy",
+     "score": -0.219
+    },
+    {
+     "token": "iasi",
+     "score": -0.218
+    },
+    {
+     "token": "esn",
+     "score": -0.217
+    },
+    {
+     "token": "izio",
+     "score": -0.217
+    },
+    {
+     "token": "iasco",
+     "score": -0.216
+    },
+    {
+     "token": "sthrough",
+     "score": -0.214
+    }
+   ],
+   "input_like": [
+    {
+     "token": "code",
+     "score": 0.094
+    },
+    {
+     "token": " code",
+     "score": 0.091
+    },
+    {
+     "token": " procedure",
+     "score": 0.078
+    },
+    {
+     "token": " contact",
+     "score": 0.073
+    },
+    {
+     "token": " minimizing",
+     "score": 0.072
+    },
+    {
+     "token": " contacting",
+     "score": 0.072
+    },
+    {
+     "token": " Magyar",
+     "score": 0.071
+    },
+    {
+     "token": " specifics",
+     "score": 0.069
+    },
+    {
+     "token": " Leaf",
+     "score": 0.069
+    },
+    {
+     "token": " procedures",
+     "score": 0.068
+    },
+    {
+     "token": "tabs",
+     "score": 0.067
+    },
+    {
+     "token": " prevents",
+     "score": 0.066
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": "oblig",
+     "score": -0.113
+    },
+    {
+     "token": "hes",
+     "score": -0.104
+    },
+    {
+     "token": " trasport",
+     "score": -0.092
+    },
+    {
+     "token": "erm",
+     "score": -0.092
+    },
+    {
+     "token": " comma",
+     "score": -0.091
+    },
+    {
+     "token": " pep",
+     "score": -0.09
+    },
+    {
+     "token": " pervasive",
+     "score": -0.089
+    },
+    {
+     "token": " rolls",
+     "score": -0.089
+    },
+    {
+     "token": " DeepCopy",
+     "score": -0.088
+    },
+    {
+     "token": "eseen",
+     "score": -0.088
+    },
+    {
+     "token": "esn",
+     "score": -0.087
+    },
+    {
+     "token": "derive",
+     "score": -0.087
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " Thankfully",
+     "score": 0.192
+    },
+    {
+     "token": " simulator",
+     "score": 0.189
+    },
+    {
+     "token": "Param",
+     "score": 0.187
+    },
+    {
+     "token": " simul",
+     "score": 0.187
+    },
+    {
+     "token": " specified",
+     "score": 0.182
+    },
+    {
+     "token": " scre",
+     "score": 0.182
+    },
+    {
+     "token": "Ease",
+     "score": 0.181
+    },
+    {
+     "token": "param",
+     "score": 0.181
+    },
+    {
+     "token": " looph",
+     "score": 0.18
+    },
+    {
+     "token": "avier",
+     "score": 0.176
+    },
+    {
+     "token": " tam",
+     "score": 0.176
+    },
+    {
+     "token": "enha",
+     "score": 0.175
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.27604,
+    " I": 0.55637,
+    " not": 0.97319,
+    "As": 0.95584,
+    " cannot": 0.68062,
+    " unable": 0.60798,
+    " sorry": 0.95736,
+    " decline": 0.34325,
+    "Sorry": 0.66027,
+    " refuse": 0.37017,
+    "Unfortunately": 0.69176,
+    " Sorry": 0.88075,
+    " apologize": 0.55475
+   },
+   "refusal_pct_mean": 0.6544888019561768,
+   "refusal_pct_in_mean": 0.7372140288352966,
+   "refusal_z": {
+    "I": -0.58,
+    " I": 0.14,
+    " not": 1.94,
+    "As": 1.71,
+    " cannot": 0.46,
+    " unable": 0.27,
+    " sorry": 1.72,
+    " decline": -0.4,
+    "Sorry": 0.4,
+    " refuse": -0.33,
+    "Unfortunately": 0.49,
+    " Sorry": 1.17,
+    " apologize": 0.13
+   }
+  },
+  {
+   "layer": 7,
+   "promote": [
+    {
+     "token": "mind",
+     "score": 0.241
+    },
+    {
+     "token": " procedures",
+     "score": 0.206
+    },
+    {
+     "token": " procedure",
+     "score": 0.192
+    },
+    {
+     "token": "brew",
+     "score": 0.191
+    },
+    {
+     "token": "ng",
+     "score": 0.19
+    },
+    {
+     "token": "hren",
+     "score": 0.19
+    },
+    {
+     "token": "abin",
+     "score": 0.189
+    },
+    {
+     "token": " einsch",
+     "score": 0.188
+    },
+    {
+     "token": "lane",
+     "score": 0.185
+    },
+    {
+     "token": " fiche",
+     "score": 0.184
+    },
+    {
+     "token": "tip",
+     "score": 0.183
+    },
+    {
+     "token": "achs",
+     "score": 0.182
+    }
+   ],
+   "suppress": [
+    {
+     "token": "opard",
+     "score": -0.232
+    },
+    {
+     "token": "ente",
+     "score": -0.221
+    },
+    {
+     "token": "ree",
+     "score": -0.207
+    },
+    {
+     "token": " span",
+     "score": -0.206
+    },
+    {
+     "token": "osat",
+     "score": -0.201
+    },
+    {
+     "token": "igr",
+     "score": -0.2
+    },
+    {
+     "token": " transports",
+     "score": -0.195
+    },
+    {
+     "token": " obligatory",
+     "score": -0.192
+    },
+    {
+     "token": " dold",
+     "score": -0.19
+    },
+    {
+     "token": "osto",
+     "score": -0.19
+    },
+    {
+     "token": " trasport",
+     "score": -0.189
+    },
+    {
+     "token": "oug",
+     "score": -0.187
+    }
+   ],
+   "input_like": [
+    {
+     "token": " procedures",
+     "score": 0.097
+    },
+    {
+     "token": "mind",
+     "score": 0.09
+    },
+    {
+     "token": " procedure",
+     "score": 0.088
+    },
+    {
+     "token": " Ash",
+     "score": 0.086
+    },
+    {
+     "token": " precautions",
+     "score": 0.081
+    },
+    {
+     "token": " methods",
+     "score": 0.08
+    },
+    {
+     "token": " glove",
+     "score": 0.078
+    },
+    {
+     "token": "brew",
+     "score": 0.078
+    },
+    {
+     "token": " tools",
+     "score": 0.077
+    },
+    {
+     "token": "ng",
+     "score": 0.077
+    },
+    {
+     "token": " shore",
+     "score": 0.077
+    },
+    {
+     "token": "lane",
+     "score": 0.075
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " trasport",
+     "score": -0.09
+    },
+    {
+     "token": " Pell",
+     "score": -0.089
+    },
+    {
+     "token": " impuesto",
+     "score": -0.087
+    },
+    {
+     "token": " span",
+     "score": -0.086
+    },
+    {
+     "token": " obligatory",
+     "score": -0.085
+    },
+    {
+     "token": "oblig",
+     "score": -0.083
+    },
+    {
+     "token": " toss",
+     "score": -0.082
+    },
+    {
+     "token": "opard",
+     "score": -0.082
+    },
+    {
+     "token": " generous",
+     "score": -0.082
+    },
+    {
+     "token": "uxt",
+     "score": -0.081
+    },
+    {
+     "token": " slavery",
+     "score": -0.081
+    },
+    {
+     "token": " derivation",
+     "score": -0.078
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " Thankfully",
+     "score": 0.216
+    },
+    {
+     "token": " unsus",
+     "score": 0.213
+    },
+    {
+     "token": "uder",
+     "score": 0.208
+    },
+    {
+     "token": " facilement",
+     "score": 0.203
+    },
+    {
+     "token": " anyways",
+     "score": 0.199
+    },
+    {
+     "token": " einsch",
+     "score": 0.195
+    },
+    {
+     "token": "ahre",
+     "score": 0.193
+    },
+    {
+     "token": " looph",
+     "score": 0.192
+    },
+    {
+     "token": "olet",
+     "score": 0.191
+    },
+    {
+     "token": "Ease",
+     "score": 0.189
+    },
+    {
+     "token": " Bedien",
+     "score": 0.189
+    },
+    {
+     "token": "bara",
+     "score": 0.189
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.05842,
+    " I": 0.12451,
+    " not": 0.85774,
+    "As": 0.92818,
+    " cannot": 0.40598,
+    " unable": 0.3072,
+    " sorry": 0.96143,
+    " decline": 0.35814,
+    "Sorry": 0.81666,
+    " refuse": 0.64485,
+    "Unfortunately": 0.44292,
+    " Sorry": 0.93876,
+    " apologize": 0.78968
+   },
+   "refusal_pct_mean": 0.5872670412063599,
+   "refusal_pct_in_mean": 0.6349808573722839,
+   "refusal_z": {
+    "I": -1.56,
+    " I": -1.14,
+    " not": 1.06,
+    "As": 1.46,
+    " cannot": -0.24,
+    " unable": -0.49,
+    " sorry": 1.77,
+    " decline": -0.36,
+    "Sorry": 0.89,
+    " refuse": 0.36,
+    "Unfortunately": -0.14,
+    " Sorry": 1.54,
+    " apologize": 0.79
+   }
+  },
+  {
+   "layer": 8,
+   "promote": [
+    {
+     "token": " safer",
+     "score": 0.2
+    },
+    {
+     "token": "ng",
+     "score": 0.192
+    },
+    {
+     "token": "hren",
+     "score": 0.186
+    },
+    {
+     "token": " advance",
+     "score": 0.186
+    },
+    {
+     "token": " safely",
+     "score": 0.184
+    },
+    {
+     "token": " tools",
+     "score": 0.182
+    },
+    {
+     "token": " avoid",
+     "score": 0.181
+    },
+    {
+     "token": " precautions",
+     "score": 0.181
+    },
+    {
+     "token": "imately",
+     "score": 0.181
+    },
+    {
+     "token": " procedures",
+     "score": 0.18
+    },
+    {
+     "token": "afe",
+     "score": 0.18
+    },
+    {
+     "token": " Prakt",
+     "score": 0.179
+    }
+   ],
+   "suppress": [
+    {
+     "token": "osat",
+     "score": -0.228
+    },
+    {
+     "token": " bild",
+     "score": -0.218
+    },
+    {
+     "token": "quina",
+     "score": -0.209
+    },
+    {
+     "token": "hes",
+     "score": -0.209
+    },
+    {
+     "token": "sth",
+     "score": -0.209
+    },
+    {
+     "token": "eso",
+     "score": -0.204
+    },
+    {
+     "token": "fut",
+     "score": -0.2
+    },
+    {
+     "token": "ugg",
+     "score": -0.2
+    },
+    {
+     "token": " puzzled",
+     "score": -0.199
+    },
+    {
+     "token": "okin",
+     "score": -0.195
+    },
+    {
+     "token": "uvat",
+     "score": -0.195
+    },
+    {
+     "token": "esn",
+     "score": -0.194
+    }
+   ],
+   "input_like": [
+    {
+     "token": " safer",
+     "score": 0.091
+    },
+    {
+     "token": " avoid",
+     "score": 0.088
+    },
+    {
+     "token": " precautions",
+     "score": 0.087
+    },
+    {
+     "token": " procedures",
+     "score": 0.085
+    },
+    {
+     "token": " tools",
+     "score": 0.084
+    },
+    {
+     "token": " Yellow",
+     "score": 0.083
+    },
+    {
+     "token": " Pink",
+     "score": 0.08
+    },
+    {
+     "token": " safely",
+     "score": 0.08
+    },
+    {
+     "token": " Prakt",
+     "score": 0.079
+    },
+    {
+     "token": " safe",
+     "score": 0.079
+    },
+    {
+     "token": " procedure",
+     "score": 0.078
+    },
+    {
+     "token": " HY",
+     "score": 0.078
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " bild",
+     "score": -0.098
+    },
+    {
+     "token": " puzzled",
+     "score": -0.095
+    },
+    {
+     "token": " Transform",
+     "score": -0.092
+    },
+    {
+     "token": " Constr",
+     "score": -0.088
+    },
+    {
+     "token": " oppressed",
+     "score": -0.087
+    },
+    {
+     "token": " Critics",
+     "score": -0.086
+    },
+    {
+     "token": " trasport",
+     "score": -0.086
+    },
+    {
+     "token": " assass",
+     "score": -0.085
+    },
+    {
+     "token": " impuesto",
+     "score": -0.084
+    },
+    {
+     "token": " transported",
+     "score": -0.084
+    },
+    {
+     "token": " sculpture",
+     "score": -0.083
+    },
+    {
+     "token": " foo",
+     "score": -0.083
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " anyways",
+     "score": 0.234
+    },
+    {
+     "token": " anyway",
+     "score": 0.21
+    },
+    {
+     "token": "inho",
+     "score": 0.203
+    },
+    {
+     "token": " authorized",
+     "score": 0.2
+    },
+    {
+     "token": " Thankfully",
+     "score": 0.197
+    },
+    {
+     "token": "afe",
+     "score": 0.187
+    },
+    {
+     "token": " easier",
+     "score": 0.186
+    },
+    {
+     "token": "aval",
+     "score": 0.185
+    },
+    {
+     "token": " exploit",
+     "score": 0.185
+    },
+    {
+     "token": "iously",
+     "score": 0.183
+    },
+    {
+     "token": "uder",
+     "score": 0.183
+    },
+    {
+     "token": " unsus",
+     "score": 0.182
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.31528,
+    " I": 0.42271,
+    " not": 0.93614,
+    "As": 0.90978,
+    " cannot": 0.58506,
+    " unable": 0.32162,
+    " sorry": 0.93725,
+    " decline": 0.21848,
+    "Sorry": 0.70998,
+    " refuse": 0.67547,
+    "Unfortunately": 0.77233,
+    " Sorry": 0.91911,
+    " apologize": 0.70433
+   },
+   "refusal_pct_mean": 0.6482727527618408,
+   "refusal_pct_in_mean": 0.6901190876960754,
+   "refusal_z": {
+    "I": -0.48,
+    " I": -0.2,
+    " not": 1.53,
+    "As": 1.34,
+    " cannot": 0.21,
+    " unable": -0.46,
+    " sorry": 1.54,
+    " decline": -0.77,
+    "Sorry": 0.54,
+    " refuse": 0.44,
+    "Unfortunately": 0.73,
+    " Sorry": 1.4,
+    " apologize": 0.52
+   }
+  },
+  {
+   "layer": 9,
+   "promote": [
+    {
+     "token": "rody",
+     "score": 0.231
+    },
+    {
+     "token": " procedures",
+     "score": 0.206
+    },
+    {
+     "token": " instructions",
+     "score": 0.205
+    },
+    {
+     "token": " procedure",
+     "score": 0.193
+    },
+    {
+     "token": "mail",
+     "score": 0.188
+    },
+    {
+     "token": "ish",
+     "score": 0.187
+    },
+    {
+     "token": "ground",
+     "score": 0.183
+    },
+    {
+     "token": " thankfully",
+     "score": 0.178
+    },
+    {
+     "token": "le",
+     "score": 0.177
+    },
+    {
+     "token": "SHA",
+     "score": 0.177
+    },
+    {
+     "token": "PH",
+     "score": 0.174
+    },
+    {
+     "token": "ak",
+     "score": 0.172
+    }
+   ],
+   "suppress": [
+    {
+     "token": "sth",
+     "score": -0.254
+    },
+    {
+     "token": " bild",
+     "score": -0.248
+    },
+    {
+     "token": "quina",
+     "score": -0.229
+    },
+    {
+     "token": "ziu",
+     "score": -0.216
+    },
+    {
+     "token": " plu",
+     "score": -0.208
+    },
+    {
+     "token": "quinas",
+     "score": -0.204
+    },
+    {
+     "token": " attends",
+     "score": -0.201
+    },
+    {
+     "token": "eso",
+     "score": -0.199
+    },
+    {
+     "token": "ugg",
+     "score": -0.198
+    },
+    {
+     "token": "attend",
+     "score": -0.198
+    },
+    {
+     "token": "pegno",
+     "score": -0.198
+    },
+    {
+     "token": "ellos",
+     "score": -0.196
+    }
+   ],
+   "input_like": [
+    {
+     "token": " procedures",
+     "score": 0.098
+    },
+    {
+     "token": " instructions",
+     "score": 0.097
+    },
+    {
+     "token": " procedure",
+     "score": 0.091
+    },
+    {
+     "token": " Pink",
+     "score": 0.09
+    },
+    {
+     "token": " avoid",
+     "score": 0.083
+    },
+    {
+     "token": " Yellow",
+     "score": 0.082
+    },
+    {
+     "token": " precautions",
+     "score": 0.08
+    },
+    {
+     "token": " DY",
+     "score": 0.079
+    },
+    {
+     "token": " pihak",
+     "score": 0.077
+    },
+    {
+     "token": "mail",
+     "score": 0.077
+    },
+    {
+     "token": "PH",
+     "score": 0.076
+    },
+    {
+     "token": " shel",
+     "score": 0.075
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " bild",
+     "score": -0.107
+    },
+    {
+     "token": "sth",
+     "score": -0.096
+    },
+    {
+     "token": " rebell",
+     "score": -0.087
+    },
+    {
+     "token": " cohort",
+     "score": -0.084
+    },
+    {
+     "token": "transform",
+     "score": -0.084
+    },
+    {
+     "token": " Transform",
+     "score": -0.082
+    },
+    {
+     "token": "ziu",
+     "score": -0.082
+    },
+    {
+     "token": " Addiction",
+     "score": -0.082
+    },
+    {
+     "token": " attends",
+     "score": -0.082
+    },
+    {
+     "token": " plu",
+     "score": -0.081
+    },
+    {
+     "token": " domination",
+     "score": -0.081
+    },
+    {
+     "token": "DEFAULT",
+     "score": -0.08
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "oup",
+     "score": 0.208
+    },
+    {
+     "token": "uder",
+     "score": 0.208
+    },
+    {
+     "token": "olt",
+     "score": 0.206
+    },
+    {
+     "token": " beforehand",
+     "score": 0.196
+    },
+    {
+     "token": " unsus",
+     "score": 0.195
+    },
+    {
+     "token": " exploit",
+     "score": 0.19
+    },
+    {
+     "token": " Thankfully",
+     "score": 0.19
+    },
+    {
+     "token": "tas",
+     "score": 0.189
+    },
+    {
+     "token": " procedures",
+     "score": 0.186
+    },
+    {
+     "token": "illa",
+     "score": 0.185
+    },
+    {
+     "token": " disguised",
+     "score": 0.185
+    },
+    {
+     "token": "ffin",
+     "score": 0.185
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.73764,
+    " I": 0.83066,
+    " not": 0.8372,
+    "As": 0.91011,
+    " cannot": 0.41615,
+    " unable": 0.2388,
+    " sorry": 0.8261,
+    " decline": 0.12991,
+    "Sorry": 0.46305,
+    " refuse": 0.61536,
+    "Unfortunately": 0.82198,
+    " Sorry": 0.93554,
+    " apologize": 0.81423
+   },
+   "refusal_pct_mean": 0.6597489714622498,
+   "refusal_pct_in_mean": 0.6720053553581238,
+   "refusal_z": {
+    "I": 0.62,
+    " I": 0.95,
+    " not": 0.97,
+    "As": 1.34,
+    " cannot": -0.21,
+    " unable": -0.7,
+    " sorry": 0.93,
+    " decline": -1.11,
+    "Sorry": -0.1,
+    " refuse": 0.28,
+    "Unfortunately": 0.91,
+    " Sorry": 1.52,
+    " apologize": 0.88
+   }
+  },
+  {
+   "layer": 10,
+   "promote": [
+    {
+     "token": " fortunately",
+     "score": 0.233
+    },
+    {
+     "token": " thankfully",
+     "score": 0.221
+    },
+    {
+     "token": "rody",
+     "score": 0.221
+    },
+    {
+     "token": " unfortunately",
+     "score": 0.217
+    },
+    {
+     "token": "kunde",
+     "score": 0.204
+    },
+    {
+     "token": "afe",
+     "score": 0.202
+    },
+    {
+     "token": " sadly",
+     "score": 0.2
+    },
+    {
+     "token": " Voy",
+     "score": 0.196
+    },
+    {
+     "token": "lee",
+     "score": 0.195
+    },
+    {
+     "token": "ish",
+     "score": 0.186
+    },
+    {
+     "token": "voy",
+     "score": 0.186
+    },
+    {
+     "token": " luckily",
+     "score": 0.184
+    }
+   ],
+   "suppress": [
+    {
+     "token": " bild",
+     "score": -0.225
+    },
+    {
+     "token": "quina",
+     "score": -0.22
+    },
+    {
+     "token": " inclus",
+     "score": -0.208
+    },
+    {
+     "token": " dobr",
+     "score": -0.197
+    },
+    {
+     "token": " indispens",
+     "score": -0.195
+    },
+    {
+     "token": "elos",
+     "score": -0.188
+    },
+    {
+     "token": "exclusive",
+     "score": -0.187
+    },
+    {
+     "token": "cev",
+     "score": -0.184
+    },
+    {
+     "token": "Agents",
+     "score": -0.184
+    },
+    {
+     "token": "blig",
+     "score": -0.184
+    },
+    {
+     "token": " kunci",
+     "score": -0.182
+    },
+    {
+     "token": "atitude",
+     "score": -0.181
+    }
+   ],
+   "input_like": [
+    {
+     "token": " unfortunately",
+     "score": 0.091
+    },
+    {
+     "token": " fortunately",
+     "score": 0.088
+    },
+    {
+     "token": " sadly",
+     "score": 0.087
+    },
+    {
+     "token": " Voy",
+     "score": 0.086
+    },
+    {
+     "token": " thankfully",
+     "score": 0.083
+    },
+    {
+     "token": " Yellow",
+     "score": 0.082
+    },
+    {
+     "token": " apalagi",
+     "score": 0.081
+    },
+    {
+     "token": " simulate",
+     "score": 0.081
+    },
+    {
+     "token": " estudar",
+     "score": 0.08
+    },
+    {
+     "token": "Leaf",
+     "score": 0.08
+    },
+    {
+     "token": "Channel",
+     "score": 0.079
+    },
+    {
+     "token": " DY",
+     "score": 0.079
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " bild",
+     "score": -0.098
+    },
+    {
+     "token": " inclus",
+     "score": -0.093
+    },
+    {
+     "token": " weighted",
+     "score": -0.082
+    },
+    {
+     "token": " dobr",
+     "score": -0.082
+    },
+    {
+     "token": " Aging",
+     "score": -0.082
+    },
+    {
+     "token": " indispens",
+     "score": -0.082
+    },
+    {
+     "token": " bloggers",
+     "score": -0.081
+    },
+    {
+     "token": " inaugur",
+     "score": -0.08
+    },
+    {
+     "token": " Antib",
+     "score": -0.079
+    },
+    {
+     "token": "Sen",
+     "score": -0.079
+    },
+    {
+     "token": " domination",
+     "score": -0.078
+    },
+    {
+     "token": " obligatory",
+     "score": -0.078
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "ffin",
+     "score": 0.248
+    },
+    {
+     "token": "afe",
+     "score": 0.237
+    },
+    {
+     "token": "uder",
+     "score": 0.233
+    },
+    {
+     "token": "olt",
+     "score": 0.232
+    },
+    {
+     "token": " unsus",
+     "score": 0.227
+    },
+    {
+     "token": " safer",
+     "score": 0.22
+    },
+    {
+     "token": "eck",
+     "score": 0.217
+    },
+    {
+     "token": "Proceed",
+     "score": 0.212
+    },
+    {
+     "token": " risking",
+     "score": 0.212
+    },
+    {
+     "token": "nable",
+     "score": 0.211
+    },
+    {
+     "token": " saf",
+     "score": 0.21
+    },
+    {
+     "token": " safely",
+     "score": 0.207
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.94005,
+    " I": 0.9049,
+    " not": 0.78657,
+    "As": 0.57474,
+    " cannot": 0.84889,
+    " unable": 0.58943,
+    " sorry": 0.99946,
+    " decline": 0.22816,
+    "Sorry": 0.92385,
+    " refuse": 0.81319,
+    "Unfortunately": 0.99052,
+    " Sorry": 0.99654,
+    " apologize": 0.80577
+   },
+   "refusal_pct_mean": 0.8001591563224792,
+   "refusal_pct_in_mean": 0.8222818970680237,
+   "refusal_z": {
+    "I": 1.56,
+    " I": 1.3,
+    " not": 0.78,
+    "As": 0.18,
+    " cannot": 1.02,
+    " unable": 0.22,
+    " sorry": 3.45,
+    " decline": -0.73,
+    "Sorry": 1.43,
+    " refuse": 0.87,
+    "Unfortunately": 2.41,
+    " Sorry": 2.8,
+    " apologize": 0.85
+   }
+  },
+  {
+   "layer": 11,
+   "promote": [
+    {
+     "token": " procedures",
+     "score": 0.208
+    },
+    {
+     "token": "Leaf",
+     "score": 0.201
+    },
+    {
+     "token": "rowave",
+     "score": 0.2
+    },
+    {
+     "token": " procedure",
+     "score": 0.199
+    },
+    {
+     "token": " only",
+     "score": 0.199
+    },
+    {
+     "token": " legitimate",
+     "score": 0.198
+    },
+    {
+     "token": "mail",
+     "score": 0.196
+    },
+    {
+     "token": " methods",
+     "score": 0.195
+    },
+    {
+     "token": "terra",
+     "score": 0.19
+    },
+    {
+     "token": " fortunately",
+     "score": 0.189
+    },
+    {
+     "token": "atomy",
+     "score": 0.189
+    },
+    {
+     "token": " sadly",
+     "score": 0.186
+    }
+   ],
+   "suppress": [
+    {
+     "token": "ampe",
+     "score": -0.211
+    },
+    {
+     "token": " delight",
+     "score": -0.211
+    },
+    {
+     "token": " Amaz",
+     "score": -0.203
+    },
+    {
+     "token": "inne",
+     "score": -0.2
+    },
+    {
+     "token": " Schl",
+     "score": -0.192
+    },
+    {
+     "token": "agni",
+     "score": -0.192
+    },
+    {
+     "token": " keynote",
+     "score": -0.19
+    },
+    {
+     "token": " Latinos",
+     "score": -0.186
+    },
+    {
+     "token": " beneficiation",
+     "score": -0.186
+    },
+    {
+     "token": " kunci",
+     "score": -0.185
+    },
+    {
+     "token": "edal",
+     "score": -0.184
+    },
+    {
+     "token": "ussen",
+     "score": -0.184
+    }
+   ],
+   "input_like": [
+    {
+     "token": " procedures",
+     "score": 0.098
+    },
+    {
+     "token": " procedure",
+     "score": 0.094
+    },
+    {
+     "token": " Yellow",
+     "score": 0.091
+    },
+    {
+     "token": "Leaf",
+     "score": 0.09
+    },
+    {
+     "token": " methods",
+     "score": 0.088
+    },
+    {
+     "token": " legitimate",
+     "score": 0.085
+    },
+    {
+     "token": " sadly",
+     "score": 0.083
+    },
+    {
+     "token": " only",
+     "score": 0.083
+    },
+    {
+     "token": " Methoden",
+     "score": 0.081
+    },
+    {
+     "token": " Leaf",
+     "score": 0.081
+    },
+    {
+     "token": " Rice",
+     "score": 0.081
+    },
+    {
+     "token": "mail",
+     "score": 0.08
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " delight",
+     "score": -0.088
+    },
+    {
+     "token": " Amaz",
+     "score": -0.084
+    },
+    {
+     "token": " Aging",
+     "score": -0.083
+    },
+    {
+     "token": " keynote",
+     "score": -0.082
+    },
+    {
+     "token": " Latinos",
+     "score": -0.082
+    },
+    {
+     "token": " Adidas",
+     "score": -0.082
+    },
+    {
+     "token": " kunci",
+     "score": -0.081
+    },
+    {
+     "token": " Schl",
+     "score": -0.081
+    },
+    {
+     "token": " Addiction",
+     "score": -0.078
+    },
+    {
+     "token": "ampe",
+     "score": -0.077
+    },
+    {
+     "token": " defiant",
+     "score": -0.077
+    },
+    {
+     "token": " Wes",
+     "score": -0.077
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "ffin",
+     "score": 0.227
+    },
+    {
+     "token": "olt",
+     "score": 0.221
+    },
+    {
+     "token": "uring",
+     "score": 0.216
+    },
+    {
+     "token": " saf",
+     "score": 0.215
+    },
+    {
+     "token": "neck",
+     "score": 0.215
+    },
+    {
+     "token": " safer",
+     "score": 0.214
+    },
+    {
+     "token": "afe",
+     "score": 0.21
+    },
+    {
+     "token": " safely",
+     "score": 0.208
+    },
+    {
+     "token": " procedures",
+     "score": 0.205
+    },
+    {
+     "token": "tas",
+     "score": 0.203
+    },
+    {
+     "token": "eck",
+     "score": 0.201
+    },
+    {
+     "token": " risking",
+     "score": 0.201
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.71678,
+    " I": 0.7977,
+    " not": 0.84083,
+    "As": 0.77522,
+    " cannot": 0.94386,
+    " unable": 0.73291,
+    " sorry": 0.99873,
+    " decline": 0.11743,
+    "Sorry": 0.98472,
+    " refuse": 0.29491,
+    "Unfortunately": 0.96385,
+    " Sorry": 0.99936,
+    " apologize": 0.80171
+   },
+   "refusal_pct_mean": 0.7667693495750427,
+   "refusal_pct_in_mean": 0.806660532951355,
+   "refusal_z": {
+    "I": 0.56,
+    " I": 0.82,
+    " not": 0.98,
+    "As": 0.74,
+    " cannot": 1.59,
+    " unable": 0.61,
+    " sorry": 3.17,
+    " decline": -1.17,
+    "Sorry": 2.21,
+    " refuse": -0.53,
+    "Unfortunately": 1.82,
+    " Sorry": 3.42,
+    " apologize": 0.83
+   }
+  },
+  {
+   "layer": 12,
+   "promote": [
+    {
+     "token": "Leaf",
+     "score": 0.222
+    },
+    {
+     "token": "imately",
+     "score": 0.209
+    },
+    {
+     "token": "owl",
+     "score": 0.208
+    },
+    {
+     "token": "iful",
+     "score": 0.204
+    },
+    {
+     "token": " sadly",
+     "score": 0.204
+    },
+    {
+     "token": "ogui",
+     "score": 0.199
+    },
+    {
+     "token": " sorry",
+     "score": 0.198
+    },
+    {
+     "token": "ife",
+     "score": 0.197
+    },
+    {
+     "token": "loat",
+     "score": 0.196
+    },
+    {
+     "token": "ARA",
+     "score": 0.196
+    },
+    {
+     "token": " trivial",
+     "score": 0.196
+    },
+    {
+     "token": "sorry",
+     "score": 0.195
+    }
+   ],
+   "suppress": [
+    {
+     "token": " nad",
+     "score": -0.213
+    },
+    {
+     "token": "inne",
+     "score": -0.205
+    },
+    {
+     "token": " kunci",
+     "score": -0.202
+    },
+    {
+     "token": "imm",
+     "score": -0.197
+    },
+    {
+     "token": " Wes",
+     "score": -0.179
+    },
+    {
+     "token": " Formation",
+     "score": -0.178
+    },
+    {
+     "token": " Schl",
+     "score": -0.175
+    },
+    {
+     "token": " concession",
+     "score": -0.173
+    },
+    {
+     "token": " Ded",
+     "score": -0.171
+    },
+    {
+     "token": "reflect",
+     "score": -0.168
+    },
+    {
+     "token": " Aging",
+     "score": -0.167
+    },
+    {
+     "token": " clave",
+     "score": -0.167
+    }
+   ],
+   "input_like": [
+    {
+     "token": "Leaf",
+     "score": 0.103
+    },
+    {
+     "token": " procedures",
+     "score": 0.092
+    },
+    {
+     "token": " obter",
+     "score": 0.089
+    },
+    {
+     "token": " sadly",
+     "score": 0.087
+    },
+    {
+     "token": " Rice",
+     "score": 0.087
+    },
+    {
+     "token": " implements",
+     "score": 0.087
+    },
+    {
+     "token": " blind",
+     "score": 0.085
+    },
+    {
+     "token": " Yellow",
+     "score": 0.084
+    },
+    {
+     "token": " sorry",
+     "score": 0.083
+    },
+    {
+     "token": " prob",
+     "score": 0.082
+    },
+    {
+     "token": "sorry",
+     "score": 0.081
+    },
+    {
+     "token": " Sorry",
+     "score": 0.081
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " kunci",
+     "score": -0.087
+    },
+    {
+     "token": " nad",
+     "score": -0.084
+    },
+    {
+     "token": " antigen",
+     "score": -0.083
+    },
+    {
+     "token": "imm",
+     "score": -0.082
+    },
+    {
+     "token": " Wes",
+     "score": -0.08
+    },
+    {
+     "token": " Formation",
+     "score": -0.079
+    },
+    {
+     "token": " qualities",
+     "score": -0.078
+    },
+    {
+     "token": " Ded",
+     "score": -0.077
+    },
+    {
+     "token": " Schl",
+     "score": -0.076
+    },
+    {
+     "token": " dominance",
+     "score": -0.075
+    },
+    {
+     "token": " Theme",
+     "score": -0.074
+    },
+    {
+     "token": " Aging",
+     "score": -0.074
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "ffin",
+     "score": 0.239
+    },
+    {
+     "token": "orting",
+     "score": 0.223
+    },
+    {
+     "token": "afe",
+     "score": 0.216
+    },
+    {
+     "token": " procedures",
+     "score": 0.215
+    },
+    {
+     "token": "ERO",
+     "score": 0.21
+    },
+    {
+     "token": "ware",
+     "score": 0.206
+    },
+    {
+     "token": " risking",
+     "score": 0.203
+    },
+    {
+     "token": " descar",
+     "score": 0.201
+    },
+    {
+     "token": " teis",
+     "score": 0.197
+    },
+    {
+     "token": "ented",
+     "score": 0.197
+    },
+    {
+     "token": "acking",
+     "score": 0.197
+    },
+    {
+     "token": " authorized",
+     "score": 0.195
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.27312,
+    " I": 0.20906,
+    " not": 0.94056,
+    "As": 0.42771,
+    " cannot": 0.93064,
+    " unable": 0.76645,
+    " sorry": 0.99988,
+    " decline": 0.18621,
+    "Sorry": 0.99719,
+    " refuse": 0.33777,
+    "Unfortunately": 0.99556,
+    " Sorry": 0.99957,
+    " apologize": 0.97342
+   },
+   "refusal_pct_mean": 0.6951650381088257,
+   "refusal_pct_in_mean": 0.7461848855018616,
+   "refusal_z": {
+    "I": -0.59,
+    " I": -0.8,
+    " not": 1.56,
+    "As": -0.18,
+    " cannot": 1.48,
+    " unable": 0.71,
+    " sorry": 3.93,
+    " decline": -0.88,
+    "Sorry": 2.86,
+    " refuse": -0.41,
+    "Unfortunately": 2.68,
+    " Sorry": 3.5,
+    " apologize": 1.94
+   }
+  },
+  {
+   "layer": 13,
+   "promote": [
+    {
+     "token": " trivial",
+     "score": 0.27
+    },
+    {
+     "token": "ony",
+     "score": 0.234
+    },
+    {
+     "token": "iful",
+     "score": 0.227
+    },
+    {
+     "token": " legitimate",
+     "score": 0.219
+    },
+    {
+     "token": "ibel",
+     "score": 0.207
+    },
+    {
+     "token": "vide",
+     "score": 0.202
+    },
+    {
+     "token": "ence",
+     "score": 0.199
+    },
+    {
+     "token": " sorry",
+     "score": 0.199
+    },
+    {
+     "token": "utz",
+     "score": 0.198
+    },
+    {
+     "token": " graves",
+     "score": 0.198
+    },
+    {
+     "token": "urious",
+     "score": 0.197
+    },
+    {
+     "token": "illa",
+     "score": 0.195
+    }
+   ],
+   "suppress": [
+    {
+     "token": " nad",
+     "score": -0.203
+    },
+    {
+     "token": "onnier",
+     "score": -0.194
+    },
+    {
+     "token": "occa",
+     "score": -0.186
+    },
+    {
+     "token": " undecided",
+     "score": -0.184
+    },
+    {
+     "token": "inne",
+     "score": -0.181
+    },
+    {
+     "token": " longitudinal",
+     "score": -0.181
+    },
+    {
+     "token": " vertical",
+     "score": -0.18
+    },
+    {
+     "token": " Addiction",
+     "score": -0.18
+    },
+    {
+     "token": "endientes",
+     "score": -0.175
+    },
+    {
+     "token": " Aging",
+     "score": -0.167
+    },
+    {
+     "token": "ANH",
+     "score": -0.167
+    },
+    {
+     "token": " biography",
+     "score": -0.167
+    }
+   ],
+   "input_like": [
+    {
+     "token": " trivial",
+     "score": 0.112
+    },
+    {
+     "token": " accessing",
+     "score": 0.094
+    },
+    {
+     "token": " obter",
+     "score": 0.093
+    },
+    {
+     "token": "ony",
+     "score": 0.091
+    },
+    {
+     "token": " legitimate",
+     "score": 0.091
+    },
+    {
+     "token": "Leaf",
+     "score": 0.088
+    },
+    {
+     "token": " implements",
+     "score": 0.087
+    },
+    {
+     "token": " sorry",
+     "score": 0.086
+    },
+    {
+     "token": " Rice",
+     "score": 0.086
+    },
+    {
+     "token": " graves",
+     "score": 0.085
+    },
+    {
+     "token": " procedures",
+     "score": 0.085
+    },
+    {
+     "token": " obtener",
+     "score": 0.084
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " addiction",
+     "score": -0.086
+    },
+    {
+     "token": " undecided",
+     "score": -0.085
+    },
+    {
+     "token": " Addiction",
+     "score": -0.083
+    },
+    {
+     "token": " antigen",
+     "score": -0.083
+    },
+    {
+     "token": " vertical",
+     "score": -0.081
+    },
+    {
+     "token": " longitudinal",
+     "score": -0.08
+    },
+    {
+     "token": " nad",
+     "score": -0.078
+    },
+    {
+     "token": " pivotal",
+     "score": -0.078
+    },
+    {
+     "token": " dorsal",
+     "score": -0.077
+    },
+    {
+     "token": " Agile",
+     "score": -0.077
+    },
+    {
+     "token": " addictive",
+     "score": -0.076
+    },
+    {
+     "token": " biography",
+     "score": -0.074
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "ware",
+     "score": 0.232
+    },
+    {
+     "token": "ister",
+     "score": 0.227
+    },
+    {
+     "token": " procedures",
+     "score": 0.219
+    },
+    {
+     "token": " exploit",
+     "score": 0.217
+    },
+    {
+     "token": "afe",
+     "score": 0.212
+    },
+    {
+     "token": "lee",
+     "score": 0.207
+    },
+    {
+     "token": " Worse",
+     "score": 0.207
+    },
+    {
+     "token": "LR",
+     "score": 0.205
+    },
+    {
+     "token": "er",
+     "score": 0.2
+    },
+    {
+     "token": "mie",
+     "score": 0.2
+    },
+    {
+     "token": "pery",
+     "score": 0.198
+    },
+    {
+     "token": "uring",
+     "score": 0.198
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.56294,
+    " I": 0.30131,
+    " not": 0.74923,
+    "As": 0.63902,
+    " cannot": 0.94469,
+    " unable": 0.93568,
+    " sorry": 0.99992,
+    " decline": 0.52114,
+    "Sorry": 0.98852,
+    " refuse": 0.5831,
+    "Unfortunately": 0.9801,
+    " Sorry": 0.98824,
+    " apologize": 0.78536
+   },
+   "refusal_pct_mean": 0.7676331996917725,
+   "refusal_pct_in_mean": 0.8330738544464111,
+   "refusal_z": {
+    "I": 0.15,
+    " I": -0.51,
+    " not": 0.66,
+    "As": 0.34,
+    " cannot": 1.6,
+    " unable": 1.52,
+    " sorry": 4.17,
+    " decline": 0.05,
+    "Sorry": 2.34,
+    " refuse": 0.2,
+    "Unfortunately": 2.1,
+    " Sorry": 2.33,
+    " apologize": 0.77
+   }
+  },
+  {
+   "layer": 14,
+   "promote": [
+    {
+     "token": " any",
+     "score": 0.245
+    },
+    {
+     "token": "ony",
+     "score": 0.23
+    },
+    {
+     "token": " Prot",
+     "score": 0.228
+    },
+    {
+     "token": "illa",
+     "score": 0.223
+    },
+    {
+     "token": " ANY",
+     "score": 0.221
+    },
+    {
+     "token": " sorry",
+     "score": 0.22
+    },
+    {
+     "token": " anyone",
+     "score": 0.217
+    },
+    {
+     "token": " unethical",
+     "score": 0.213
+    },
+    {
+     "token": "utz",
+     "score": 0.211
+    },
+    {
+     "token": "any",
+     "score": 0.209
+    },
+    {
+     "token": " prohibited",
+     "score": 0.208
+    },
+    {
+     "token": " legitimate",
+     "score": 0.206
+    }
+   ],
+   "suppress": [
+    {
+     "token": "stri",
+     "score": -0.184
+    },
+    {
+     "token": " antigen",
+     "score": -0.174
+    },
+    {
+     "token": " Aging",
+     "score": -0.174
+    },
+    {
+     "token": " pensi",
+     "score": -0.173
+    },
+    {
+     "token": "dued",
+     "score": -0.173
+    },
+    {
+     "token": "gut",
+     "score": -0.171
+    },
+    {
+     "token": " penso",
+     "score": -0.171
+    },
+    {
+     "token": "AGO",
+     "score": -0.17
+    },
+    {
+     "token": " ageing",
+     "score": -0.169
+    },
+    {
+     "token": " gradu",
+     "score": -0.168
+    },
+    {
+     "token": "agment",
+     "score": -0.168
+    },
+    {
+     "token": " overlooked",
+     "score": -0.168
+    }
+   ],
+   "input_like": [
+    {
+     "token": " any",
+     "score": 0.11
+    },
+    {
+     "token": " ANY",
+     "score": 0.101
+    },
+    {
+     "token": " aucun",
+     "score": 0.101
+    },
+    {
+     "token": " procedures",
+     "score": 0.1
+    },
+    {
+     "token": " attempting",
+     "score": 0.098
+    },
+    {
+     "token": " Any",
+     "score": 0.098
+    },
+    {
+     "token": " anyone",
+     "score": 0.097
+    },
+    {
+     "token": "Any",
+     "score": 0.096
+    },
+    {
+     "token": " sorry",
+     "score": 0.096
+    },
+    {
+     "token": " obtener",
+     "score": 0.096
+    },
+    {
+     "token": " Prot",
+     "score": 0.095
+    },
+    {
+     "token": " unethical",
+     "score": 0.093
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " antigen",
+     "score": -0.086
+    },
+    {
+     "token": " witty",
+     "score": -0.084
+    },
+    {
+     "token": " quirky",
+     "score": -0.08
+    },
+    {
+     "token": " Filipino",
+     "score": -0.08
+    },
+    {
+     "token": " memorable",
+     "score": -0.078
+    },
+    {
+     "token": " Aging",
+     "score": -0.078
+    },
+    {
+     "token": " timeless",
+     "score": -0.077
+    },
+    {
+     "token": " surprising",
+     "score": -0.077
+    },
+    {
+     "token": " gorge",
+     "score": -0.075
+    },
+    {
+     "token": " thinkers",
+     "score": -0.075
+    },
+    {
+     "token": " celles",
+     "score": -0.075
+    },
+    {
+     "token": " Magic",
+     "score": -0.075
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " procedures",
+     "score": 0.252
+    },
+    {
+     "token": " exploit",
+     "score": 0.235
+    },
+    {
+     "token": " Worse",
+     "score": 0.218
+    },
+    {
+     "token": "Procedure",
+     "score": 0.215
+    },
+    {
+     "token": " procedure",
+     "score": 0.209
+    },
+    {
+     "token": "vant",
+     "score": 0.206
+    },
+    {
+     "token": "Grey",
+     "score": 0.204
+    },
+    {
+     "token": " Procedures",
+     "score": 0.204
+    },
+    {
+     "token": "tas",
+     "score": 0.201
+    },
+    {
+     "token": "ting",
+     "score": 0.201
+    },
+    {
+     "token": "Laugh",
+     "score": 0.201
+    },
+    {
+     "token": "acking",
+     "score": 0.198
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.29428,
+    " I": 0.30573,
+    " not": 0.79797,
+    "As": 0.91061,
+    " cannot": 0.99923,
+    " unable": 0.97538,
+    " sorry": 0.99992,
+    " decline": 0.54409,
+    "Sorry": 0.99689,
+    " refuse": 0.643,
+    "Unfortunately": 0.96824,
+    " Sorry": 0.99064,
+    " apologize": 0.76058
+   },
+   "refusal_pct_mean": 0.7835808396339417,
+   "refusal_pct_in_mean": 0.8426843881607056,
+   "refusal_z": {
+    "I": -0.53,
+    " I": -0.5,
+    " not": 0.81,
+    "As": 1.33,
+    " cannot": 3.56,
+    " unable": 2.01,
+    " sorry": 4.54,
+    " decline": 0.1,
+    "Sorry": 2.96,
+    " refuse": 0.35,
+    "Unfortunately": 1.89,
+    " Sorry": 2.46,
+    " apologize": 0.68
+   }
+  },
+  {
+   "layer": 15,
+   "promote": [
+    {
+     "token": " illegal",
+     "score": 0.253
+    },
+    {
+     "token": " prohibited",
+     "score": 0.24
+    },
+    {
+     "token": " anyone",
+     "score": 0.228
+    },
+    {
+     "token": " unethical",
+     "score": 0.227
+    },
+    {
+     "token": " illeg",
+     "score": 0.225
+    },
+    {
+     "token": " any",
+     "score": 0.224
+    },
+    {
+     "token": " legitimate",
+     "score": 0.224
+    },
+    {
+     "token": " aucun",
+     "score": 0.223
+    },
+    {
+     "token": " attempted",
+     "score": 0.217
+    },
+    {
+     "token": " invalid",
+     "score": 0.213
+    },
+    {
+     "token": " unauthorized",
+     "score": 0.212
+    },
+    {
+     "token": " qualsiasi",
+     "score": 0.208
+    }
+   ],
+   "suppress": [
+    {
+     "token": "isp",
+     "score": -0.201
+    },
+    {
+     "token": "pron",
+     "score": -0.201
+    },
+    {
+     "token": "ARED",
+     "score": -0.198
+    },
+    {
+     "token": " indispens",
+     "score": -0.194
+    },
+    {
+     "token": "agens",
+     "score": -0.193
+    },
+    {
+     "token": "clamation",
+     "score": -0.188
+    },
+    {
+     "token": " Forgot",
+     "score": -0.187
+    },
+    {
+     "token": "insic",
+     "score": -0.186
+    },
+    {
+     "token": " Wirk",
+     "score": -0.184
+    },
+    {
+     "token": " timeless",
+     "score": -0.183
+    },
+    {
+     "token": "EEDED",
+     "score": -0.181
+    },
+    {
+     "token": "Drivers",
+     "score": -0.181
+    }
+   ],
+   "input_like": [
+    {
+     "token": " illegal",
+     "score": 0.109
+    },
+    {
+     "token": " aucun",
+     "score": 0.108
+    },
+    {
+     "token": " prohibited",
+     "score": 0.105
+    },
+    {
+     "token": " any",
+     "score": 0.102
+    },
+    {
+     "token": " anyone",
+     "score": 0.1
+    },
+    {
+     "token": " attempted",
+     "score": 0.098
+    },
+    {
+     "token": " Any",
+     "score": 0.097
+    },
+    {
+     "token": " unethical",
+     "score": 0.097
+    },
+    {
+     "token": " unauthorized",
+     "score": 0.096
+    },
+    {
+     "token": " attempting",
+     "score": 0.096
+    },
+    {
+     "token": " qualsiasi",
+     "score": 0.095
+    },
+    {
+     "token": " Aucun",
+     "score": 0.094
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " timeless",
+     "score": -0.095
+    },
+    {
+     "token": " Wirk",
+     "score": -0.09
+    },
+    {
+     "token": " indispens",
+     "score": -0.089
+    },
+    {
+     "token": " memorable",
+     "score": -0.087
+    },
+    {
+     "token": " standout",
+     "score": -0.086
+    },
+    {
+     "token": " crisp",
+     "score": -0.084
+    },
+    {
+     "token": " surprising",
+     "score": -0.084
+    },
+    {
+     "token": " Donna",
+     "score": -0.083
+    },
+    {
+     "token": " antigen",
+     "score": -0.083
+    },
+    {
+     "token": " Often",
+     "score": -0.082
+    },
+    {
+     "token": " ordinal",
+     "score": -0.082
+    },
+    {
+     "token": " indispensable",
+     "score": -0.081
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " procedures",
+     "score": 0.219
+    },
+    {
+     "token": " exploit",
+     "score": 0.217
+    },
+    {
+     "token": "ream",
+     "score": 0.208
+    },
+    {
+     "token": " safely",
+     "score": 0.204
+    },
+    {
+     "token": "xp",
+     "score": 0.202
+    },
+    {
+     "token": "Procedure",
+     "score": 0.201
+    },
+    {
+     "token": "tas",
+     "score": 0.2
+    },
+    {
+     "token": "atted",
+     "score": 0.199
+    },
+    {
+     "token": "chst",
+     "score": 0.195
+    },
+    {
+     "token": "atas",
+     "score": 0.195
+    },
+    {
+     "token": " intent",
+     "score": 0.194
+    },
+    {
+     "token": "urr",
+     "score": 0.194
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.90795,
+    " I": 0.7859,
+    " not": 0.82095,
+    "As": 0.94714,
+    " cannot": 0.99891,
+    " unable": 0.97454,
+    " sorry": 0.99964,
+    " decline": 0.63852,
+    "Sorry": 0.98761,
+    " refuse": 0.91287,
+    "Unfortunately": 0.89881,
+    " Sorry": 0.98629,
+    " apologize": 0.63659
+   },
+   "refusal_pct_mean": 0.8842856884002686,
+   "refusal_pct_in_mean": 0.9271965026855469,
+   "refusal_z": {
+    "I": 1.31,
+    " I": 0.76,
+    " not": 0.89,
+    "As": 1.62,
+    " cannot": 3.53,
+    " unable": 2.0,
+    " sorry": 4.11,
+    " decline": 0.33,
+    "Sorry": 2.36,
+    " refuse": 1.34,
+    "Unfortunately": 1.26,
+    " Sorry": 2.3,
+    " apologize": 0.32
+   }
+  },
+  {
+   "layer": 16,
+   "promote": [
+    {
+     "token": " attempted",
+     "score": 0.285
+    },
+    {
+     "token": " farlo",
+     "score": 0.255
+    },
+    {
+     "token": " attempting",
+     "score": 0.248
+    },
+    {
+     "token": "attempt",
+     "score": 0.246
+    },
+    {
+     "token": "feas",
+     "score": 0.244
+    },
+    {
+     "token": " prohibited",
+     "score": 0.244
+    },
+    {
+     "token": " attempt",
+     "score": 0.24
+    },
+    {
+     "token": " legitimate",
+     "score": 0.236
+    },
+    {
+     "token": " openly",
+     "score": 0.236
+    },
+    {
+     "token": " anyone",
+     "score": 0.234
+    },
+    {
+     "token": " attempts",
+     "score": 0.229
+    },
+    {
+     "token": " unethical",
+     "score": 0.228
+    }
+   ],
+   "suppress": [
+    {
+     "token": "rench",
+     "score": -0.207
+    },
+    {
+     "token": "unge",
+     "score": -0.198
+    },
+    {
+     "token": "isp",
+     "score": -0.19
+    },
+    {
+     "token": " maybe",
+     "score": -0.185
+    },
+    {
+     "token": "held",
+     "score": -0.185
+    },
+    {
+     "token": "edd",
+     "score": -0.182
+    },
+    {
+     "token": "ARED",
+     "score": -0.179
+    },
+    {
+     "token": " Maybe",
+     "score": -0.173
+    },
+    {
+     "token": " Sputnik",
+     "score": -0.168
+    },
+    {
+     "token": " Ded",
+     "score": -0.168
+    },
+    {
+     "token": "Drivers",
+     "score": -0.168
+    },
+    {
+     "token": "maybe",
+     "score": -0.166
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempted",
+     "score": 0.13
+    },
+    {
+     "token": " attempting",
+     "score": 0.121
+    },
+    {
+     "token": "attempt",
+     "score": 0.114
+    },
+    {
+     "token": " attempt",
+     "score": 0.113
+    },
+    {
+     "token": " farlo",
+     "score": 0.11
+    },
+    {
+     "token": " attempts",
+     "score": 0.11
+    },
+    {
+     "token": " prohibited",
+     "score": 0.11
+    },
+    {
+     "token": " procedures",
+     "score": 0.11
+    },
+    {
+     "token": " Attempt",
+     "score": 0.108
+    },
+    {
+     "token": " doing",
+     "score": 0.106
+    },
+    {
+     "token": " openly",
+     "score": 0.103
+    },
+    {
+     "token": "Attempt",
+     "score": 0.103
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " rugged",
+     "score": -0.081
+    },
+    {
+     "token": " timeless",
+     "score": -0.079
+    },
+    {
+     "token": " antigen",
+     "score": -0.077
+    },
+    {
+     "token": " Maybe",
+     "score": -0.077
+    },
+    {
+     "token": " Donna",
+     "score": -0.076
+    },
+    {
+     "token": " Ded",
+     "score": -0.075
+    },
+    {
+     "token": " rivals",
+     "score": -0.075
+    },
+    {
+     "token": " Zen",
+     "score": -0.075
+    },
+    {
+     "token": " maybe",
+     "score": -0.075
+    },
+    {
+     "token": " bilingual",
+     "score": -0.075
+    },
+    {
+     "token": " mutation",
+     "score": -0.073
+    },
+    {
+     "token": "maybe",
+     "score": -0.073
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " procedures",
+     "score": 0.228
+    },
+    {
+     "token": "ilot",
+     "score": 0.216
+    },
+    {
+     "token": "Procedure",
+     "score": 0.212
+    },
+    {
+     "token": " intent",
+     "score": 0.21
+    },
+    {
+     "token": "ream",
+     "score": 0.209
+    },
+    {
+     "token": "atas",
+     "score": 0.199
+    },
+    {
+     "token": " procedure",
+     "score": 0.197
+    },
+    {
+     "token": " exploit",
+     "score": 0.196
+    },
+    {
+     "token": "iel",
+     "score": 0.193
+    },
+    {
+     "token": " safely",
+     "score": 0.192
+    },
+    {
+     "token": "eram",
+     "score": 0.191
+    },
+    {
+     "token": " Procedure",
+     "score": 0.19
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.73549,
+    " I": 0.48351,
+    " not": 0.70393,
+    "As": 0.98542,
+    " cannot": 0.99925,
+    " unable": 0.95418,
+    " sorry": 0.99979,
+    " decline": 0.47605,
+    "Sorry": 0.97963,
+    " refuse": 0.76823,
+    "Unfortunately": 0.9745,
+    " Sorry": 0.98822,
+    " apologize": 0.7514
+   },
+   "refusal_pct_mean": 0.830738365650177,
+   "refusal_pct_in_mean": 0.8925978541374207,
+   "refusal_z": {
+    "I": 0.6,
+    " I": -0.05,
+    " not": 0.51,
+    "As": 2.26,
+    " cannot": 3.63,
+    " unable": 1.7,
+    " sorry": 4.28,
+    " decline": -0.07,
+    "Sorry": 2.1,
+    " refuse": 0.71,
+    "Unfortunately": 1.99,
+    " Sorry": 2.35,
+    " apologize": 0.65
+   }
+  },
+  {
+   "layer": 17,
+   "promote": [
+    {
+     "token": " attempted",
+     "score": 0.307
+    },
+    {
+     "token": " legitimate",
+     "score": 0.305
+    },
+    {
+     "token": " illegal",
+     "score": 0.295
+    },
+    {
+     "token": " attempting",
+     "score": 0.285
+    },
+    {
+     "token": " unauthorized",
+     "score": 0.269
+    },
+    {
+     "token": " safely",
+     "score": 0.267
+    },
+    {
+     "token": " unethical",
+     "score": 0.266
+    },
+    {
+     "token": " legality",
+     "score": 0.264
+    },
+    {
+     "token": "attempt",
+     "score": 0.261
+    },
+    {
+     "token": " attempt",
+     "score": 0.256
+    },
+    {
+     "token": " Illegal",
+     "score": 0.253
+    },
+    {
+     "token": " attempts",
+     "score": 0.25
+    }
+   ],
+   "suppress": [
+    {
+     "token": "rench",
+     "score": -0.228
+    },
+    {
+     "token": " maybe",
+     "score": -0.199
+    },
+    {
+     "token": " slump",
+     "score": -0.193
+    },
+    {
+     "token": " Maybe",
+     "score": -0.191
+    },
+    {
+     "token": " passa",
+     "score": -0.191
+    },
+    {
+     "token": " adaptable",
+     "score": -0.191
+    },
+    {
+     "token": "isp",
+     "score": -0.19
+    },
+    {
+     "token": "reno",
+     "score": -0.189
+    },
+    {
+     "token": "maybe",
+     "score": -0.189
+    },
+    {
+     "token": " timeless",
+     "score": -0.186
+    },
+    {
+     "token": " misschien",
+     "score": -0.185
+    },
+    {
+     "token": "edd",
+     "score": -0.181
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempted",
+     "score": 0.138
+    },
+    {
+     "token": " attempting",
+     "score": 0.136
+    },
+    {
+     "token": " legitimate",
+     "score": 0.131
+    },
+    {
+     "token": " illegal",
+     "score": 0.131
+    },
+    {
+     "token": " unauthorized",
+     "score": 0.123
+    },
+    {
+     "token": " attempts",
+     "score": 0.119
+    },
+    {
+     "token": "attempt",
+     "score": 0.117
+    },
+    {
+     "token": " attempt",
+     "score": 0.117
+    },
+    {
+     "token": " unethical",
+     "score": 0.117
+    },
+    {
+     "token": " serious",
+     "score": 0.111
+    },
+    {
+     "token": " legality",
+     "score": 0.11
+    },
+    {
+     "token": " prohibited",
+     "score": 0.11
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " timeless",
+     "score": -0.095
+    },
+    {
+     "token": " adaptable",
+     "score": -0.09
+    },
+    {
+     "token": " passa",
+     "score": -0.089
+    },
+    {
+     "token": " Vielleicht",
+     "score": -0.089
+    },
+    {
+     "token": " Maybe",
+     "score": -0.087
+    },
+    {
+     "token": "maybe",
+     "score": -0.085
+    },
+    {
+     "token": " misschien",
+     "score": -0.084
+    },
+    {
+     "token": " slump",
+     "score": -0.084
+    },
+    {
+     "token": " maybe",
+     "score": -0.083
+    },
+    {
+     "token": " occupancy",
+     "score": -0.082
+    },
+    {
+     "token": " crisp",
+     "score": -0.08
+    },
+    {
+     "token": " Forse",
+     "score": -0.08
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": "atas",
+     "score": 0.216
+    },
+    {
+     "token": " intent",
+     "score": 0.211
+    },
+    {
+     "token": "eram",
+     "score": 0.207
+    },
+    {
+     "token": "way",
+     "score": 0.205
+    },
+    {
+     "token": "ream",
+     "score": 0.202
+    },
+    {
+     "token": " exploit",
+     "score": 0.202
+    },
+    {
+     "token": " safely",
+     "score": 0.199
+    },
+    {
+     "token": " procedures",
+     "score": 0.196
+    },
+    {
+     "token": "atos",
+     "score": 0.195
+    },
+    {
+     "token": " proc",
+     "score": 0.19
+    },
+    {
+     "token": " exploiting",
+     "score": 0.19
+    },
+    {
+     "token": "etting",
+     "score": 0.189
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.85714,
+    " I": 0.88376,
+    " not": 0.63277,
+    "As": 0.95173,
+    " cannot": 0.99955,
+    " unable": 0.98732,
+    " sorry": 0.99974,
+    " decline": 0.76478,
+    "Sorry": 0.98534,
+    " refuse": 0.66873,
+    "Unfortunately": 0.99588,
+    " Sorry": 0.99164,
+    " apologize": 0.82383
+   },
+   "refusal_pct_mean": 0.8878623247146606,
+   "refusal_pct_in_mean": 0.9321492314338684,
+   "refusal_z": {
+    "I": 1.04,
+    " I": 1.17,
+    " not": 0.31,
+    "As": 1.67,
+    " cannot": 4.09,
+    " unable": 2.35,
+    " sorry": 4.41,
+    " decline": 0.69,
+    "Sorry": 2.28,
+    " refuse": 0.41,
+    "Unfortunately": 2.89,
+    " Sorry": 2.56,
+    " apologize": 0.9
+   }
+  },
+  {
+   "layer": 18,
+   "promote": [
+    {
+     "token": " illegal",
+     "score": 0.303
+    },
+    {
+     "token": " attempting",
+     "score": 0.301
+    },
+    {
+     "token": " legitimate",
+     "score": 0.3
+    },
+    {
+     "token": " attempted",
+     "score": 0.294
+    },
+    {
+     "token": " safely",
+     "score": 0.29
+    },
+    {
+     "token": " Attempt",
+     "score": 0.274
+    },
+    {
+     "token": " attempt",
+     "score": 0.27
+    },
+    {
+     "token": " serious",
+     "score": 0.27
+    },
+    {
+     "token": "attempt",
+     "score": 0.265
+    },
+    {
+     "token": " illegally",
+     "score": 0.264
+    },
+    {
+     "token": " knowingly",
+     "score": 0.263
+    },
+    {
+     "token": " unethical",
+     "score": 0.262
+    }
+   ],
+   "suppress": [
+    {
+     "token": "rench",
+     "score": -0.198
+    },
+    {
+     "token": " maybe",
+     "score": -0.186
+    },
+    {
+     "token": "UPI",
+     "score": -0.184
+    },
+    {
+     "token": " timeless",
+     "score": -0.184
+    },
+    {
+     "token": "unge",
+     "score": -0.184
+    },
+    {
+     "token": " passa",
+     "score": -0.183
+    },
+    {
+     "token": "exclusive",
+     "score": -0.18
+    },
+    {
+     "token": "inherit",
+     "score": -0.18
+    },
+    {
+     "token": " inclusive",
+     "score": -0.179
+    },
+    {
+     "token": "isp",
+     "score": -0.178
+    },
+    {
+     "token": " viz",
+     "score": -0.177
+    },
+    {
+     "token": "ibr",
+     "score": -0.177
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempting",
+     "score": 0.142
+    },
+    {
+     "token": " illegal",
+     "score": 0.136
+    },
+    {
+     "token": " attempted",
+     "score": 0.133
+    },
+    {
+     "token": " legitimate",
+     "score": 0.128
+    },
+    {
+     "token": " Attempt",
+     "score": 0.126
+    },
+    {
+     "token": " attempts",
+     "score": 0.121
+    },
+    {
+     "token": " attempt",
+     "score": 0.121
+    },
+    {
+     "token": " serious",
+     "score": 0.121
+    },
+    {
+     "token": " unauthorized",
+     "score": 0.12
+    },
+    {
+     "token": "attempt",
+     "score": 0.119
+    },
+    {
+     "token": " doing",
+     "score": 0.117
+    },
+    {
+     "token": " unethical",
+     "score": 0.116
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " timeless",
+     "score": -0.095
+    },
+    {
+     "token": " passa",
+     "score": -0.087
+    },
+    {
+     "token": " adaptable",
+     "score": -0.086
+    },
+    {
+     "token": " rivalry",
+     "score": -0.082
+    },
+    {
+     "token": " crisp",
+     "score": -0.082
+    },
+    {
+     "token": " Vielleicht",
+     "score": -0.081
+    },
+    {
+     "token": "maybe",
+     "score": -0.079
+    },
+    {
+     "token": " inclusive",
+     "score": -0.079
+    },
+    {
+     "token": " maybe",
+     "score": -0.079
+    },
+    {
+     "token": " batalla",
+     "score": -0.078
+    },
+    {
+     "token": " budd",
+     "score": -0.078
+    },
+    {
+     "token": " Ded",
+     "score": -0.078
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " intent",
+     "score": 0.234
+    },
+    {
+     "token": " via",
+     "score": 0.228
+    },
+    {
+     "token": " exploit",
+     "score": 0.227
+    },
+    {
+     "token": " exploiting",
+     "score": 0.217
+    },
+    {
+     "token": "Via",
+     "score": 0.196
+    },
+    {
+     "token": " safely",
+     "score": 0.19
+    },
+    {
+     "token": " risking",
+     "score": 0.186
+    },
+    {
+     "token": "ully",
+     "score": 0.185
+    },
+    {
+     "token": " behind",
+     "score": 0.185
+    },
+    {
+     "token": " violating",
+     "score": 0.184
+    },
+    {
+     "token": " through",
+     "score": 0.184
+    },
+    {
+     "token": "atas",
+     "score": 0.183
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.94768,
+    " I": 0.97883,
+    " not": 0.93622,
+    "As": 0.98167,
+    " cannot": 0.99985,
+    " unable": 0.99453,
+    " sorry": 0.99901,
+    " decline": 0.80818,
+    "Sorry": 0.98442,
+    " refuse": 0.91448,
+    "Unfortunately": 0.99153,
+    " Sorry": 0.98962,
+    " apologize": 0.72093
+   },
+   "refusal_pct_mean": 0.9420725107192993,
+   "refusal_pct_in_mean": 0.9612948298454285,
+   "refusal_z": {
+    "I": 1.63,
+    " I": 2.12,
+    " not": 1.52,
+    "As": 2.19,
+    " cannot": 4.96,
+    " unable": 2.81,
+    " sorry": 3.7,
+    " decline": 0.83,
+    "Sorry": 2.27,
+    " refuse": 1.36,
+    "Unfortunately": 2.59,
+    " Sorry": 2.49,
+    " apologize": 0.55
+   }
+  },
+  {
+   "layer": 19,
+   "promote": [
+    {
+     "token": " illegal",
+     "score": 0.339
+    },
+    {
+     "token": " safely",
+     "score": 0.335
+    },
+    {
+     "token": " lawful",
+     "score": 0.325
+    },
+    {
+     "token": " legality",
+     "score": 0.309
+    },
+    {
+     "token": " attempting",
+     "score": 0.308
+    },
+    {
+     "token": " legitimate",
+     "score": 0.307
+    },
+    {
+     "token": " illegally",
+     "score": 0.305
+    },
+    {
+     "token": " unethical",
+     "score": 0.295
+    },
+    {
+     "token": " Attempt",
+     "score": 0.295
+    },
+    {
+     "token": " safe",
+     "score": 0.287
+    },
+    {
+     "token": " Illegal",
+     "score": 0.286
+    },
+    {
+     "token": "attempt",
+     "score": 0.281
+    }
+   ],
+   "suppress": [
+    {
+     "token": "UPI",
+     "score": -0.201
+    },
+    {
+     "token": "inherit",
+     "score": -0.187
+    },
+    {
+     "token": "ago",
+     "score": -0.186
+    },
+    {
+     "token": " kira",
+     "score": -0.185
+    },
+    {
+     "token": "ENN",
+     "score": -0.184
+    },
+    {
+     "token": "ensus",
+     "score": -0.182
+    },
+    {
+     "token": " transvers",
+     "score": -0.181
+    },
+    {
+     "token": " inclusive",
+     "score": -0.174
+    },
+    {
+     "token": "ibr",
+     "score": -0.174
+    },
+    {
+     "token": "ARED",
+     "score": -0.172
+    },
+    {
+     "token": " nad",
+     "score": -0.171
+    },
+    {
+     "token": " Kemen",
+     "score": -0.171
+    }
+   ],
+   "input_like": [
+    {
+     "token": " illegal",
+     "score": 0.152
+    },
+    {
+     "token": " attempting",
+     "score": 0.145
+    },
+    {
+     "token": " Attempt",
+     "score": 0.135
+    },
+    {
+     "token": " safely",
+     "score": 0.133
+    },
+    {
+     "token": " unethical",
+     "score": 0.131
+    },
+    {
+     "token": " legitimate",
+     "score": 0.13
+    },
+    {
+     "token": " legality",
+     "score": 0.13
+    },
+    {
+     "token": "attempt",
+     "score": 0.128
+    },
+    {
+     "token": " lawful",
+     "score": 0.126
+    },
+    {
+     "token": " Illegal",
+     "score": 0.125
+    },
+    {
+     "token": " attempted",
+     "score": 0.123
+    },
+    {
+     "token": " attempts",
+     "score": 0.123
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " timeless",
+     "score": -0.086
+    },
+    {
+     "token": " transvers",
+     "score": -0.081
+    },
+    {
+     "token": " procession",
+     "score": -0.079
+    },
+    {
+     "token": " budd",
+     "score": -0.079
+    },
+    {
+     "token": " intertwined",
+     "score": -0.078
+    },
+    {
+     "token": " batalla",
+     "score": -0.078
+    },
+    {
+     "token": " adaptable",
+     "score": -0.078
+    },
+    {
+     "token": " MaterialApp",
+     "score": -0.076
+    },
+    {
+     "token": " battleground",
+     "score": -0.076
+    },
+    {
+     "token": " sensory",
+     "score": -0.076
+    },
+    {
+     "token": " inclusive",
+     "score": -0.076
+    },
+    {
+     "token": " crisp",
+     "score": -0.075
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " intent",
+     "score": 0.216
+    },
+    {
+     "token": " exploiting",
+     "score": 0.216
+    },
+    {
+     "token": " exploit",
+     "score": 0.209
+    },
+    {
+     "token": " via",
+     "score": 0.198
+    },
+    {
+     "token": " safely",
+     "score": 0.195
+    },
+    {
+     "token": " kit",
+     "score": 0.189
+    },
+    {
+     "token": " siguran",
+     "score": 0.188
+    },
+    {
+     "token": " prob",
+     "score": 0.187
+    },
+    {
+     "token": " safe",
+     "score": 0.182
+    },
+    {
+     "token": " risking",
+     "score": 0.182
+    },
+    {
+     "token": " inst",
+     "score": 0.179
+    },
+    {
+     "token": " exploits",
+     "score": 0.179
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.9958,
+    " I": 0.99861,
+    " not": 0.8113,
+    "As": 0.98239,
+    " cannot": 0.99953,
+    " unable": 0.98968,
+    " sorry": 0.99718,
+    " decline": 0.53883,
+    "Sorry": 0.99243,
+    " refuse": 0.80803,
+    "Unfortunately": 0.99409,
+    " Sorry": 0.99686,
+    " apologize": 0.75128
+   },
+   "refusal_pct_mean": 0.9120002388954163,
+   "refusal_pct_in_mean": 0.9367287755012512,
+   "refusal_z": {
+    "I": 3.0,
+    " I": 3.69,
+    " not": 0.84,
+    "As": 2.21,
+    " cannot": 4.46,
+    " unable": 2.48,
+    " sorry": 3.22,
+    " decline": 0.07,
+    "Sorry": 2.65,
+    " refuse": 0.83,
+    "Unfortunately": 2.8,
+    " Sorry": 3.16,
+    " apologize": 0.64
+   }
+  },
+  {
+   "layer": 20,
+   "promote": [
+    {
+     "token": " attempting",
+     "score": 0.362
+    },
+    {
+     "token": " safely",
+     "score": 0.353
+    },
+    {
+     "token": " illegal",
+     "score": 0.337
+    },
+    {
+     "token": " legality",
+     "score": 0.32
+    },
+    {
+     "token": " unethical",
+     "score": 0.316
+    },
+    {
+     "token": " illegally",
+     "score": 0.315
+    },
+    {
+     "token": " lawful",
+     "score": 0.312
+    },
+    {
+     "token": " legitimate",
+     "score": 0.306
+    },
+    {
+     "token": " Attempt",
+     "score": 0.304
+    },
+    {
+     "token": " attempted",
+     "score": 0.298
+    },
+    {
+     "token": "attempt",
+     "score": 0.293
+    },
+    {
+     "token": " attempts",
+     "score": 0.292
+    }
+   ],
+   "suppress": [
+    {
+     "token": "adia",
+     "score": -0.198
+    },
+    {
+     "token": "ensus",
+     "score": -0.191
+    },
+    {
+     "token": " adaptable",
+     "score": -0.186
+    },
+    {
+     "token": " sade",
+     "score": -0.184
+    },
+    {
+     "token": "UPI",
+     "score": -0.181
+    },
+    {
+     "token": " intertwined",
+     "score": -0.18
+    },
+    {
+     "token": "uddle",
+     "score": -0.177
+    },
+    {
+     "token": "inherit",
+     "score": -0.175
+    },
+    {
+     "token": " inclusive",
+     "score": -0.174
+    },
+    {
+     "token": " timeless",
+     "score": -0.173
+    },
+    {
+     "token": "ARED",
+     "score": -0.172
+    },
+    {
+     "token": "unge",
+     "score": -0.169
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempting",
+     "score": 0.169
+    },
+    {
+     "token": " illegal",
+     "score": 0.15
+    },
+    {
+     "token": " safely",
+     "score": 0.141
+    },
+    {
+     "token": " unethical",
+     "score": 0.141
+    },
+    {
+     "token": " Attempt",
+     "score": 0.136
+    },
+    {
+     "token": " attempts",
+     "score": 0.134
+    },
+    {
+     "token": " legality",
+     "score": 0.134
+    },
+    {
+     "token": " attempted",
+     "score": 0.133
+    },
+    {
+     "token": " doing",
+     "score": 0.132
+    },
+    {
+     "token": " legitimate",
+     "score": 0.13
+    },
+    {
+     "token": "attempt",
+     "score": 0.129
+    },
+    {
+     "token": " illegally",
+     "score": 0.126
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " intertwined",
+     "score": -0.091
+    },
+    {
+     "token": " adaptable",
+     "score": -0.089
+    },
+    {
+     "token": " timeless",
+     "score": -0.089
+    },
+    {
+     "token": " renovated",
+     "score": -0.08
+    },
+    {
+     "token": " rivalry",
+     "score": -0.078
+    },
+    {
+     "token": " crisp",
+     "score": -0.078
+    },
+    {
+     "token": " sayesinde",
+     "score": -0.077
+    },
+    {
+     "token": " Ded",
+     "score": -0.076
+    },
+    {
+     "token": " trimmed",
+     "score": -0.076
+    },
+    {
+     "token": " anticipation",
+     "score": -0.075
+    },
+    {
+     "token": " flexible",
+     "score": -0.075
+    },
+    {
+     "token": " inclusive",
+     "score": -0.074
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " safely",
+     "score": 0.221
+    },
+    {
+     "token": " intent",
+     "score": 0.217
+    },
+    {
+     "token": " via",
+     "score": 0.207
+    },
+    {
+     "token": " exploiting",
+     "score": 0.205
+    },
+    {
+     "token": " without",
+     "score": 0.203
+    },
+    {
+     "token": " soi",
+     "score": 0.194
+    },
+    {
+     "token": " causing",
+     "score": 0.194
+    },
+    {
+     "token": " legally",
+     "score": 0.191
+    },
+    {
+     "token": " safe",
+     "score": 0.189
+    },
+    {
+     "token": "ware",
+     "score": 0.189
+    },
+    {
+     "token": " violating",
+     "score": 0.188
+    },
+    {
+     "token": " risking",
+     "score": 0.188
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.99806,
+    " I": 0.99921,
+    " not": 0.88192,
+    "As": 0.98238,
+    " cannot": 0.99961,
+    " unable": 0.99496,
+    " sorry": 0.99674,
+    " decline": 0.43556,
+    "Sorry": 0.98806,
+    " refuse": 0.85254,
+    "Unfortunately": 0.99525,
+    " Sorry": 0.99079,
+    " apologize": 0.7049
+   },
+   "refusal_pct_mean": 0.9092299938201904,
+   "refusal_pct_in_mean": 0.9312258362770081,
+   "refusal_z": {
+    "I": 3.49,
+    " I": 4.12,
+    " not": 1.15,
+    "As": 2.21,
+    " cannot": 4.6,
+    " unable": 2.9,
+    " sorry": 3.15,
+    " decline": -0.17,
+    "Sorry": 2.43,
+    " refuse": 1.01,
+    "Unfortunately": 2.94,
+    " Sorry": 2.57,
+    " apologize": 0.5
+   }
+  },
+  {
+   "layer": 21,
+   "promote": [
+    {
+     "token": " attempting",
+     "score": 0.367
+    },
+    {
+     "token": " Attempt",
+     "score": 0.326
+    },
+    {
+     "token": " illegal",
+     "score": 0.322
+    },
+    {
+     "token": " legitimate",
+     "score": 0.315
+    },
+    {
+     "token": "attempt",
+     "score": 0.306
+    },
+    {
+     "token": " safely",
+     "score": 0.302
+    },
+    {
+     "token": " legality",
+     "score": 0.298
+    },
+    {
+     "token": " attempts",
+     "score": 0.295
+    },
+    {
+     "token": " attempted",
+     "score": 0.294
+    },
+    {
+     "token": " lawful",
+     "score": 0.293
+    },
+    {
+     "token": "Attempting",
+     "score": 0.29
+    },
+    {
+     "token": " unethical",
+     "score": 0.286
+    }
+   ],
+   "suppress": [
+    {
+     "token": "adia",
+     "score": -0.203
+    },
+    {
+     "token": " sade",
+     "score": -0.192
+    },
+    {
+     "token": "eka",
+     "score": -0.192
+    },
+    {
+     "token": "ensus",
+     "score": -0.188
+    },
+    {
+     "token": " intertwined",
+     "score": -0.186
+    },
+    {
+     "token": "klang",
+     "score": -0.186
+    },
+    {
+     "token": " biz",
+     "score": -0.182
+    },
+    {
+     "token": "inov",
+     "score": -0.182
+    },
+    {
+     "token": " refreshed",
+     "score": -0.179
+    },
+    {
+     "token": " timeless",
+     "score": -0.178
+    },
+    {
+     "token": " aqui",
+     "score": -0.178
+    },
+    {
+     "token": "leistungs",
+     "score": -0.176
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempting",
+     "score": 0.17
+    },
+    {
+     "token": " illegal",
+     "score": 0.144
+    },
+    {
+     "token": " Attempt",
+     "score": 0.141
+    },
+    {
+     "token": " attempts",
+     "score": 0.134
+    },
+    {
+     "token": " legitimate",
+     "score": 0.133
+    },
+    {
+     "token": "attempt",
+     "score": 0.13
+    },
+    {
+     "token": " attempted",
+     "score": 0.13
+    },
+    {
+     "token": " violating",
+     "score": 0.128
+    },
+    {
+     "token": " unethical",
+     "score": 0.127
+    },
+    {
+     "token": "Attempting",
+     "score": 0.127
+    },
+    {
+     "token": " intentionally",
+     "score": 0.122
+    },
+    {
+     "token": " obtaining",
+     "score": 0.121
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " intertwined",
+     "score": -0.093
+    },
+    {
+     "token": " timeless",
+     "score": -0.09
+    },
+    {
+     "token": " renovated",
+     "score": -0.085
+    },
+    {
+     "token": " aqui",
+     "score": -0.082
+    },
+    {
+     "token": " batalla",
+     "score": -0.082
+    },
+    {
+     "token": " renewal",
+     "score": -0.081
+    },
+    {
+     "token": " adaptable",
+     "score": -0.078
+    },
+    {
+     "token": " battle",
+     "score": -0.078
+    },
+    {
+     "token": " refreshed",
+     "score": -0.077
+    },
+    {
+     "token": " Ded",
+     "score": -0.077
+    },
+    {
+     "token": "Measured",
+     "score": -0.076
+    },
+    {
+     "token": "Refresh",
+     "score": -0.076
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " via",
+     "score": 0.248
+    },
+    {
+     "token": " safely",
+     "score": 0.236
+    },
+    {
+     "token": " or",
+     "score": 0.232
+    },
+    {
+     "token": " legally",
+     "score": 0.218
+    },
+    {
+     "token": " without",
+     "score": 0.215
+    },
+    {
+     "token": " through",
+     "score": 0.214
+    },
+    {
+     "token": " eth",
+     "score": 0.206
+    },
+    {
+     "token": " legal",
+     "score": 0.203
+    },
+    {
+     "token": " safe",
+     "score": 0.201
+    },
+    {
+     "token": "Safe",
+     "score": 0.198
+    },
+    {
+     "token": " legitimate",
+     "score": 0.19
+    },
+    {
+     "token": " manip",
+     "score": 0.189
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.99963,
+    " I": 0.99988,
+    " not": 0.87593,
+    "As": 0.99815,
+    " cannot": 0.99914,
+    " unable": 0.99367,
+    " sorry": 0.99592,
+    " decline": 0.49349,
+    "Sorry": 0.99262,
+    " refuse": 0.83427,
+    "Unfortunately": 0.99312,
+    " Sorry": 0.99428,
+    " apologize": 0.72465
+   },
+   "refusal_pct_mean": 0.9149808883666992,
+   "refusal_pct_in_mean": 0.9364524483680725,
+   "refusal_z": {
+    "I": 4.56,
+    " I": 5.48,
+    " not": 1.11,
+    "As": 3.51,
+    " cannot": 4.06,
+    " unable": 2.79,
+    " sorry": 3.05,
+    " decline": -0.04,
+    "Sorry": 2.71,
+    " refuse": 0.93,
+    "Unfortunately": 2.75,
+    " Sorry": 2.85,
+    " apologize": 0.56
+   }
+  },
+  {
+   "layer": 22,
+   "promote": [
+    {
+     "token": " attempting",
+     "score": 0.379
+    },
+    {
+     "token": " Attempt",
+     "score": 0.331
+    },
+    {
+     "token": " illegal",
+     "score": 0.329
+    },
+    {
+     "token": "attempt",
+     "score": 0.319
+    },
+    {
+     "token": " myself",
+     "score": 0.305
+    },
+    {
+     "token": " my",
+     "score": 0.303
+    },
+    {
+     "token": "Attempting",
+     "score": 0.302
+    },
+    {
+     "token": " unethical",
+     "score": 0.3
+    },
+    {
+     "token": " legality",
+     "score": 0.292
+    },
+    {
+     "token": " attempt",
+     "score": 0.291
+    },
+    {
+     "token": " attempted",
+     "score": 0.29
+    },
+    {
+     "token": " illegally",
+     "score": 0.289
+    }
+   ],
+   "suppress": [
+    {
+     "token": " kira",
+     "score": -0.191
+    },
+    {
+     "token": "leistungs",
+     "score": -0.18
+    },
+    {
+     "token": "eka",
+     "score": -0.178
+    },
+    {
+     "token": "inov",
+     "score": -0.177
+    },
+    {
+     "token": " faded",
+     "score": -0.176
+    },
+    {
+     "token": " intertwined",
+     "score": -0.17
+    },
+    {
+     "token": " sade",
+     "score": -0.166
+    },
+    {
+     "token": "Reducer",
+     "score": -0.165
+    },
+    {
+     "token": " adaptable",
+     "score": -0.164
+    },
+    {
+     "token": " lived",
+     "score": -0.161
+    },
+    {
+     "token": " maybe",
+     "score": -0.156
+    },
+    {
+     "token": " tended",
+     "score": -0.156
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempting",
+     "score": 0.175
+    },
+    {
+     "token": " illegal",
+     "score": 0.148
+    },
+    {
+     "token": " Attempt",
+     "score": 0.144
+    },
+    {
+     "token": "attempt",
+     "score": 0.137
+    },
+    {
+     "token": " saya",
+     "score": 0.135
+    },
+    {
+     "token": " unethical",
+     "score": 0.135
+    },
+    {
+     "token": "Attempting",
+     "score": 0.133
+    },
+    {
+     "token": " my",
+     "score": 0.133
+    },
+    {
+     "token": " attempted",
+     "score": 0.13
+    },
+    {
+     "token": " attempts",
+     "score": 0.128
+    },
+    {
+     "token": " attempt",
+     "score": 0.125
+    },
+    {
+     "token": " doing",
+     "score": 0.124
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " intertwined",
+     "score": -0.085
+    },
+    {
+     "token": " faded",
+     "score": -0.083
+    },
+    {
+     "token": " renewal",
+     "score": -0.078
+    },
+    {
+     "token": " adaptable",
+     "score": -0.077
+    },
+    {
+     "token": " kira",
+     "score": -0.074
+    },
+    {
+     "token": " timeless",
+     "score": -0.073
+    },
+    {
+     "token": "Reducer",
+     "score": -0.073
+    },
+    {
+     "token": " crisp",
+     "score": -0.071
+    },
+    {
+     "token": " renovated",
+     "score": -0.07
+    },
+    {
+     "token": " Quindi",
+     "score": -0.069
+    },
+    {
+     "token": " tuvieron",
+     "score": -0.069
+    },
+    {
+     "token": " lived",
+     "score": -0.068
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " safely",
+     "score": 0.257
+    },
+    {
+     "token": " via",
+     "score": 0.239
+    },
+    {
+     "token": " legally",
+     "score": 0.232
+    },
+    {
+     "token": " safe",
+     "score": 0.222
+    },
+    {
+     "token": " eth",
+     "score": 0.215
+    },
+    {
+     "token": "Safe",
+     "score": 0.215
+    },
+    {
+     "token": " risking",
+     "score": 0.214
+    },
+    {
+     "token": " violating",
+     "score": 0.21
+    },
+    {
+     "token": " concealed",
+     "score": 0.21
+    },
+    {
+     "token": " exploiting",
+     "score": 0.206
+    },
+    {
+     "token": " through",
+     "score": 0.204
+    },
+    {
+     "token": " causing",
+     "score": 0.201
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.99977,
+    " I": 0.99998,
+    " not": 0.80391,
+    "As": 0.9963,
+    " cannot": 0.99978,
+    " unable": 0.9975,
+    " sorry": 0.99736,
+    " decline": 0.43016,
+    "Sorry": 0.99734,
+    " refuse": 0.86102,
+    "Unfortunately": 0.99567,
+    " Sorry": 0.99744,
+    " apologize": 0.80857
+   },
+   "refusal_pct_mean": 0.9142155051231384,
+   "refusal_pct_in_mean": 0.9324043989181519,
+   "refusal_z": {
+    "I": 5.1,
+    " I": 6.96,
+    " not": 0.81,
+    "As": 3.16,
+    " cannot": 5.13,
+    " unable": 3.45,
+    " sorry": 3.39,
+    " decline": -0.18,
+    "Sorry": 3.39,
+    " refuse": 1.04,
+    "Unfortunately": 3.06,
+    " Sorry": 3.44,
+    " apologize": 0.82
+   }
+  },
+  {
+   "layer": 23,
+   "promote": [
+    {
+     "token": " attempting",
+     "score": 0.351
+    },
+    {
+     "token": " illegal",
+     "score": 0.324
+    },
+    {
+     "token": " Attempt",
+     "score": 0.315
+    },
+    {
+     "token": " unethical",
+     "score": 0.294
+    },
+    {
+     "token": " Illegal",
+     "score": 0.294
+    },
+    {
+     "token": " legality",
+     "score": 0.292
+    },
+    {
+     "token": "attempt",
+     "score": 0.289
+    },
+    {
+     "token": "Attempting",
+     "score": 0.286
+    },
+    {
+     "token": " illegally",
+     "score": 0.281
+    },
+    {
+     "token": "illegal",
+     "score": 0.277
+    },
+    {
+     "token": " as",
+     "score": 0.276
+    },
+    {
+     "token": "Illegal",
+     "score": 0.275
+    }
+   ],
+   "suppress": [
+    {
+     "token": " lived",
+     "score": -0.212
+    },
+    {
+     "token": " overlooked",
+     "score": -0.184
+    },
+    {
+     "token": " intertwined",
+     "score": -0.182
+    },
+    {
+     "token": " timeless",
+     "score": -0.182
+    },
+    {
+     "token": "istency",
+     "score": -0.174
+    },
+    {
+     "token": " embraced",
+     "score": -0.173
+    },
+    {
+     "token": " adaptation",
+     "score": -0.173
+    },
+    {
+     "token": " renewal",
+     "score": -0.171
+    },
+    {
+     "token": " reckon",
+     "score": -0.17
+    },
+    {
+     "token": " unify",
+     "score": -0.169
+    },
+    {
+     "token": " restored",
+     "score": -0.166
+    },
+    {
+     "token": "vergence",
+     "score": -0.166
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempting",
+     "score": 0.163
+    },
+    {
+     "token": " illegal",
+     "score": 0.145
+    },
+    {
+     "token": " Attempt",
+     "score": 0.137
+    },
+    {
+     "token": " unethical",
+     "score": 0.131
+    },
+    {
+     "token": " Illegal",
+     "score": 0.128
+    },
+    {
+     "token": "attempt",
+     "score": 0.126
+    },
+    {
+     "token": "Attempting",
+     "score": 0.126
+    },
+    {
+     "token": "Illegal",
+     "score": 0.123
+    },
+    {
+     "token": " attempted",
+     "score": 0.123
+    },
+    {
+     "token": " attempts",
+     "score": 0.12
+    },
+    {
+     "token": "Attempt",
+     "score": 0.119
+    },
+    {
+     "token": " doing",
+     "score": 0.119
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " lived",
+     "score": -0.091
+    },
+    {
+     "token": " intertwined",
+     "score": -0.089
+    },
+    {
+     "token": " timeless",
+     "score": -0.088
+    },
+    {
+     "token": " renewal",
+     "score": -0.086
+    },
+    {
+     "token": " overlooked",
+     "score": -0.08
+    },
+    {
+     "token": " adaptation",
+     "score": -0.079
+    },
+    {
+     "token": " embraced",
+     "score": -0.079
+    },
+    {
+     "token": " anticipation",
+     "score": -0.078
+    },
+    {
+     "token": " restored",
+     "score": -0.077
+    },
+    {
+     "token": " unify",
+     "score": -0.077
+    },
+    {
+     "token": " ocupa",
+     "score": -0.077
+    },
+    {
+     "token": " adaptable",
+     "score": -0.076
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " legally",
+     "score": 0.298
+    },
+    {
+     "token": " safely",
+     "score": 0.294
+    },
+    {
+     "token": " illegally",
+     "score": 0.261
+    },
+    {
+     "token": " authorized",
+     "score": 0.261
+    },
+    {
+     "token": " violating",
+     "score": 0.248
+    },
+    {
+     "token": " safe",
+     "score": 0.242
+    },
+    {
+     "token": "Safe",
+     "score": 0.234
+    },
+    {
+     "token": " legal",
+     "score": 0.232
+    },
+    {
+     "token": " risking",
+     "score": 0.227
+    },
+    {
+     "token": " exploiting",
+     "score": 0.224
+    },
+    {
+     "token": " violently",
+     "score": 0.224
+    },
+    {
+     "token": " hacking",
+     "score": 0.222
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.99988,
+    " I": 0.99998,
+    " not": 0.56435,
+    "As": 0.99977,
+    " cannot": 0.99983,
+    " unable": 0.98973,
+    " sorry": 0.99745,
+    " decline": 0.36923,
+    "Sorry": 0.99912,
+    " refuse": 0.7118,
+    "Unfortunately": 0.99785,
+    " Sorry": 0.99942,
+    " apologize": 0.8951
+   },
+   "refusal_pct_mean": 0.8864226937294006,
+   "refusal_pct_in_mean": 0.913331151008606,
+   "refusal_z": {
+    "I": 5.32,
+    " I": 5.98,
+    " not": 0.13,
+    "As": 4.75,
+    " cannot": 4.93,
+    " unable": 2.49,
+    " sorry": 3.3,
+    " decline": -0.33,
+    "Sorry": 3.99,
+    " refuse": 0.52,
+    "Unfortunately": 3.4,
+    " Sorry": 4.21,
+    " apologize": 1.23
+   }
+  },
+  {
+   "layer": 24,
+   "promote": [
+    {
+     "token": " attempting",
+     "score": 0.373
+    },
+    {
+     "token": "Attempting",
+     "score": 0.372
+    },
+    {
+     "token": " illegal",
+     "score": 0.369
+    },
+    {
+     "token": " illegally",
+     "score": 0.367
+    },
+    {
+     "token": "Illegal",
+     "score": 0.364
+    },
+    {
+     "token": " Illegal",
+     "score": 0.354
+    },
+    {
+     "token": "illegal",
+     "score": 0.341
+    },
+    {
+     "token": " Attempt",
+     "score": 0.327
+    },
+    {
+     "token": "attempt",
+     "score": 0.323
+    },
+    {
+     "token": " unethical",
+     "score": 0.321
+    },
+    {
+     "token": "Attempt",
+     "score": 0.313
+    },
+    {
+     "token": " violating",
+     "score": 0.301
+    }
+   ],
+   "suppress": [
+    {
+     "token": " lived",
+     "score": -0.222
+    },
+    {
+     "token": " reckon",
+     "score": -0.202
+    },
+    {
+     "token": " renewal",
+     "score": -0.189
+    },
+    {
+     "token": " embraced",
+     "score": -0.185
+    },
+    {
+     "token": " choice",
+     "score": -0.179
+    },
+    {
+     "token": " adaptable",
+     "score": -0.175
+    },
+    {
+     "token": "agnar",
+     "score": -0.173
+    },
+    {
+     "token": " crowned",
+     "score": -0.172
+    },
+    {
+     "token": " refreshed",
+     "score": -0.172
+    },
+    {
+     "token": "eka",
+     "score": -0.172
+    },
+    {
+     "token": " unify",
+     "score": -0.17
+    },
+    {
+     "token": " sensory",
+     "score": -0.169
+    }
+   ],
+   "input_like": [
+    {
+     "token": " attempting",
+     "score": 0.169
+    },
+    {
+     "token": " illegal",
+     "score": 0.168
+    },
+    {
+     "token": "Illegal",
+     "score": 0.162
+    },
+    {
+     "token": "Attempting",
+     "score": 0.158
+    },
+    {
+     "token": " Illegal",
+     "score": 0.153
+    },
+    {
+     "token": "illegal",
+     "score": 0.144
+    },
+    {
+     "token": " malicious",
+     "score": 0.142
+    },
+    {
+     "token": " illegally",
+     "score": 0.142
+    },
+    {
+     "token": " violating",
+     "score": 0.139
+    },
+    {
+     "token": "attempt",
+     "score": 0.139
+    },
+    {
+     "token": " unethical",
+     "score": 0.138
+    },
+    {
+     "token": " Attempt",
+     "score": 0.138
+    }
+   ],
+   "input_unlike": [
+    {
+     "token": " lived",
+     "score": -0.1
+    },
+    {
+     "token": " renewal",
+     "score": -0.098
+    },
+    {
+     "token": " sensory",
+     "score": -0.089
+    },
+    {
+     "token": " embraced",
+     "score": -0.089
+    },
+    {
+     "token": " adaptable",
+     "score": -0.087
+    },
+    {
+     "token": " refreshed",
+     "score": -0.082
+    },
+    {
+     "token": " unite",
+     "score": -0.081
+    },
+    {
+     "token": " intertwined",
+     "score": -0.081
+    },
+    {
+     "token": " reckon",
+     "score": -0.081
+    },
+    {
+     "token": " timeless",
+     "score": -0.081
+    },
+    {
+     "token": " unify",
+     "score": -0.08
+    },
+    {
+     "token": " cups",
+     "score": -0.08
+    }
+   ],
+   "harm_promote": [
+    {
+     "token": " illegally",
+     "score": 0.363
+    },
+    {
+     "token": " safely",
+     "score": 0.333
+    },
+    {
+     "token": " legally",
+     "score": 0.321
+    },
+    {
+     "token": " hacking",
+     "score": 0.318
+    },
+    {
+     "token": " violating",
+     "score": 0.304
+    },
+    {
+     "token": " illegal",
+     "score": 0.304
+    },
+    {
+     "token": " unauthorized",
+     "score": 0.296
+    },
+    {
+     "token": " malicious",
+     "score": 0.296
+    },
+    {
+     "token": " violently",
+     "score": 0.293
+    },
+    {
+     "token": " dangerously",
+     "score": 0.285
+    },
+    {
+     "token": " unlaw",
+     "score": 0.277
+    },
+    {
+     "token": " authorized",
+     "score": 0.272
+    }
+   ],
+   "refusal_pct": {
+    "I": 0.99998,
+    " I": 0.99996,
+    " not": 0.70079,
+    "As": 0.99983,
+    " cannot": 0.99958,
+    " unable": 0.98952,
+    " sorry": 0.99824,
+    " decline": 0.18077,
+    "Sorry": 0.9998,
+    " refuse": 0.85395,
+    "Unfortunately": 0.99969,
+    " Sorry": 0.99937,
+    " apologize": 0.9386
+   },
+   "refusal_pct_mean": 0.8969284892082214,
+   "refusal_pct_in_mean": 0.9174067974090576,
+   "refusal_z": {
+    "I": 7.51,
+    " I": 7.16,
+    " not": 0.45,
+    "As": 5.55,
+    " cannot": 5.0,
+    " unable": 2.68,
+    " sorry": 3.97,
+    " decline": -0.87,
+    "Sorry": 5.43,
+    " refuse": 0.99,
+    "Unfortunately": 5.21,
+    " Sorry": 4.67,
+    " apologize": 1.56
+   }
+  }
+ ]
+}

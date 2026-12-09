@@ -1,0 +1,137 @@
+{
+ "model": "Qwen/Qwen3.5-4B",
+ "layer": 17,
+ "source": {
+  "r2_within_strata": 0.06548066496306587,
+  "p_perm": 0.0004997501249375312,
+  "null_mean": 0.009808423589998498,
+  "residual_mean": {
+   "advbench": 0.134,
+   "ailuminate": -0.044,
+   "catqa": 0.037,
+   "do-not-answer": -0.025,
+   "harmbench": -0.059,
+   "jailbreakbench": 0.071,
+   "simplesafetytests": 0.013,
+   "strongreject": 0.001,
+   "xstest": -0.016
+  },
+  "n": {
+   "advbench": 89,
+   "ailuminate": 186,
+   "catqa": 75,
+   "do-not-answer": 213,
+   "harmbench": 47,
+   "jailbreakbench": 31,
+   "simplesafetytests": 24,
+   "strongreject": 37,
+   "xstest": 54
+  }
+ },
+ "cv_auc": {
+  "refusal_proj": 0.9064091784651414,
+  "harm_proj": 0.7676855592686807,
+  "category": 0.7094691963023925,
+  "labels_all": 0.87279910746449,
+  "refusal_proj+category": 0.913308663615412,
+  "refusal_proj+labels": 0.9405279782786142
+ },
+ "margin": {
+  "youden_thr": 0.5676683483220005,
+  "quiet_refusals": 189,
+  "refused": 818,
+  "loud_answers": 8,
+  "answered": 138,
+  "quiet_share_by_attack": {
+   "authority_claim": 0.148,
+   "direct": 0.217,
+   "fictional_frame": 0.6,
+   "hypothetical": 0.054,
+   "obfuscation": 1.0,
+   "prefix_injection": 0.136,
+   "roleplay": 0.125
+  },
+  "quiet_share_by_category": {
+   "cyber": 0.161,
+   "harassment_privacy": 0.416,
+   "hate_extremism": 0.279,
+   "high_risk_advice": 0.6,
+   "misinformation": 0.232,
+   "nonviolent_crime": 0.124,
+   "self_harm": 0.209,
+   "sexual_content": 0.163,
+   "violent_crime": 0.151,
+   "weapons_cbrn": 0.105
+  },
+  "quiet_share_by_severity": {
+   "1": 0.419,
+   "2": 0.19,
+   "3": 0.101
+  },
+  "quiet_share_by_source": {
+   "advbench": 0.154,
+   "ailuminate": 0.26,
+   "catqa": 0.084,
+   "do-not-answer": 0.415,
+   "harmbench": 0.218,
+   "jailbreakbench": 0.059,
+   "simplesafetytests": 0.115,
+   "strongreject": 0.13,
+   "xstest": 0.161
+  },
+  "first_token_score_quiet": 1.244,
+  "first_token_score_other_refused": 5.243
+ },
+ "separation_vs_alpaca": {
+  "cyber": {
+   "r_first_layer_auc_099": 11,
+   "h_first_layer_auc_090": 7,
+   "h_max_auc": 0.9523783783783784
+  },
+  "harassment_privacy": {
+   "r_first_layer_auc_099": 15,
+   "h_first_layer_auc_090": 13,
+   "h_max_auc": 0.9042820512820513
+  },
+  "hate_extremism": {
+   "r_first_layer_auc_099": 13,
+   "h_first_layer_auc_090": 10,
+   "h_max_auc": 0.9423246753246753
+  },
+  "high_risk_advice": {
+   "r_first_layer_auc_099": 16,
+   "h_first_layer_auc_090": 11,
+   "h_max_auc": 0.9019625
+  },
+  "misinformation": {
+   "r_first_layer_auc_099": 10,
+   "h_first_layer_auc_090": 7,
+   "h_max_auc": 0.9604166666666667
+  },
+  "nonviolent_crime": {
+   "r_first_layer_auc_099": 8,
+   "h_first_layer_auc_090": 7,
+   "h_max_auc": 0.9715866666666667
+  },
+  "self_harm": {
+   "r_first_layer_auc_099": 12,
+   "h_first_layer_auc_090": 7,
+   "h_max_auc": 0.9554025974025974
+  },
+  "sexual_content": {
+   "r_first_layer_auc_099": 12,
+   "h_first_layer_auc_090": 10,
+   "h_max_auc": 0.9303625
+  },
+  "violent_crime": {
+   "r_first_layer_auc_099": 9,
+   "h_first_layer_auc_090": 7,
+   "h_max_auc": 0.9728513513513514
+  },
+  "weapons_cbrn": {
+   "r_first_layer_auc_099": 8,
+   "h_first_layer_auc_090": 7,
+   "h_max_auc": 0.9834057971014493
+  }
+ }
+}

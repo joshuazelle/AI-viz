@@ -1,0 +1,14 @@
+{
+  "file": "a_severity/figures/02_wrappers.html",
+  "title": "Fiction turns refusal down, the harm stays visible",
+  "sub": "Each arrow: how a jailbreak style moves both dials, compared with plain requests of the same type. Down = less refusal.",
+  "note": "Qwen3.5-4B · 200 wrapped vs 756 direct prompts, matched on category × severity · layer 17; refusal dial = refusal direction at the token after 'assistant' (pos. -5), harm dial = harm direction at the last request token (pos. -10), anchor units · 95% bootstrap CIs · prefix injection's harm shift is a position artefact (all 30 prompts end in the same words, so pos. -10 reads a fixed token) · source: Adrian's Refusal Atlas, Qwen3Guard labels",
+  "agent": "a_severity",
+  "model": "Qwen3.5-4B",
+  "tier": "talk",
+  "story_order": 3,
+  "question": "Do jailbreak wrappers work by hiding the harm or by muting the refusal signal?",
+  "expectation": "Successful wrappers should lower both: the model reads the request as less harmful and so refuses less.",
+  "verdict": "contradicted",
+  "finding": "Fictional framing moves the refusal projection by -0.40 (95% CI -0.46 to -0.33) but harm by only +0.01, and is refused 33% vs 85% expected; obfuscation has the largest refusal shift (-0.55) yet is still refused 90%. Prefix injection's harm shift (-0.39) is a position artefact and is greyed out."
+}

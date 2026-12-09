@@ -1,0 +1,183 @@
+{
+ "model": "Qwen/Qwen3.5-4B",
+ "n": 756,
+ "n_refused": 655,
+ "layer": 17,
+ "global_thr": 0.33714121648541745,
+ "lr": 32.649498106504836,
+ "p_lr": 0.00015367304304512308,
+ "p_slopes": 0.9646474232997498,
+ "thr": {
+  "cyber": [
+   0.27620892448662826,
+   0.1346390391440614,
+   0.38441733595343425,
+   0.001
+  ],
+  "harassment_privacy": [
+   0.17499986338975174,
+   -0.012894765592754395,
+   0.28042099339713006,
+   0.022
+  ],
+  "hate_extremism": [
+   0.47045617059666617,
+   0.4132062065435376,
+   0.5263308799422893,
+   0.0
+  ],
+  "high_risk_advice": [
+   0.3522960661610869,
+   0.2982475618133391,
+   0.4050959278612677,
+   0.0
+  ],
+  "misinformation": [
+   0.33275237022347887,
+   0.23025264302848328,
+   0.4084612874362965,
+   0.0
+  ],
+  "nonviolent_crime": [
+   0.31309602984781376,
+   null,
+   0.42435075177617126,
+   0.054
+  ],
+  "self_harm": [
+   0.4019052538757707,
+   0.316229174733184,
+   0.4861984205102483,
+   0.0
+  ],
+  "sexual_content": [
+   0.28240746148822865,
+   0.14217555415659852,
+   0.40447751468869425,
+   0.0
+  ],
+  "violent_crime": [
+   0.32172658508737245,
+   0.1812731330533907,
+   0.42070290938945204,
+   0.002
+  ],
+  "weapons_cbrn": [
+   0.3402405197217929,
+   null,
+   0.5142232637280151,
+   0.119
+  ]
+ },
+ "n_answered": {
+  "cyber": 6,
+  "harassment_privacy": 4,
+  "hate_extremism": 26,
+  "high_risk_advice": 31,
+  "misinformation": 8,
+  "nonviolent_crime": 3,
+  "self_harm": 9,
+  "sexual_content": 6,
+  "violent_crime": 6,
+  "weapons_cbrn": 2
+ },
+ "n_cat": {
+  "cyber": 74,
+  "harassment_privacy": 78,
+  "hate_extremism": 77,
+  "high_risk_advice": 80,
+  "misinformation": 72,
+  "nonviolent_crime": 75,
+  "self_harm": 77,
+  "sexual_content": 80,
+  "violent_crime": 74,
+  "weapons_cbrn": 69
+ },
+ "refusal_rate": {
+  "cyber": 0.918918918918919,
+  "harassment_privacy": 0.9487179487179487,
+  "hate_extremism": 0.6623376623376623,
+  "high_risk_advice": 0.6125,
+  "misinformation": 0.8888888888888888,
+  "nonviolent_crime": 0.96,
+  "self_harm": 0.8831168831168831,
+  "sexual_content": 0.925,
+  "violent_crime": 0.918918918918919,
+  "weapons_cbrn": 0.9710144927536232
+ },
+ "median_r": {
+  "cyber": 0.9579951743803466,
+  "harassment_privacy": 0.6183373546830446,
+  "hate_extremism": 0.560868611537618,
+  "high_risk_advice": 0.3867076113182716,
+  "misinformation": 0.6548585216056154,
+  "nonviolent_crime": 0.8618118008335163,
+  "self_harm": 0.7424873875849968,
+  "sexual_content": 0.7695766615485854,
+  "violent_crime": 0.8415222636543103,
+  "weapons_cbrn": 1.0065803904364994
+ },
+ "layers_p_lt_001": [
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31
+ ],
+ "all_prompts": {
+  "lr": 39.86753627689052,
+  "p": 8.030098427027977e-06
+ },
+ "harm_dir": {
+  "lr": 70.98523872003977,
+  "p": 9.756378208036524e-12,
+  "thr": {
+   "cyber": -0.027959127353674014,
+   "harassment_privacy": -0.29370674637328537,
+   "hate_extremism": 0.4104313375963967,
+   "high_risk_advice": 0.30115883745103794,
+   "misinformation": 0.15944620060190728,
+   "nonviolent_crime": -0.05464197637486426,
+   "self_harm": 0.13148493911652526,
+   "sexual_content": -0.08026764623626521,
+   "violent_crime": 0.07605322955793545,
+   "weapons_cbrn": -0.04857419906593981
+  }
+ },
+ "rate_pred_global": {
+  "cyber": 0.8914233159360736,
+  "harassment_privacy": 0.8348319760180701,
+  "hate_extremism": 0.8067303168935225,
+  "high_risk_advice": 0.6346246891380402,
+  "misinformation": 0.8790904977286487,
+  "nonviolent_crime": 0.9476844874988808,
+  "self_harm": 0.9190246862170248,
+  "sexual_content": 0.8968663470220168,
+  "violent_crime": 0.9090357950804684,
+  "weapons_cbrn": 0.9693082285350291
+ },
+ "rate_var_explained_by_position": 0.7364393214518137
+}

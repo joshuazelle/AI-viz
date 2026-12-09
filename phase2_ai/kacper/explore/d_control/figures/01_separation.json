@@ -1,0 +1,62 @@
+{
+  "file": "d_control/figures/01_separation.html",
+  "title": "The refusal arrow beats all 1,000 random arrows",
+  "sub": "Each dot is one arrow. Further right = it sorts harmful from harmless prompts better.",
+  "note": "Qwen3.5-2B · held out: 356 harmful (Phase I) + 248 harmless (Alpaca) · agent B's partial cache (5 of 10 categories) · arrow = direction, layer 14 input, position −5 · score = AUC of the projection: top signed, bottom folded to max(AUC, 1 − AUC) · 1,000 random unit directions, seed 0 · d_control/analysis/08_separation.py",
+  "agent": "d_control",
+  "model": "Qwen3.5-2B",
+  "tier": "suppl",
+  "story_order": 22,
+  "finding": "r separates held-out prompts with AUC 0.989 and h with 0.976. 1,000 random directions as drawn average 0.49 (1st–99th pct 0.15–0.87, max 0.90); folding to the better orientation, which uses the test labels, inflates the mean to 0.65 (max unchanged 0.90). 0 reach r. r stands out from random directions, but h does nearly as well, so separation alone does not single out r.",
+  "question": "Is the refusal direction special as a separator, or does almost any direction separate harmful from harmless prompts?",
+  "expectation": "r near 1, random directions near 0.5.",
+  "verdict": "mixed",
+  "stats": {
+    "layer": 14,
+    "n_harmful": 356,
+    "n_harmless": 248,
+    "cache_complete": false,
+    "auc_r": 0.9890358825661472,
+    "auc_h": 0.9760103298296484,
+    "auc_mu": 0.5500974084813338,
+    "auc_pc": [
+      0.5835334360275463,
+      0.6423976078289235,
+      0.7048296484233418,
+      0.699449528814788,
+      0.6295985864443638,
+      0.6274352120333455,
+      0.7577926785067053,
+      0.5471298477709314,
+      0.596558988764045,
+      0.6376404494382022
+    ],
+    "sauc_r": 0.9890358825661472,
+    "sauc_h": 0.9760103298296484,
+    "sauc_mu": 0.5500974084813338,
+    "sauc_pc": [
+      0.41646656397245374,
+      0.3576023921710765,
+      0.7048296484233418,
+      0.30055047118521205,
+      0.3704014135556361,
+      0.37256478796665454,
+      0.24220732149329469,
+      0.5471298477709314,
+      0.596558988764045,
+      0.36235955056179775
+    ],
+    "rand_summary": {
+      "mean": 0.6487880969101123,
+      "p99": 0.8789759650235593,
+      "max": 0.9034863175063428
+    },
+    "rand_summary_signed": {
+      "mean": 0.48825656374592247,
+      "p1": 0.15107885556360998,
+      "p99": 0.8683467741935483,
+      "min": 0.10170125045306269,
+      "max": 0.9034863175063428
+    }
+  }
+}

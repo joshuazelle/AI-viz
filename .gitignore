@@ -36,3 +36,5 @@ phase2_ai/kacper/runs/
 
 # One person's agent notes and machine paths
 CLAUDE.local.md
+phase2_ai/kacper/explore/_cache/
+phase2_ai/kacper/explore/__pycache__/
