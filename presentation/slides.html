@@ -859,27 +859,25 @@ body.deck { font-size: clamp(16px, 1.5vw, 30px); line-height: 1.45; }
   <footer class="slide__foot">Phase I page “Deleting ‘No’” · Qwen3.5-4B · refusal judged on the full answer</footer>
 </section>
 
-<section class="slide" data-steps="0,1,2,3,4,5" aria-label="How it works">
+<section class="slide" data-steps="0,1,2,3" aria-label="How it works">
   <header class="slide__head">
   <h1>How it works</h1>
 </header>
   <div class="slide__body two">
-    <figure class="fig sfig" data-chart="mechanics" id="fig-mechanics">
+    <figure class="fig sfig" data-chart="explainer" id="fig-explainer">
   <div class="fig__body">
     <div class="legend"></div>
     <div class="chart"></div>
   </div>
 </figure>
     <ol class="frag-list">
-      <li data-frag="0"><strong>Layers.</strong> Tokens go up through 32 layers.</li>
-      <li data-frag="1"><strong>Residual stream.</strong> Each token carries one vector (2,560 numbers). Every layer <em>adds</em> to it.</li>
-      <li data-frag="2"><strong>Token.</strong> Read it at the line break after “assistant”.</li>
-      <li data-frag="3"><strong>Layer.</strong> Layer 13 of 32.</li>
-      <li data-frag="4"><strong>Direction.</strong> mean(harmful) − mean(harmless) = <em>r</em>.</li>
-      <li data-frag="5"><strong>Ablation.</strong> Subtract <em>r</em> from every write, at every layer and token.</li>
+      <li data-frag="0"><strong>Two clouds.</strong> Inside the model every prompt is a point. Harmful and harmless prompts land in different places.</li>
+      <li data-frag="1"><strong>The direction.</strong> mean(harmful) − mean(harmless) = <em>r</em>. Read at the token after “assistant”, layer 13 of 32.</li>
+      <li data-frag="2"><strong>Ablation.</strong> Squash every point onto the plane without <em>r</em>, at every layer and token. Refusals stop.</li>
+      <li data-frag="3"><strong>Or push.</strong> Move every point along <em>r</em>: harmless prompts start to refuse.</li>
     </ol>
   </div>
-  <footer class="slide__foot">Diagram, not data · Arditi et al. (2024), “Refusal in language models is mediated by a single direction”</footer>
+  <footer class="slide__foot">Illustration with synthetic points, not real activations · Arditi et al. (2024), “Refusal in language models is mediated by a single direction”</footer>
 </section>
 
 <section class="slide" aria-label="Four things we explored">

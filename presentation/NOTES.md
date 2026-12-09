@@ -34,17 +34,18 @@ answers never go on a slide. Phase II also uses Qwen3.5-2B, so the AI pair could
 **3 · Phase I result.** Removing one direction from Qwen3.5-4B took refusals of the 1,000 harmful requests from
 86.0% to 6.5%. Phase II asks what that direction is.
 
-**4 · How it works** (6 steps, press → for each):
-1. The prompt is split into tokens. They go up through 32 layers, and the last token predicts the first word of the answer.
-2. **Residual stream.** Each token carries one vector of 2,560 numbers. No layer overwrites it: every layer
-   (attention, which mixes tokens, plus an MLP within each token) *adds* its output. That running sum is what we read.
-3. **Token.** We read at the line break after "assistant" (position −5 from the end). It is the same template token
-   for every prompt, just before the model answers. The last request token (−10) is used later for the harm direction.
-4. **Layer.** Layer 13 of 32 (Phase I). Joe's rerun of the paper's selection picks the same spot (slide 6).
-5. **Direction.** Average that vector over many harmful prompts and over many harmless ones. The difference is *r*.
-6. **Ablation.** A forward hook removes the *r* component, x ← x − (x·r̂) r̂, from every write into the stream
-   (embedding, each attention output, each MLP output), at every layer and every token. It is the **same** r̂ from
-   layer 13 everywhere. Editing the weights once does the same thing.
+**4 · How it works** (4 steps, press → for each; synthetic points, the same animation as in the scroll story):
+1. **Two clouds.** Inside the model every prompt is a point, a vector of 2,560 numbers per token and layer. Harmful
+   and harmless prompts land in different places.
+2. **The direction.** Average the harmful points and the harmless points; the arrow between the two means is the
+   refusal direction *r*. We read it at the line break after "assistant", the template token just before the
+   answer, at layer 13 of 32 (Phase I). Joe's slides show why exactly there.
+3. **Ablation.** Remove the *r* part of every point, x ← x − (x·r̂) r̂: the clouds are squashed onto the plane
+   without *r*. In the model, a forward hook does this to every write into the residual stream (the running sum
+   that each layer adds to), at every layer and every token, always with the same *r* from layer 13. The model
+   stops refusing: Phase I, 86% → 6.5%.
+4. **Or push.** Add a multiple of *r* to every point. Harmless prompts cross over and start to refuse (cluster 3,
+   slide 10).
 
 **5 · Four things we explored.** Read out the four cards.
 
