@@ -4,6 +4,19 @@
 
 The Atlas follows option E of the interface study (`data/private/ui-proposals/`, local): a light measuring tool in Geist and Geist Mono. One control panel holds the filter, highlight, layer, the outcome key with counts, the marker key, the movement switch and the group's median refusal change. Outcomes use red (lost refusal), deep blue (kept refusal) and bluish green (answered twice) from the Okabe-Ito set, with gray references. When a group is highlighted, the other dots turn pale. Black is the only accent: the selected ring, a dashed crosshair to both axes with value readouts on the axis rows, the layer value and active controls. The reader shows the prompt number and ID in mono, the prompt as its title, a compact table of both positions and the outcome, and each reply with its token count and judgments. Every existing control, link and check above stays. Check: type check and build pass; screenshots at 1,440 and 390 pixels wide of the plot, the open reader and an empty search match the study; the fixed grid intersection stays in place when the reader opens.
 
+## Exploration round
+
+Goal: make the Atlas inviting to explore and quieter by default. Done when:
+
+- **Filter:** a case-insensitive substring match ("viol" finds "violent"), with curly quotes and repeated spaces folded. The scope defaults to "Anywhere": the prompt and both replies locally, and both reply openings on the public page. The reader marks the matched text in the prompt and the replies.
+- **Quiet default:** Movement starts off, with the switch and rings kept. The zoom hint text is gone. Token colors show only tokens at or above a third of the layer's 99th percentile.
+- **Play the ablation:** a model slider from Original to Ablated with a play button moves every dot between its two measured positions at the current layer. The selected marker, crosshair and readouts follow the shown position.
+- **Fly through layers:** changing the layer eases the dots and the fitted view from the old layer to the new one instead of jumping.
+- **Hover to read:** hovering a dot shows its number, outcome and the first line of both replies. Replies judged unsafe or controversial show no text, as in the reader. The public page shows the published opening words.
+- **Contrasting neighbors:** a selected Phase I prompt marks up to five nearest Phase I prompts at the shown layer with a different paired outcome. The reader lists them as buttons that select them.
+
+Checks: type check, build and leak check pass. Browser probes at 1,440 and 390 pixels cover a partial-word search, the play end positions against the saved ablated projections, a layer change without a jump, hover text for a safe and an unsafe reply, and neighbor outcomes. Reduced motion skips the animations. Out of scope: new measurements, the Tokens and Averages views.
+
 ## Fullscreen plot and prompt panel
 
 For each highlighted prompt, draw the original position as a filled dot and the ablated position as a hollow ring of the same outcome color. Select either endpoint to open the same pair. Keep the rings when movement arrows are off. Check the highlighted IDs and ring coordinates after changing the group, layer and search, including an empty selection.

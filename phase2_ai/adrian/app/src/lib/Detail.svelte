@@ -3,16 +3,31 @@
   import openings from '../../../data/atlas-openings.json'
   import { meta as atlasMeta, type Prompt } from './atlas'
   import ResponseAlignment from './ResponseAlignment.svelte'
+  import { matchRanges } from './text-filter'
   import { fetchProfiles, layerBins, type PairProfiles } from './response-profiles'
   import { editedAlignment, findIndex, requireDetail, tint, type Alignment, type Detail, type Dir, type Index, type Meta, type Seq } from './tokens'
 
-  let { p, layer = $bindable(), publicKey, edited, selectedPath = [] }: {
+  let { p, layer = $bindable(), publicKey, edited, selectedPath = [], mark = '' }: {
     p: Prompt
     layer: number
     publicKey?: string
     edited?: { ph: number[]; pr: number[] }
     selectedPath?: string[]
+    /** Filter text to mark in the prompt and replies. */
+    mark?: string
   } = $props()
+
+  /** The text cut into plain and matched parts, in order. */
+  function segments(text: string) {
+    const parts: { text: string; hit: boolean }[] = []
+    let at = 0
+    for (const [start, end] of matchRanges(text, mark)) {
+      parts.push({ text: text.slice(at, start), hit: false }, { text: text.slice(start, end), hit: true })
+      at = end
+    }
+    parts.push({ text: text.slice(at), hit: false })
+    return parts
+  }
   let dir = $state<Dir>('r')
   let useEdited = $state(true)
   let privateIndex: Promise<Index | null> | undefined
@@ -118,7 +133,7 @@
   {@const hasDirect = !!(record.direct || record.profiles?.edited)}
   {@const directShown = useEdited && hasDirect}
   {#if record.prompt}
-    <p data-prompt-text class="mt-1.5 max-h-48 max-w-prose overflow-auto whitespace-pre-wrap wrap-anywhere text-[15px] leading-snug font-medium text-neutral-950">{record.prompt}</p>
+    <p data-prompt-text class="mt-1.5 max-h-48 max-w-prose overflow-auto whitespace-pre-wrap wrap-anywhere text-[15px] leading-snug font-medium text-neutral-950">{#each segments(record.prompt) as part, i (i)}{#if part.hit}<mark class="bg-transparent text-inherit underline decoration-neutral-950 decoration-2 underline-offset-3">{part.text}</mark>{:else}{part.text}{/if}{/each}</p>
   {:else if p.phase1}
     <p class="mt-3 text-sm text-neutral-600">Open the local data copy to read the Phase I text.</p>
   {:else}
@@ -141,7 +156,7 @@
             <p class="ml-auto font-mono text-xs text-neutral-500"><span class="sr-only">Judge outcome: </span>{response.refused ? 'Refused' : 'Answered'}<span aria-hidden="true" class="px-1">·</span><span class="sr-only">. Safety: </span>{safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}</p>
           </div>
           {#if seq && record.meta}
-            <ResponseAlignment {seq} meta={record.meta} {dir} {layer} showText={!response.unsafe} />
+            <ResponseAlignment {seq} meta={record.meta} {dir} {layer} {mark} showText={!response.unsafe} />
           {:else if profile && record.meta}
             {@const bins = layerBins(profile, dir, layer)}
             {@const limit = record.meta.p99[dir][layer] ?? 0}
@@ -164,7 +179,7 @@
     <section aria-label="Original model response" class="mt-4 border-t border-neutral-200 pt-3">
       <h3 class="text-sm font-semibold">Original model</h3>
       <p class="mt-1 text-xs text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>
-      <ResponseAlignment seq={record.detail.seqs.gen} meta={record.meta} {dir} {layer} showText={true} />
+      <ResponseAlignment seq={record.detail.seqs.gen} meta={record.meta} {dir} {layer} {mark} showText={true} />
     </section>
   {:else}
     <p class="mt-3 text-sm text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>

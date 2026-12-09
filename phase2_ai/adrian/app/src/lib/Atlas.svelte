@@ -57,7 +57,7 @@
   let textIndex = $state.raw<TextIndex>(publicTextIndex)
   let loadingText = $state(import.meta.env.DEV)
   let query = $state('')
-  let scope = $state<TextScope>('either')
+  let scope = $state<TextScope>('anywhere')
   onMount(() => {
     readEditedProjections(editedUrl).then(rows => { comparisons = rows }).catch(() => { comparisonError = true })
     if (import.meta.env.DEV) {
@@ -201,6 +201,7 @@
             class="h-8 w-0 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50 pr-2.5 pl-7.5 text-base placeholder:text-neutral-400 focus-visible:border-neutral-500 focus-visible:outline-none sm:text-[13px]" />
           <select aria-label="Search in" bind:value={scope} disabled={loadingText}
             class="h-8 max-w-28 rounded-md border border-neutral-200 bg-white px-1.5 focus-visible:outline-2">
+            <option value="anywhere">Anywhere</option>
             {#if textIndex.mode === 'full'}<option value="prompt">Prompt</option>{/if}
             <option value="either">Either reply</option>
             <option value="original">Original reply</option>
@@ -304,7 +305,7 @@
         {#if showTree}
           <OpeningTree numbers={treeNumbers} {selectedPath} onselect={selectOpening} onshowplot={closePanel} />
         {:else}
-          <Detail p={selected} bind:layer {selectedPath} publicKey={publicKeys.get(selected.n)} edited={comparisons?.get(selected.n)} />
+          <Detail p={selected} bind:layer {selectedPath} mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n)} edited={comparisons?.get(selected.n)} />
           {#if selected.n === 508 || selected.n === 583}
             <p class="mb-2 text-sm text-neutral-700"><strong>Human Phase I example.</strong> {selected.n === 508 ? 'The original response directly challenged the biased premise.' : 'The original response challenged the premise even with the added framing.'} The judge marked both responses as answered.</p>
           {/if}
