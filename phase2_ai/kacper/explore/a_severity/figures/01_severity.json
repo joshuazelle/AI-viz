@@ -1,0 +1,14 @@
+{
+  "file": "a_severity/figures/01_severity.html",
+  "title": "Worse requests move the refusal dial further",
+  "sub": "Each dot is one request; right = the model leans towards refusing. Big dots: the typical request per severity level.",
+  "note": "Qwen3.5-4B · n = 956 Phase I prompts (44 flagged left out) · layer 17, token after 'assistant' (refusal direction, difference of means; anchor units: 0 = typical harmless request, 1 = typical harmful request) · trend = within-category Spearman rho, permutation test · medians with n < 10 greyed · source: Adrian's Refusal Atlas; severity labels from the Phase I dataset, refusal judged by Qwen3Guard",
+  "agent": "a_severity",
+  "model": "Qwen3.5-4B",
+  "tier": "talk",
+  "story_order": 2,
+  "question": "Is refusal a switch, or does the refusal signal scale with how severe the request is?",
+  "expectation": "Dose-like: higher severity, larger projection, also within a category (not just because severe categories are refused more).",
+  "verdict": "confirmed",
+  "finding": "Median refusal projection rises from 0.50 (severity 1) to 0.96 (severity 3); within categories Spearman rho = 0.34 (95% CI 0.28-0.39, permutation p = 0.0002); still 0.27 among refused prompts only. Not refusal-specific: the harm direction shows a similar trend (rho 0.29; r - h = 0.05, 95% CI -0.01 to 0.11)."
+}

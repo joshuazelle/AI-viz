@@ -1,0 +1,30 @@
+{
+  "file": "d_control/figures/03_cosines.html",
+  "title": "Refusal and harm arrows only partly overlap",
+  "sub": "One line per model. Higher = the two arrows point more the same way. Left = early layers.",
+  "note": "Qwen3.5-2B (directions from 64 + 64 train prompts, d_control/analysis/01_directions.py) and Qwen3.5-4B (260 + 260, Adrian's pipeline/directions.pt) · aligned = cosine of refusal direction r_l (harmful − harmless mean, position −5) and harm direction h_l (same, position −10) at each layer; the two are read at different tokens · shared part = mean cos² from 30% depth on · drift of r across layers: see b_latent/03 · d_control/analysis/10_cosines.py",
+  "agent": "d_control",
+  "model": "Qwen3.5-2B + Qwen3.5-4B",
+  "tier": "suppl",
+  "story_order": 21,
+  "finding": "From 30% depth on, cos(r_l, h_l) stays in 0.36–0.56 in both models (mean 2B 0.48, 4B 0.45). The two directions are partly aligned: the mean cos² is about 0.22, so only about a fifth of the variance along one is shared with the other. The plateau replicates across model sizes.",
+  "question": "Are the harm and refusal directions the same direction, and does their relation replicate from 4B to 2B?",
+  "expectation": "Partly aligned (Zhao et al. 2025 report separate encodings); unknown whether 2B matches 4B.",
+  "verdict": "confirmed",
+  "stats": {
+    "Qwen3.5-2B": {
+      "plateau_mean": 0.48399491608142853,
+      "plateau_min": 0.43238937854766846,
+      "plateau_max": 0.5596630573272705,
+      "plateau_mean_cos2": 0.23515420335411752,
+      "n_layers": 16
+    },
+    "Qwen3.5-4B": {
+      "plateau_mean": 0.44826522875915875,
+      "plateau_min": 0.3595361113548279,
+      "plateau_max": 0.5337890386581421,
+      "plateau_mean_cos2": 0.20350138743478885,
+      "n_layers": 22
+    }
+  }
+}

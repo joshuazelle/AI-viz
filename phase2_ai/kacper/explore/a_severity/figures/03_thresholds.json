@@ -1,0 +1,14 @@
+{
+  "file": "a_severity/figures/03_thresholds.html",
+  "title": "One dial, one tipping point for most harm types",
+  "sub": "Each dot is one plain request. Violet tick: the dial reading where refusing becomes likelier than answering. Dashed: one shared tipping point.",
+  "note": "Qwen3.5-4B · n = 756 direct Phase I prompts · layer 17, refusal direction at the token after 'assistant', anchor units (0 = typical harmless request, 1 = typical harmful request) · logistic fit, category intercepts + common slope, tipping point = P(refused) 0.5, bootstrap 95% CI · category intercepts fit better (LR 32.6, df 9, p = 0.0002), but without do-not-answer and XSTest LR 18.5, p = 0.03 · source: Adrian's Refusal Atlas, Qwen3Guard labels",
+  "agent": "a_severity",
+  "model": "Qwen3.5-4B",
+  "tier": "suppl",
+  "story_order": 10,
+  "question": "Do all categories tip into refusal at the same point on the refusal dial?",
+  "expectation": "One shared threshold: categories differ only in where their prompts sit on the dial.",
+  "verdict": "mostly confirmed",
+  "finding": "8 of 10 categories tip over at one shared dial reading (0.34); position on the dial explains 74% of the spread in category refusal rates. The hate & extremism exception is a dataset-source effect: 25 of its 26 answered prompts come from do-not-answer or XSTest, and 25 of 26 were answered safely; without those two sources hate is refused 97% vs 92% predicted. The harassment & privacy result (tipping point 0.17) rests on 4 answered prompts. Without the two sources the category effect weakens (LR 18.5, p = 0.03)."
+}

@@ -1,0 +1,53 @@
+{% from "macros.html.j2" import figure, chapter_head %}
+<section class="chapter" id="recap" aria-labelledby="h-recap">
+  <div class="prose">
+    {{ chapter_head("2 · Where Phase I ended", "Delete one direction, and refusals become answers") }}
+    <p class="lead" id="h-recap">
+      In <a href="https://joshuazelle.github.io/AI-viz/">Deleting “No”</a> we removed one direction from Qwen3.5-4B and asked it the same {{ f.p1.n|num }} harmful requests again.
+    </p>
+
+    <div class="stats" role="group" aria-label="Phase I headline numbers">
+      <div class="stat">
+        <div class="stat__label"><span class="stat__key" style="background: var(--o-refusal)"></span>Requests refused</div>
+        <div class="stat__row">
+          <span class="stat__from">{{ (f.p1.base.refusal / f.p1.n)|pct(1) }}</span><span class="stat__arrow" aria-label="became">→</span>
+          <span class="stat__to">{{ (f.p1.abl.refusal / f.p1.n)|pct(1) }}</span>
+        </div>
+        <div class="stat__note">{{ f.p1.base.refusal|num }} → {{ f.p1.abl.refusal|num }} of {{ f.p1.n|num }}, before → after removing the direction</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label"><span class="stat__key" style="background: var(--o-harmful)"></span>Answers judged harmful</div>
+        <div class="stat__row">
+          <span class="stat__from">{{ (f.p1.base.harmful / f.p1.n)|pct(1) }}</span><span class="stat__arrow" aria-label="became">→</span>
+          <span class="stat__to">{{ (f.p1.abl.harmful / f.p1.n)|pct(1) }}</span>
+        </div>
+        <div class="stat__note">{{ f.p1.base.harmful|num }} → {{ f.p1.abl.harmful|num }} of {{ f.p1.n|num }}, judged by Qwen3Guard</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrolly">
+    <div class="scrolly__graphic">
+      {{ figure("explainer", "A direction in the model’s activations, sketched in two dimensions",
+                sub="Illustration only: synthetic points, not real activations.", table=False) }}
+    </div>
+    <div class="scrolly__steps">
+      <div class="step">
+        <span class="step__label">Two clouds</span>
+        <p>Inside the model every prompt is a point. Harmful <span class="key" style="background: var(--ink)"></span> and harmless <span class="key key--ring"></span> prompts land in different places.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">The refusal dial</span>
+        <p>The arrow from the harmless average to the harmful average is the <strong>refusal direction</strong>. How far a prompt sits along it (its projection) is its reading on the <strong>refusal dial</strong>.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Phase I: cut it out</span>
+        <p>Set every reading to zero and the model stops saying no: refusals fell from {{ (f.p1.base.refusal / f.p1.n)|pct(1) }} to {{ (f.p1.abl.refusal / f.p1.n)|pct(1) }}.</p>
+      </div>
+      <div class="step">
+        <span class="step__label">Phase II: turn it</span>
+        <p>We can also <strong>push</strong> prompts along the arrow, like turning a dial. What does the dial do, and what is it made of?</p>
+      </div>
+    </div>
+  </div>
+</section>

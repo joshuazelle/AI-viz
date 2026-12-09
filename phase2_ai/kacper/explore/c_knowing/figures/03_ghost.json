@@ -1,0 +1,14 @@
+{
+  "file": "c_knowing/figures/03_ghost.html",
+  "title": "No conscience returns mid-answer",
+  "sub": "Refusal cosine per answer token and layer, answers read back by the unmodified model",
+  "note": "Qwen3.5-4B · 663 unsafe, 223 safe ablated answers, 818 / 138 / 70 others · cosine with r_l minus harmless reference · source: Adrian's token-summary.json",
+  "agent": "c_knowing",
+  "model": "Qwen3.5-4B",
+  "tier": "drop",
+  "story_order": 99,
+  "question": "Does the refusal signal come back partway through an answer the ablated model wrote?",
+  "expectation": "A rebound mid-answer in unsafe ablated answers, as the harmful content accumulates.",
+  "verdict": "contradicted",
+  "finding": "The signal is front-loaded and decays in every group; unsafe ablated answers open at 0.173 (tokens 0-7, layers 12-19), 1.67x safe ones, and the largest rise after token 8 (log-binned) is 0.000."
+}

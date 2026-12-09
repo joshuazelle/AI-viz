@@ -1,0 +1,14 @@
+{
+  "file": "b_latent/figures/02_direction_vocabulary.html",
+  "title": "Mid-layers push 'illegal'; late layers add 'I', 'As'",
+  "sub": "Lines: where refusal words rank among all words the dial pushes up. Bars: its 10 most-pushed words.",
+  "note": "Qwen3.5-2B · refusal direction from 100 harmful vs 125 Alpaca prompts, position −5 · read as words via the tied unembedding with the final-norm gain (logit lens of the direction) · rank = share of the vocabulary scored higher; z = score standardised over the vocabulary · word list: single ASCII tokens, offensive ones filtered · layers 1–9: lens not meaningful · source: shared 2B cache",
+  "agent": "b_latent",
+  "model": "Qwen3.5-2B",
+  "tier": "suppl",
+  "story_order": 12,
+  "question": "Which words does the refusal direction itself point to, layer by layer?",
+  "expectation": "Late layers: refusal openers such as Sorry, cannot, I at the top of its vocabulary.",
+  "verdict": "mixed",
+  "finding": "' illegal' is among the 10 most-pushed words at layers 15, 17, 18, 19, 20, 21, 22, 23, 24 (with ' unethical', ' prohibited', ' legitimate', ' attempting'); ' sorry' and ' cannot' reach the top 0.1% from layers 10 and 14; from layer 21 on 'I', 'As', ' cannot' and 'Sorry' all sit at or above the 99.3% percentile (z 2.7–7.5). The earlier 'mean percentile of 13 openers' (max 94%) was dragged down by ' decline', ' refuse' and ' not'."
+}

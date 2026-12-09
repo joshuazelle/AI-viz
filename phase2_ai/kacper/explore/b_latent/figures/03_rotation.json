@@ -1,0 +1,14 @@
+{
+  "file": "b_latent/figures/03_rotation.html",
+  "title": "The refusal dial turns slowly through the layers",
+  "sub": "Each square: how aligned two layers' refusal dials are (1 = same). Bright diagonal = neighbouring layers agree.",
+  "note": "Qwen3.5-2B (shared cache, 100 harmful vs 125 Alpaca) · Qwen3.5-4B (Adrian's directions.pt, Arditi split) · refusal direction = harmful − harmless mean at position −5, per layer · how aligned = cosine (random-vector sd ≈ 0.02) · dashed outline: cosine drops below 0.5 · quarter values = block means",
+  "agent": "b_latent",
+  "model": "Qwen3.5-2B + Qwen3.5-4B",
+  "tier": "suppl",
+  "story_order": 13,
+  "question": "Is the refusal direction the same vector at every layer, and do 2B and 4B behave alike?",
+  "expectation": "One direction that, once formed, stays roughly fixed through the later layers.",
+  "verdict": "contradicted",
+  "finding": "Neighbouring layers agree (mean cos 0.75 in 2B, 0.79 in 4B), but the direction drifts: the middle layer and the last share only cos 0.32 (2B) and 0.26 (4B); first vs last quarter of layers (block mean) 0.06 (2B) and 0.11 (4B); same pattern in both sizes."
+}

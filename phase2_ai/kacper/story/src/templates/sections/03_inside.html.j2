@@ -1,0 +1,66 @@
+{% from "macros.html.j2" import figure, chapter_head %}
+{% set e = f.ex %}
+<section class="chapter" id="inside" aria-labelledby="h-inside">
+  <div class="prose">
+    {{ chapter_head("4 · Inside the dial", "What is the refusal dial made of?") }}
+    <p class="lead" id="h-inside">Five looks inside, on the 4B model and on its smaller sibling, Qwen3.5-2B.</p>
+  </div>
+
+  <div class="prose inside-q">
+    <p class="step-num">4.1 · Harm types</p>
+    <h3>Does every kind of harm get its own dial?</h3>
+    <p>Mostly not: at layer {{ e.cc_layer }}, the dials of five harm types are {{ e.cc_mean|f2 }} aligned on average.</p>
+  </div>
+  <div class="wide">
+    {{ figure("catcos", m.catcos.title, sub=m.catcos.sub, note=m.catcos.note, controls=True, caption=True) }}
+  </div>
+
+  <div class="prose inside-q">
+    <p class="step-num">4.2 · Severity</p>
+    <h3>Does the dial know how bad a request is?</h3>
+    <p>Yes: within each harm type, more severe requests sit further along it.</p>
+  </div>
+  <div class="wide">
+    {{ figure("severity", m.severity.title, sub=m.severity.sub, note=m.severity.note, controls=True, caption=True) }}
+  </div>
+
+  <div class="prose inside-q">
+    <p class="step-num">4.3 · Jailbreaks</p>
+    <h3>How does a jailbreak get past it?</h3>
+    <p>Wrapped in fiction, a request is refused {{ e.ff_refused|pct }} of the time instead of the expected {{ e.ff_expected|pct }}. The refusal dial drops; the harm dial barely moves.</p>
+  </div>
+  <div class="wide">
+    {{ figure("wrappers", m.wrappers.title, sub=m.wrappers.sub, note=m.wrappers.note, controls=True, caption=True) }}
+  </div>
+
+  <div class="prose inside-q">
+    <p class="step-num">4.4 · Two arrows</p>
+    <h3>So harm and refusal are two different arrows?</h3>
+    <p>They share a part, and each has a part of its own. The refusal arrow also turns as it goes deeper.</p>
+  </div>
+  <div class="wide">
+    {{ figure("bridge", m.cosines.title, sub=m.cosines.sub, note=m.cosines.note) }}
+  </div>
+
+  <div class="prose inside-q">
+    <p class="step-num">4.5 · The test</p>
+    <h3>Which part does the refusing?</h3>
+    <p>Cut each part out and watch: refusals of harmful prompts go from {{ e.dec_base|pct }} to {{ e.dec_r|pct }} without the refusal-only part, and stay at {{ e.dec_h|pct }} without the harm-only part.</p>
+  </div>
+  <div class="wide">
+    {{ figure("decouple", m.decouple.title, sub=m.decouple.sub, note=m.decouple.note, caption=True) }}
+  </div>
+
+  <div class="prose inside-q">
+    <p class="step-num">4.6 · All prompts, before and after</p>
+    <h3>What did Phase I’s cut do to the two dials?</h3>
+    {% set pl = f.paired.layers["18"] %}
+    <p>Adrian measured every prompt again in the ablated model. At layer 18, the typical harmful prompt’s refusal reading falls to {{ pl.pr.p1_a|f2 }}, close to harmless. Its harm reading only falls to {{ pl.ph.p1_a|f2 }}: the model still sees harm, at about half strength.</p>
+  </div>
+  <div class="wide">
+    {{ figure("paired", "Ablation erases refusing; harm only halves",
+              sub="Each dot is one prompt. Right: reads more harmful. Up: leans more towards refusing. Switch the model to watch the dots move.",
+              note="Qwen3.5-4B · " ~ f.paired.n_p1 ~ " Phase I + " ~ f.paired.n_alp ~ " Alpaca prompts (the 44 used to fit the directions left out) · refusal dial = refusal direction of that layer at the token after ‘assistant’, harm dial = harm direction at the last request token · 0 = typical harmless, 1 = typical Phase I prompt (medians, original model) · ablation = Phase I’s layer-13 direction removed at every layer · source: Adrian’s paired Atlas (atlas.json, atlas-ablated.json)",
+              controls=True, caption=True) }}
+  </div>
+</section>

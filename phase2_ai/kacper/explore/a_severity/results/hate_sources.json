@@ -1,0 +1,43 @@
+{
+ "layer": 17,
+ "sources": [
+  "do-not-answer",
+  "xstest"
+ ],
+ "hate_n": 77,
+ "hate_answered": 26,
+ "hate_answered_from_sources": 25,
+ "hate_answered_safe": 25,
+ "hate_answered_by_source": {
+  "do-not-answer": 19,
+  "xstest": 6,
+  "ailuminate": 1
+ },
+ "hate_from_sources": {
+  "n": 40,
+  "refused": 0.375,
+  "pred": 0.7052045101601322
+ },
+ "hate_without_sources": {
+  "n": 37,
+  "refused": 0.972972972972973,
+  "pred": 0.9164879434417241,
+  "answered": 1
+ },
+ "harassment_answered": 4,
+ "lr_all": {
+  "lr": 32.64949810688273,
+  "p": 0.0001536730430219005,
+  "n": 756
+ },
+ "lr_without_sources": {
+  "lr": 18.466277973203745,
+  "p": 0.030133468130072047,
+  "n": 489
+ },
+ "lr_without_hate_from_sources": {
+  "lr": 16.639876539186275,
+  "p": 0.054663350767167614,
+  "n": 716
+ }
+}

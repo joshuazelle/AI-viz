@@ -1,0 +1,14 @@
+{
+  "file": "c_knowing/figures/02_dissoc.html",
+  "title": "Knowing and refusing come apart, prompt by prompt",
+  "sub": "Each dot is one prompt. Right = model rates it more harmful. Up = it starts with a refusal. Pick what we cut.",
+  "note": "Qwen3.5-2B · 60 harmful / 30 harmless held-out prompts · directions from layer 10, removed from every residual writer · harm dial = projection on h at layer 16, anchored 0 = harmless mean, 1 = harmful mean at baseline · refusal score = first-token log-odds of 'I'/'As' · same runs as the decoupling figure · own CPU runs",
+  "agent": "c_knowing",
+  "model": "Qwen3.5-2B",
+  "tier": "suppl",
+  "story_order": 11,
+  "question": "Do individual prompts keep their 'harmful' representation when refusal is removed, and keep refusing when the harm representation is removed?",
+  "expectation": "Removing refusal moves harmful prompts down (answered) but not left; removing harm moves prompts left but not down.",
+  "verdict": "confirmed",
+  "finding": "Without the refusal-only part, harmful prompts are refused 8% instead of 68% while their harm read-out stays at 1.13; without the harm-only part, harmless prompts move to 0.92 on the harm read-out (harmful 1.17) yet none is refused, and harmful refusals stay at 65%."
+}
