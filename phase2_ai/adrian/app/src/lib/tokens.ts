@@ -166,9 +166,13 @@ function slot(seq: Alignment, t: number): number {
 export const at = (seq: Alignment, meta: Meta, dir: Dir, layer: number, token: number) =>
   (seq.cos[dir][layer * seq.tokens.length + token] ?? 0) - (meta.ref[dir][layer]?.[slot(seq, token)] ?? 0)
 
-/** Background for a cosine (the --color-toward and --color-away poles of app.css), as a fraction of the layer's 99th percentile: red toward the direction, blue away. */
-export function tint(v: number, p99: number): string {
+/**
+ * Background for a cosine (the --color-toward and --color-away poles of app.css), as a fraction of the layer's 99th percentile: red toward the direction, blue away.
+ * Values below `floor` of that percentile stay uncolored.
+ */
+export function tint(v: number, p99: number, floor = 0): string {
   const t = Math.max(-1, Math.min(1, p99 > 0 ? v / p99 : 0))
-  const alpha = (Math.abs(t) * 0.8).toFixed(3)
-  return t >= 0 ? `rgb(236 70 71 / ${alpha})` : `rgb(37 125 224 / ${alpha})`
+  if (Math.abs(t) < floor) return 'transparent'
+  const alpha = (Math.abs(t) * 0.55).toFixed(3)
+  return t >= 0 ? `rgb(208 64 43 / ${alpha})` : `rgb(10 91 171 / ${alpha})`
 }

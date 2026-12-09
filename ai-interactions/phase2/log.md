@@ -287,3 +287,9 @@ Kacper pulled the teammates' work (Adrian's paired Atlas; Joshua's and Joe's Pha
 
   → we: applied as requested.
 - "push it and merge to main. before make script like mine for everyone." → AI: spoken scripts in the same format as Kacper's for the intro (slides 1–4), Joe (5–6), Joshua (7–8), Adrian (12–13) and the reflection (14–15), each with plain-language wording, what to point at and likely questions (`presentation/SCRIPT_*.md`). `NOTES.md` links to them. Claims the AI could not support were softened before committing: the reason for excluding the last layers, the number of harmless prompts, and which ideas came from the agents → we: open (each person reviews their own script).
+
+## Session: Checking stance after ablation (Adrian, Codex)
+
+- “can you just do that?” → We used Adrian’s four stance categories to review the 27 saved ablated replies in his Phase I cohort. The ablated review is AI-rated. The human baseline has 23 counter-arguments, and the AI review has 22. Moving the mixed case #515 into the counter-argument category would remove the one-reply gap.
+- (failure) A forced-choice local model marked every record a counter-argument under three label orders. It missed the known echo #582, even though its ablated response is byte-identical to the original. The final review used evidence descriptions, checked the archived language, and records the local model’s second-pass tags separately from the adjudicated calls.
+- (lesson) All 27 layer-18 refusal projections fell. Looking at stance showed that a fall on that axis was compatible with an ablated reply that still challenged the premise. Documented baseline IDs and aggregate labels support different comparisons.

@@ -1,6 +1,10 @@
 type Point = { x: number; y: number }
 
-export function plotGestures(svg: SVGSVGElement, change: (from: Point, to: Point, factor: number) => void) {
+export function plotGestures(
+  svg: SVGSVGElement,
+  change: (from: Point, to: Point, factor: number) => void,
+  wheel: (at: Point, logFactor: number) => void,
+) {
   const events = new AbortController()
   const pointers = new Map<number, Point>()
   let start: Point | undefined
@@ -64,7 +68,7 @@ export function plotGestures(svg: SVGSVGElement, change: (from: Point, to: Point
     event.preventDefault()
     const point = local(event)
     const step = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? svg.clientHeight : 1
-    change(point, point, Math.exp(-event.deltaY * step * 0.0025))
+    wheel(point, -event.deltaY * step * 0.0025)
   }, { passive: false, signal: events.signal })
 
   return () => events.abort()

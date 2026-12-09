@@ -1,14 +1,21 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
+  import Minus from '@lucide/svelte/icons/minus'
+  import Plus from '@lucide/svelte/icons/plus'
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
-  import { prompts, type EditedProjection, type Prompt } from './atlas'
-  import { outcomes, pairedOutcome } from './outcomes'
+  import { meta, atlasPrompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
+  import { mixColor, outcomes, pairedOutcome, verdict, verdicts } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
-  import { text } from './styles'
 
-  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, onselect }: {
+  let { layer, selected: rawSelected, highlighted, comparisons: rawComparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, onselect }: {
     layer: number
+    /** Short text lines shown while the pointer rests on a dot. */
+    preview?: (p: Prompt) => { label: string; text: string }[]
+    /** Where each dot sits between its original (0) and ablated (1) position. */
+    mix?: number
+    movement?: boolean
+    readerOpen?: boolean
     selected: Prompt
     highlighted: Set<number>
     hasGroup?: boolean
@@ -16,18 +23,60 @@
     comparisons?: Map<number, EditedProjection>
     onselect: (p: Prompt) => void
   } = $props()
+  // The plot draws scaled projections; prompts handed back to the page stay raw.
+  const scaledByNumber = new Map(prompts.map(p => [p.n, p]))
+  const rawByNumber = new Map(rawPrompts.map(p => [p.n, p]))
+  const selected = $derived(scaledByNumber.get(rawSelected.n)!)
+  const comparisons = $derived(rawComparisons && new Map([...rawComparisons].map(([n, row]) => [n, scaleRow(row)])))
   let width = $state(900)
   let height = $state(600)
   let svg: SVGSVGElement
-  const allStates = $derived([...prompts, ...(comparisons?.values() ?? [])])
-  function extent(key: 'ph' | 'pr') {
-    const values = allStates.map(p => p[key][layer]!)
-    return { min: Math.min(0, ...values), max: Math.max(0, ...values) }
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+  // The drawn layer eases toward `layer`, so a layer change reads as motion instead of a jump.
+  let shown = $state(untrack(() => layer))
+  $effect(() => {
+    const target = layer
+    if (reducedMotion.matches) {
+      shown = target
+      return
+    }
+    const from = untrack(() => shown)
+    const duration = Math.min(700, 260 + 60 * Math.abs(target - from))
+    let start: number | undefined
+    let id = 0
+    const tick = (time: number) => {
+      start ??= time
+      const t = Math.min(1, (time - start) / duration)
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+      shown = t === 1 ? target : from + (target - from) * eased
+      if (t < 1) id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  })
+  /** A per-layer value at a fractional layer, interpolated between the two neighbors. */
+  function at(values: number[], l: number) {
+    const low = Math.floor(l)
+    const fraction = l - low
+    return fraction ? values[low]! + (values[low + 1]! - values[low]!) * fraction : values[low]!
   }
-  const harm = $derived(extent('ph'))
-  const refusal = $derived(extent('pr'))
-  const spanX = $derived(harm.max - harm.min || 1)
-  const spanY = $derived(refusal.max - refusal.min || 1)
+  /** The drawn position of a prompt in data coordinates. */
+  function place(p: Prompt) {
+    const x = at(p.ph, shown)
+    const y = at(p.pr, shown)
+    const end = mix > 0 ? comparisons?.get(p.n) : undefined
+    return end ? { x: x + (at(end.ph, shown) - x) * mix, y: y + (at(end.pr, shown) - y) * mix } : { x, y }
+  }
+
+  const allStates = $derived([...prompts, ...(comparisons?.values() ?? [])])
+  const extents = $derived(Array.from({ length: meta.nLayers }, (_, l) => {
+    const span = (key: 'ph' | 'pr') => {
+      const values = allStates.map(p => p[key][l]!)
+      return { min: Math.min(0, ...values), max: Math.max(0, ...values) }
+    }
+    return { harm: span('ph'), refusal: span('pr') }
+  }))
   const left = 47
   const top = 14
   const right = $derived(Math.max(left + 1, width - 18))
@@ -37,33 +86,113 @@
   const center = $derived({ x: (left + right) / 2, y: (top + bottom) / 2 })
 
   type Camera = { x: number; y: number; unit: number; layer: number }
-  const fitted = $derived({
-    x: (harm.min + harm.max) / 2, y: (refusal.min + refusal.max) / 2, layer,
-    unit: Math.min(Math.max(1, plotWidth - 28) / spanX, Math.max(1, plotHeight - 80) / spanY),
+  function fitAt(l: number) {
+    const { harm, refusal } = extents[l]!
+    return {
+      x: (harm.min + harm.max) / 2, y: (refusal.min + refusal.max) / 2,
+      unit: Math.min(Math.max(1, plotWidth - 28) / (harm.max - harm.min || 1), Math.max(1, plotHeight - 80) / (refusal.max - refusal.min || 1)),
+    }
+  }
+  const fitted = $derived.by(() => {
+    const low = Math.floor(shown)
+    const fraction = shown - low
+    const a = fitAt(low)
+    if (!fraction) return { ...a, layer }
+    const b = fitAt(low + 1)
+    return { layer, x: a.x + (b.x - a.x) * fraction, y: a.y + (b.y - a.y) * fraction, unit: a.unit * (b.unit / a.unit) ** fraction }
   })
   let view = $state.raw<Camera>()
-  const camera = $derived(view?.layer === layer && view.unit >= fitted.unit ? view : fitted)
+  /** The widest view: a little smaller than the fit, so the edge points get room. */
+  const widest = $derived(fitted.unit * 0.75)
+  const camera = $derived(view?.layer === layer && view.unit >= widest ? view : fitted)
 
   const xs = $derived(scaleLinear([camera.x - center.x / camera.unit, camera.x + (width - center.x) / camera.unit], [0, width]))
   const ys = $derived(scaleLinear([camera.y - (height - center.y) / camera.unit, camera.y + center.y / camera.unit], [height, 0]))
 
   type Point = { x: number; y: number }
+  /** How far the camera is from the fitted view: 0 at the fit, 1 from twice the fitted scale up. */
+  const closeness = (unit: number) => Math.min(1, Math.log2(unit / fitted.unit))
   function transform(from: Point, to: Point, factor: number) {
     const unit = camera.unit * factor
-    if (factor < 1 && unit <= fitted.unit) {
-      view = undefined
+    if (factor < 1 && (unit <= fitted.unit || closeness(camera.unit) <= 0)) {
+      // At and below the fit the view stays centered on the fitted view.
+      view = { layer, unit: Math.max(unit, widest), x: fitted.x, y: fitted.y }
       return
     }
     // Stop only when adjacent screen pixels no longer have distinct coordinates.
     const precision = Number.EPSILON * Math.max(Math.abs(camera.x), Math.abs(camera.y))
     if (factor > 1 && (!Number.isFinite(unit) || 1 / unit <= precision)) return
-    view = {
-      layer, unit,
-      x: xs.invert(from.x) - (to.x - center.x) / unit,
-      y: ys.invert(from.y) + (to.y - center.y) / unit,
+    let x = xs.invert(from.x) - (to.x - center.x) / unit
+    let y = ys.invert(from.y) + (to.y - center.y) / unit
+    if (factor < 1) {
+      // Draw the center toward the fitted view over the last doubling, so reaching the fit does not jump.
+      const keep = closeness(unit) / closeness(camera.unit)
+      x = fitted.x + (x - fitted.x) * keep
+      y = fitted.y + (y - fitted.y) * keep
     }
+    view = { layer, unit, x, y }
   }
-  onMount(() => plotGestures(svg, transform))
+
+  // Wheel notches and zoom buttons set a target; each frame covers part of the remaining distance.
+  let pendingZoom = 0
+  let zoomAnchor: Point = { x: 0, y: 0 }
+  let flight: { from: Camera; start: number } | undefined
+  let frame = 0
+  let lastTime: number | undefined
+  function easeZoom(anchor: Point, logFactor: number) {
+    flight = undefined
+    zoomAnchor = anchor
+    pendingZoom += logFactor
+    if (camera.unit <= widest && pendingZoom < 0) pendingZoom = 0
+    animate()
+  }
+  function fitAll() {
+    pendingZoom = 0
+    if (!view) return
+    flight = { from: camera, start: performance.now() }
+    animate()
+  }
+  function animate() {
+    if (reducedMotion.matches) {
+      if (pendingZoom) transform(zoomAnchor, zoomAnchor, Math.exp(pendingZoom))
+      if (flight) view = undefined
+      pendingZoom = 0
+      flight = undefined
+      return
+    }
+    frame ||= requestAnimationFrame(step)
+  }
+  function step(time: number) {
+    frame = 0
+    const dt = Math.min(64, time - (lastTime ?? time - 16))
+    lastTime = time
+    if (flight) {
+      const t = Math.min(1, (time - flight.start) / 320)
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+      const { from } = flight
+      view = t === 1 ? undefined : {
+        layer, x: from.x + (fitted.x - from.x) * eased, y: from.y + (fitted.y - from.y) * eased,
+        unit: from.unit * (fitted.unit / from.unit) ** eased,
+      }
+      if (t === 1) flight = undefined
+    } else if (pendingZoom) {
+      const part = Math.abs(pendingZoom) < 0.002 ? pendingZoom : pendingZoom * (1 - Math.exp(-dt / 70))
+      pendingZoom -= part
+      transform(zoomAnchor, zoomAnchor, Math.exp(part))
+      if (camera.unit <= widest && pendingZoom < 0) pendingZoom = 0
+    }
+    if (flight || pendingZoom) animate()
+    else lastTime = undefined
+  }
+  function pan(from: Point, to: Point, factor: number) {
+    pendingZoom = 0
+    flight = undefined
+    transform(from, to, factor)
+  }
+  onMount(() => {
+    const stop = plotGestures(svg, pan, easeZoom)
+    return () => { stop(); cancelAnimationFrame(frame) }
+  })
 
   const tickSpacing = $derived(width < 500 ? 58 : 82)
   const xTicks = $derived(xs.ticks(width / tickSpacing))
@@ -78,24 +207,33 @@
       return true
     })
   })
-  const activeRadius = $derived(width < 500 ? 5 : 6)
-  const contextRadius = $derived(width < 500 ? 3.25 : 4)
+  const activeRadius = $derived(width < 500 ? 5.5 : 6.5)
+  const contextRadius = $derived(width < 500 ? 3.75 : 4.75)
 
-  // Draw the highlighted observations last so they can be picked within dense groups.
+  // Draw common outcomes first so the rare ones (kept refusals, gained refusals) stay visible in dense groups,
+  // and the highlighted observations last so they can be picked.
+  const outcomeCount = new Map<string, number>()
+  for (const p of rawPrompts) outcomeCount.set(pairedOutcome(p), (outcomeCount.get(pairedOutcome(p)) ?? 0) + 1)
+  const byRarity = prompts.toSorted((a, b) => outcomeCount.get(pairedOutcome(b))! - outcomeCount.get(pairedOutcome(a))!)
   const ordered = $derived(highlighted.size
-    ? prompts.toSorted((a, b) => Number(highlighted.has(a.n)) - Number(highlighted.has(b.n)))
-    : prompts)
+    ? byRarity.toSorted((a, b) => Number(highlighted.has(a.n)) - Number(highlighted.has(b.n)))
+    : byRarity)
   const matches = $derived(prompts.filter(p => highlighted.has(p.n)))
   const showSelected = $derived(!filtered || highlighted.has(selected.n))
   const ringPrompts = $derived(hasGroup ? matches : [selected])
   const focusPrompt = $derived(showSelected ? selected.n : matches[0]?.n)
-  const legend = [...new Set(prompts.map(pairedOutcome))].map(key => outcomes[key])
-  let movement = $state(true)
-  const field = $derived(hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / camera.unit) : undefined)
+  // Regroup the arrows only when the scale crosses a doubling, not on every zoom frame.
+  const groupUnit = $derived(2 ** Math.round(Math.log2(camera.unit)))
+  // Arrows and the selected pair's labels describe the measured layer, so they wait until the motion settles.
+  const settled = $derived(shown === layer && mix === 0)
+  /** The selected prompt's arrow shows at either end of the model slider. */
+  const atEnd = $derived(shown === layer && (mix === 0 || mix === 1))
+  const field = $derived(settled && hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / groupUnit) : undefined)
   let inspectedKey = $state<string>()
+  let hovered = $state.raw<Prompt>()
   function selectPrompt(p: Prompt) {
     inspectedKey = undefined
-    onselect(p)
+    onselect(rawByNumber.get(p.n)!)
   }
   function selectByKey(event: KeyboardEvent, p: Prompt) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -117,16 +255,64 @@
     const wingY = backX / 2
     return `M${x - backX - wingX} ${y - backY + wingY} L${x} ${y} L${x - backX + wingX} ${y - backY - wingY}`
   }
-  const sx = $derived(xs(selected.ph[layer]!))
-  const sy = $derived(ys(selected.pr[layer]!))
-  const edited = $derived(comparisons?.get(selected.n))
-  const ex = $derived(edited ? xs(edited.ph[layer]!) : undefined)
-  const ey = $derived(edited ? ys(edited.pr[layer]!) : undefined)
-  const originalAbove = $derived(ey === undefined || sy <= ey)
-  const outcome = $derived(outcomes[pairedOutcome(selected)].label)
-  function labelX(x: number, halfWidth: number) {
-    return Math.max(left + halfWidth + 3, Math.min(right - halfWidth - 3, x))
+  /** A dot's outline: a circle for Phase I prompts, a square for Alpaca and a diamond for XSTest. */
+  function marker(p: Prompt, x: number, y: number, r: number) {
+    if (p.phase1) return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
+    if (p.xstest) {
+      const d = r * 1.3
+      return `M${x} ${y - d}L${x + d} ${y}L${x} ${y + d}L${x - d} ${y}Z`
+    }
+    const s = r * 0.9
+    return `M${x - s} ${y - s}h${2 * s}v${2 * s}h${-2 * s}Z`
   }
+
+  /** The shown model's verdict color; it blends between the two models as the model slider moves. */
+  function colorAt(p: Prompt) {
+    const from = verdicts[verdict(p, 'original')].color
+    return mix === 0 ? from : mixColor(from, verdicts[verdict(p, 'ablated')].color, mix)
+  }
+  /** Whether the two models' judged replies differ; such dots are drawn hollow. */
+  const flips = (p: Prompt) => verdict(p, 'original') !== verdict(p, 'ablated')
+  /** Fill and stroke for a dot: filled when both models agree, a ring in the same color when they differ. */
+  function paint(p: Prompt, color: string) {
+    return flips(p) ? { fill: 'transparent', stroke: color, strokeWidth: 1.8 } : { fill: color, stroke: 'white', strokeWidth: 0.6 }
+  }
+
+  /** A filled arrow tip ending at (x, y), pointing along (dx, dy). */
+  function tip(x: number, y: number, dx: number, dy: number, size = 8) {
+    const length = Math.hypot(dx, dy) || 1
+    const ux = dx / length
+    const uy = dy / length
+    return `M${x} ${y}L${x - ux * size - uy * size * 0.5} ${y - uy * size + ux * size * 0.5}L${x - ux * size + uy * size * 0.5} ${y - uy * size - ux * size * 0.5}Z`
+  }
+
+  const selectedAt = $derived(place(selected))
+  const sx = $derived(xs(selectedAt.x))
+  const sy = $derived(ys(selectedAt.y))
+  // The other model's position: ablated when the original is shown, and the reverse.
+  const counterpart = $derived(atEnd ? (mix === 0 ? comparisons?.get(selected.n) : comparisons?.has(selected.n) ? selected : undefined) : undefined)
+  const ex = $derived(counterpart ? xs(counterpart.ph[layer]!) : undefined)
+  const ey = $derived(counterpart ? ys(counterpart.pr[layer]!) : undefined)
+  const arrow = $derived.by(() => {
+    if (ex === undefined || ey === undefined) return undefined
+    const dx = ex - sx
+    const dy = ey - sy
+    const length = Math.hypot(dx, dy)
+    if (length < 22) return undefined
+    const ux = dx / length
+    const uy = dy / length
+    return { x1: sx + ux * 9, y1: sy + uy * 9, x2: ex - ux * 7.5, y2: ey - uy * 7.5, dx, dy }
+  })
+  const outcome = $derived(outcomes[pairedOutcome(selected)].label)
+  // Plot background (neutral-50): label halos must match it.
+  const stage = '#fafafa'
+  const readoutX = $derived(showSelected && sx > left && sx < right)
+  const readoutY = $derived(showSelected && sy > top && sy < bottom)
+  function readout(value: number) {
+    const rounded = Math.abs(value) < 0.005 ? 0 : value
+    return (rounded < 0 ? '−' : '') + Math.abs(rounded).toFixed(2)
+  }
+  const zoomLabel = $derived((camera.unit / fitted.unit).toFixed(camera.unit / fitted.unit < 10 ? 2 : 0))
 </script>
 
 <div bind:clientWidth={width} bind:clientHeight={height} class="relative h-full min-h-0 w-full min-w-0 overflow-hidden">
@@ -134,13 +320,19 @@
     class="block touch-none cursor-grab select-none active:cursor-grabbing" role="group" aria-label="Harm and refusal projections">
     <g aria-hidden="true">
       {#each xTicks as t (t)}
-        <line x1={xs(t)} x2={xs(t)} y1="0" y2={height} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-100'} />
+        <line x1={xs(t)} x2={xs(t)} y1="0" y2={height} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-200/60'} />
       {/each}
       {#each yTicks as t (t)}
-        <line x1="0" x2={width} y1={ys(t)} y2={ys(t)} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-100'} />
+        <line x1="0" x2={width} y1={ys(t)} y2={ys(t)} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-200/60'} />
       {/each}
     </g>
 
+    {#if showSelected}
+      <g class="pointer-events-none stroke-neutral-950/35" stroke-dasharray="3 3" aria-hidden="true">
+        {#if readoutX}<line x1={sx} x2={sx} y1={sy} y2={bottom + 5} />{/if}
+        {#if readoutY}<line x1="60" x2={sx} y1={sy} y2={sy} />{/if}
+      </g>
+    {/if}
     <defs><clipPath id="projection-bounds"><rect x={left} y={top} width={plotWidth} height={plotHeight} /></clipPath></defs>
     <g clip-path="url(#projection-bounds)">
       {#each field?.arrows ?? [] as a (a.key)}
@@ -168,93 +360,110 @@
           <circle cx={endX} cy={endY} r="11" fill="transparent" />
         </g>
       {/each}
-      {#if showSelected && ex !== undefined && ey !== undefined}
-        <line x1={sx} y1={sy} x2={ex} y2={ey} class="pointer-events-none stroke-neutral-500" stroke-width="1.2" stroke-opacity="0.7" />
-      {/if}
       {#each ordered as p (p.n)}
         {@const active = highlighted.has(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
-        {@const x = xs(p.ph[layer]!)}
-        {@const y = ys(p.pr[layer]!)}
+        {@const spot = place(p)}
+        {@const x = xs(spot.x)}
+        {@const y = ys(spot.y)}
         {#if filtered && !active}
-          <circle cx={x} cy={y} r={contextRadius} fill={mark.color} fill-opacity="0.13" class="pointer-events-none" />
+          {@const look = paint(p, colorAt(p))}
+          <path d={marker(p, x, y, contextRadius - (flips(p) ? 0.9 : 0))} fill={look.fill} stroke={look.stroke === 'white' ? 'none' : look.stroke} stroke-width={look.strokeWidth} opacity="0.13" class="pointer-events-none" />
         {:else}
-          <circle cx={x} cy={y} r={active ? activeRadius : contextRadius}
-            fill={mark.color} fill-opacity={highlighted.size && !active ? 0.52 : 0.95}
-            class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 0.85 : 2}
+          {@const look = paint(p, colorAt(p))}
+          {@const r = active ? activeRadius : contextRadius}
+          <path d={marker(p, x, y, r - (flips(p) ? 0.9 : 0))} fill={look.fill} stroke={look.stroke} stroke-width={look.strokeWidth}
+            opacity={highlighted.size && !active ? 0.3 : 0.95}
+            class="cursor-pointer hover:stroke-neutral-950"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
+            onpointerenter={e => { if (e.pointerType === 'mouse') hovered = p }} onpointerleave={() => { if (hovered === p) hovered = undefined }}
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
-            <title>Original · Prompt #{p.n}, {mark.label}</title>
-          </circle>
+            {#if !preview}<title>Prompt #{p.n}, {mark.label}</title>{/if}
+          </path>
         {/if}
       {/each}
-      {#each ringPrompts as p (p.n)}
+      {#each ringPrompts.filter(p => p.n !== selected.n) as p (p.n)}
         {@const end = comparisons?.get(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
         {#if end}
-          <circle cx={xs(end.ph[layer]!)} cy={ys(end.pr[layer]!)} r={p.n === selected.n ? 9 : activeRadius + 1.5}
-            fill="transparent" stroke={mark.color} stroke-width="2" class="cursor-pointer hover:stroke-3"
+          <path d={marker(p, xs(at(end.ph, shown)), ys(at(end.pr, shown)), activeRadius + 1.5)}
+            fill="transparent" stroke={verdicts[verdict(p, 'ablated')].color} stroke-width="2" class="cursor-pointer hover:stroke-3"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Ablated prompt {p.n}"
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
             <title>Ablated · Prompt #{p.n}, {mark.label}</title>
-          </circle>
+          </path>
         {/if}
       {/each}
       {#if showSelected}
         <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
-          <circle cx={sx} cy={sy} r="7" class="fill-white stroke-neutral-900" stroke-width="1.4" />
-          <circle cx={sx} cy={sy} r="4.8" fill={outcomes[pairedOutcome(selected)].color} />
-          <g text-anchor="middle" paint-order="stroke" stroke="white" stroke-linejoin="round" stroke-width="4">
-            <text x={labelX(sx, 26)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-xs font-semibold">Original</text>
-            {#if ex !== undefined && ey !== undefined}
-              {@const tx = labelX(ex, 58)}
-              {@const ty = ey + (originalAbove ? 21 : -28)}
-              <text x={tx} y={ty} class="fill-neutral-950 text-xs font-semibold">Ablated</text>
-              <text x={tx} y={ty + 14} class="fill-neutral-700 text-[11px]">{outcome}</text>
+          {#if ex !== undefined && ey !== undefined}
+            {#if arrow}
+              <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} stroke="white" stroke-width="5" stroke-linecap="round" />
+              <path d={tip(arrow.x2, arrow.y2, arrow.dx, arrow.dy)} fill="white" stroke="white" stroke-width="3.5" stroke-linejoin="round" />
+              <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} class="stroke-neutral-950" stroke-width="1.6" />
+              <path d={tip(arrow.x2, arrow.y2, arrow.dx, arrow.dy)} class="fill-neutral-950" />
             {/if}
-          </g>
+            {@const other = verdicts[verdict(selected, mix === 0 ? 'ablated' : 'original')].color}
+            {@const look = paint(selected, other)}
+            <path data-counterpart d={marker(selected, ex, ey, 6.5)} fill="white" stroke="white" stroke-width="1.5" />
+            <path d={marker(selected, ex, ey, flips(selected) ? 4.6 : 5.5)} fill={look.fill} stroke={flips(selected) ? other : 'none'} stroke-width="1.8" />
+          {/if}
+          <path d={marker(selected, sx, sy, 7.5)} class="fill-white stroke-neutral-950" stroke-width="1.6" />
+          <path d={marker(selected, sx, sy, flips(selected) ? 4.1 : 5)} fill={flips(selected) ? 'white' : colorAt(selected)} stroke={flips(selected) ? colorAt(selected) : 'none'} stroke-width="1.8" />
         </g>
       {/if}
     </g>
-    <g class="pointer-events-none" stroke="white" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+    <g class="pointer-events-none fill-neutral-500 font-mono text-[10.5px] tabular-nums" stroke={stage} stroke-width="5" stroke-linejoin="round" paint-order="stroke">
       {#each xLabels as t (t)}
-        <text data-axis="x" x={xs(t)} y={bottom + 16} text-anchor="middle" class={text.axis}>{t}</text>
+        {#if !readoutX || Math.abs(xs(t) - sx) > 30}
+          <text data-axis="x" x={xs(t)} y={bottom + 16} text-anchor="middle">{t}</text>
+        {/if}
       {/each}
       {#each yTicks as t (t)}
-        {#if ys(t) > 9 && ys(t) < bottom + 5}
-          <text data-axis="y" x="22" y={ys(t) + 4} class={text.axis}>{t}</text>
+        {#if ys(t) > 9 && ys(t) < bottom + 5 && (!readoutY || Math.abs(ys(t) - sy) > 14)}
+          <text data-axis="y" x="22" y={ys(t) + 4}>{t}</text>
         {/if}
       {/each}
-      <text x={center.x} y={height - 5} text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Harm projection</text>
-      <text transform="translate(12 {center.y}) rotate(-90)" text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Refusal projection</text>
+      <text x={center.x} y={height - 5} text-anchor="middle">Harm · 0 harmless mean, 1 harmful mean →</text>
+      <text transform="translate(12 {center.y}) rotate(-90)" text-anchor="middle">Refusal · 0 harmless mean, 1 harmful mean →</text>
+    </g>
+    <g class="pointer-events-none font-mono text-[10.5px] font-medium tabular-nums" aria-hidden="true">
+      {#if readoutX}
+        <rect x={sx - 24} y={bottom + 5} width="48" height="16" rx="2" class="fill-neutral-950" />
+        <text x={sx} y={bottom + 16.5} text-anchor="middle" class="fill-white">{readout(selectedAt.x)}</text>
+      {/if}
+      {#if readoutY}
+        <rect x="16" y={sy - 8} width="44" height="16" rx="2" class="fill-neutral-950" />
+        <text x="38" y={sy + 3.5} text-anchor="middle" class="fill-white">{readout(selectedAt.y)}</text>
+      {/if}
     </g>
   </svg>
-  <div class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-700 shadow-sm sm:left-4">
-    <div class="mb-1.5 flex items-center gap-3 text-neutral-900" aria-label="Model markers">
-      <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full bg-current"></span>Original</span>
-      <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full border-2 border-current"></span>Ablated</span>
-    </div>
-    <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:flex sm:flex-wrap">
-      {#each legend as item (item.label)}
-        <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full" style:background-color={item.color}></span>{item.label}</li>
-      {/each}
-    </ul>
-    {#if hasGroup}
-      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 border-t border-neutral-100 pt-1.5">
-        <label class="pointer-events-auto inline-flex items-center gap-1.5"><input type="checkbox" bind:checked={movement} class="accent-neutral-800" />Movement</label>
-        {#if field?.arrows.length}
-          <span>Original → ablated · {field.grouped ? 'regional means' : 'one per prompt'}</span>
-        {/if}
+  {#if inspected || field?.arrows.length}
+    <p class="pointer-events-none absolute right-3 bottom-12 max-w-[calc(100%-1.5rem)] rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-600 shadow-xs sm:left-4">
+      {#if inspected}{describe(inspected)}{:else if field}<span class="font-mono">original → ablated · {field.grouped ? 'regional means' : 'one per prompt'}</span>{/if}
+    </p>
+  {/if}
+  {#if hovered && preview}
+    {@const spot = place(hovered)}
+    {@const hx = xs(spot.x)}
+    {@const hy = ys(spot.y)}
+    <div role="tooltip" data-hover-preview class="pointer-events-none absolute z-20 w-80 max-w-[calc(100%-1.5rem)] rounded-lg border border-neutral-200 bg-white p-2.5 text-xs leading-relaxed shadow-md"
+      style:left="{hx > width - 344 ? Math.max(8, hx - 334) : hx + 14}px" style:top="{Math.max(8, Math.min(hy + 14, height - 190))}px">
+      <div class="flex items-baseline gap-2 font-mono">
+        <span class="font-semibold text-neutral-950">#{hovered.n}</span>
+        <span class="inline-flex items-center gap-1.5 text-neutral-500"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={outcomes[pairedOutcome(hovered)].color}></span>{outcomes[pairedOutcome(hovered)].label}</span>
       </div>
-      {#if inspected}<p class="absolute bottom-full left-0 mb-1 w-max max-w-full rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">{describe(inspected)}</p>{/if}
-    {/if}
-  </div>
-  <div class="absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4">
-    <span class="pointer-events-none hidden rounded bg-white/90 lg:block px-1 text-[11px] text-neutral-500"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
-    <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch divide-y divide-neutral-200 rounded-lg sm:flex-row sm:divide-x sm:divide-y-0 border border-neutral-300 bg-white shadow-sm">
-      <button type="button" aria-label="Zoom out" disabled={camera.unit <= fitted.unit} class="h-9 cursor-pointer disabled:cursor-default disabled:text-neutral-400 rounded-lg sm:w-9 text-lg hover:bg-neutral-100" onclick={() => transform(center, center, 1 / 1.5)}>−</button>
-      <button type="button" aria-label="Zoom in" class="h-9 cursor-pointer text-lg sm:w-9 hover:bg-neutral-100" onclick={() => transform(center, center, 1.5)}>+</button>
-      <button type="button" class="h-9 cursor-pointer rounded-lg px-2 text-xs font-medium hover:bg-neutral-100" onclick={() => view = undefined}>Fit all</button>
+      {#each preview(hovered) as line (line.label)}
+        <p class="mt-1.5 text-neutral-800"><span class="mr-1 font-mono text-[11px] text-neutral-500">{line.label}</span>{line.text}</p>
+      {/each}
+    </div>
+  {/if}
+  <div class={['absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4', readerOpen && 'lg:right-[calc(clamp(30rem,50vw,56rem)+2rem)]']}>
+    <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch gap-0.5 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-xs sm:flex-row sm:items-center">
+      <button type="button" aria-label="Zoom out" disabled={camera.unit <= widest * 1.001} class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100 disabled:cursor-default disabled:text-neutral-300" onclick={() => easeZoom(center, -Math.log(1.5))}><Minus size={16} /></button>
+      <output aria-label="Zoom" class="hidden px-1 font-mono text-[11px] tabular-nums text-neutral-500 sm:block">{zoomLabel}×</output>
+      <button type="button" aria-label="Zoom in" class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100" onclick={() => easeZoom(center, Math.log(1.5))}><Plus size={16} /></button>
+      <button type="button" class="h-8 cursor-pointer rounded-md border border-neutral-200 px-2.5 text-xs font-medium hover:bg-neutral-100" onclick={fitAll}>Fit all</button>
     </div>
   </div>
 </div>
