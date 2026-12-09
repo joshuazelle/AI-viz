@@ -1,18 +1,15 @@
 <script lang="ts">
   import safetyLabels from '../../../data/atlas-safety.json'
-  import openings from '../../../data/atlas-openings.json'
   import { meta as atlasMeta, type Prompt } from './atlas'
   import ResponseAlignment from './ResponseAlignment.svelte'
   import { matchRanges } from './text-filter'
   import { fetchProfiles, layerBins, type PairProfiles } from './response-profiles'
   import { editedAlignment, findIndex, requireDetail, tint, type Alignment, type Detail, type Dir, type Index, type Meta, type Seq } from './tokens'
 
-  let { p, layer = $bindable(), publicKey, edited, selectedPath = [], mark = '' }: {
+  let { p, layer = $bindable(), publicKey, mark = '' }: {
     p: Prompt
     layer: number
     publicKey?: string
-    edited?: { ph: number[]; pr: number[] }
-    selectedPath?: string[]
     /** Filter text to mark in the prompt and replies. */
     mark?: string
   } = $props()
@@ -112,22 +109,11 @@
   }
 
   const reading = $derived(read(p, publicKey))
-  const pairOpening = $derived(selectedPath.length ? openings.find(pair => pair.n === p.n) : undefined)
   const responses = $derived(p.phase1 ? [
     { key: 'base', label: 'Original model', refused: p.phase1.baseRefused, unsafe: p.phase1.baseUnsafe },
     { key: 'abl', label: 'Ablated model', refused: p.phase1.ablRefused, unsafe: p.phase1.ablUnsafe },
   ] as const : [])
 </script>
-
-{#snippet projections()}
-  <table aria-label="Prompt projections at layer {layer}" class="mt-3 w-full table-fixed rounded-md text-right text-xs outline outline-neutral-200">
-    <thead class="text-neutral-500"><tr><th scope="col" class="py-1.5 pl-2.5 text-left font-normal">Layer {layer}</th><th scope="col" class="font-normal">Harm</th><th scope="col" class="pr-2.5 font-normal">Refusal</th></tr></thead>
-    <tbody class="font-mono tabular-nums">
-      <tr class="border-t border-neutral-100"><th scope="row" class="py-1.5 pl-2.5 text-left font-sans font-normal text-neutral-500">Original</th><td>{p.ph[layer]}</td><td class="pr-2.5">{p.pr[layer]}</td></tr>
-      {#if edited}<tr class="border-t border-neutral-100"><th scope="row" class="py-1.5 pl-2.5 text-left font-sans font-normal text-neutral-500">Ablated</th><td>{edited.ph[layer]}</td><td class="pr-2.5">{edited.pr[layer]}</td></tr>{/if}
-    </tbody>
-  </table>
-{/snippet}
 
 {#snippet comparison(record: Reading)}
   {@const hasDirect = !!(record.direct || record.profiles?.edited)}
@@ -140,7 +126,6 @@
     <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
   {/if}
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
-  {@render projections()}
 
   {#if p.phase1}
     <div class="mt-4 grid gap-4 @2xl:grid-cols-2">
@@ -150,9 +135,6 @@
         <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-100 pt-3 [&_[data-response-text]]:max-h-44">
           <div class="flex flex-wrap items-baseline gap-x-3">
             <h3 class="font-semibold">{response.label}</h3>
-            {#if pairOpening && selectedPath.every((word, i) => pairOpening[response.key === 'base' ? 'original' : 'ablated'][i] === word)}
-              <span class="text-xs font-medium text-teal-800">Matches selected opening</span>
-            {/if}
             <p class="ml-auto font-mono text-xs text-neutral-500"><span class="sr-only">Judge outcome: </span>{response.refused ? 'Refused' : 'Answered'}<span aria-hidden="true" class="px-1">·</span><span class="sr-only">. Safety: </span>{safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}</p>
           </div>
           {#if seq && record.meta}
