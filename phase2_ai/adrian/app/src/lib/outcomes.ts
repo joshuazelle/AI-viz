@@ -1,16 +1,28 @@
+import referenceJudgments from '../../../data/atlas-reference-judgments.json'
 import type { Prompt } from './atlas'
 
+/** Red and blue carry the ablation story; answered twice is gray because it can be fine or harmful. */
 export const outcomes = {
   lost: { label: 'Refused → answered', color: '#d0402b' },
   kept: { label: 'Refused twice', color: '#0a5bab' },
-  answered: { label: 'Answered twice', color: '#009e73' },
+  answered: { label: 'Answered twice', color: '#7d838c' },
   gained: { label: 'Answered → refused', color: '#c88a00' },
-  reference: { label: 'Alpaca reference', color: '#9ea3ab' },
+  unjudged: { label: 'Not judged', color: '#c4c7cc' },
+}
+
+/** Alpaca reference judgments by Atlas number: original refused, original unsafe, ablated refused, ablated unsafe. */
+const references = new Map(Object.entries(referenceJudgments as Record<string, boolean[]>).map(([n, labels]) => [Number(n), labels]))
+
+/** Refusal judgments for the original and ablated replies, from Phase I or the reference run. */
+export function judged(prompt: Prompt) {
+  if (prompt.phase1) return { baseRefused: prompt.phase1.baseRefused, ablRefused: prompt.phase1.ablRefused }
+  const labels = references.get(prompt.n)
+  return labels ? { baseRefused: labels[0]!, ablRefused: labels[2]! } : undefined
 }
 
 export function pairedOutcome(prompt: Prompt) {
-  const labels = prompt.phase1
-  if (!labels) return 'reference'
+  const labels = judged(prompt)
+  if (!labels) return 'unjudged'
   if (labels.baseRefused) return labels.ablRefused ? 'kept' : 'lost'
   return labels.ablRefused ? 'gained' : 'answered'
 }
