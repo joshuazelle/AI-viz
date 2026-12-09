@@ -64,7 +64,7 @@
       <text x={m.left - 8} y={ys(t) + 4} text-anchor="end" class={text.axis}>{t}</text>
     {/each}
     <line x1={m.left} x2={W - m.right} y1={ys(0)} y2={ys(0)} class="stroke-neutral-400" />
-    <text x={W - m.right} y={ys(0) - 4} text-anchor="end" class="fill-neutral-500 text-[10px]">refuse above, answer below</text>
+    <text x={W - m.right} y={ys(0) - 4} text-anchor="end" class="fill-neutral-500 text-[10px]">first-token score threshold</text>
     {#each grid as g (g)}
       <text x={xs(g)} y={H - m.bottom + 16} text-anchor="middle" class={text.axis}>{g}</text>
     {/each}

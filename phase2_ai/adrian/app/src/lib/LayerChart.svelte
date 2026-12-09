@@ -43,6 +43,7 @@
       return { ...s, values }
     }),
   )
+  const canCompare = $derived(split.pos.length > 0 && split.neg.length > 0)
 
   const xs = scaleLinear().domain([0, last]).range([m.left, W - m.right])
   const ys = scaleLinear().domain([0.3, 1]).range([H - m.bottom, m.top])
@@ -73,6 +74,7 @@
   }
 </script>
 
+{#if canCompare}
 <div class="relative">
   <svg
     viewBox="0 0 {W} {H}"
@@ -84,8 +86,12 @@
     aria-valuemax={last - 1}
     aria-valuenow={layer}
     onkeydown={(e) => {
-      if (e.key === 'ArrowLeft') onlayer(Math.max(layer - 1, 1))
-      if (e.key === 'ArrowRight') onlayer(Math.min(layer + 1, last - 1))
+      const next = {
+        ArrowLeft: layer - 1, ArrowDown: layer - 1, ArrowRight: layer + 1, ArrowUp: layer + 1, Home: 1, End: last - 1,
+      }[e.key]
+      if (next === undefined) return
+      e.preventDefault()
+      onlayer(Math.min(Math.max(next, 1), last - 1))
     }}
     onpointermove={(e) => (hoverLayer = layerAt(e))}
     onpointerleave={() => (hoverLayer = null)}
@@ -126,3 +132,6 @@
     </Tip>
   {/if}
 </div>
+{:else}
+  <p class="py-8 text-sm text-slate-600">Show prompts from both groups to compare their scores.</p>
+{/if}

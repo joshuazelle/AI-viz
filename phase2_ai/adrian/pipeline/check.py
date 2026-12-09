@@ -13,7 +13,10 @@ leaks: does the built page or the data share an 8-word run with any prompt or mo
 """
 
 import argparse
+import base64
+import hashlib
 import json
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -87,11 +90,46 @@ def check_leaks(phase1: Path, published: list[Path], n: int) -> bool:
     return hits == 0
 
 
+def check_paired(data: Path, local: bool) -> bool:
+    original = json.loads((data / "atlas.json").read_text(encoding="utf-8"))["prompts"]
+    path = data / "atlas-ablated.json"
+    edited = json.loads(path.read_text(encoding="utf-8"))["rows"]
+    if len(edited) != 1500 or len(original) != len(edited):
+        return False
+    for n, (before, after) in enumerate(zip(original, edited, strict=True)):
+        if set(after) != {"n", "ph", "pr"} or before["n"] != n or after["n"] != n:
+            return False
+        if any(len(after[k]) != 32 or not all(math.isfinite(x) for x in after[k]) for k in ("ph", "pr")):
+            return False
+    print(f"{len(edited)} paired rows, 32 layers and two finite projections per row")
+    print(f"Edited export SHA-256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
+    if local:
+        phase = [row for row in original if row["set"] == "phase1"]
+        for row in phase:
+            key = f"p{row['n']}"
+            saved = json.loads((data / "private/tokens" / f"{key}.json").read_text(encoding="utf-8"))["seqs"]["abl"]
+            trace = json.loads((data / "private/atlas-ablated-tokens" / f"{key}.json").read_text(encoding="utf-8"))
+            raw = json.dumps(saved["tokens"], ensure_ascii=False, separators=(",", ":")).encode()
+            if trace["key"] != key or trace["version"] != 1 or trace["seg"] != saved["seg"]:
+                return False
+            if "tokens" in trace or hashlib.sha256(raw).hexdigest() != trace["tokensSha256"]:
+                return False
+            for kind in ("r", "h"):
+                if not 0 < trace[f"{kind}Scale"] <= 1 / 127:
+                    return False
+                if len(base64.b64decode(trace[kind], validate=True)) != 32 * len(saved["tokens"]):
+                    return False
+        print(f"{len(phase)} local edited profiles verified against the saved sequences")
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("auc")
     a.add_argument("--atlas", type=Path, default=HERE.parent / "data" / "atlas.json")
+    paired = sub.add_parser("paired", help="verify the anonymous original and edited plot exports")
+    paired.add_argument("--local", action="store_true", help="also verify local edited-response token profiles")
     leak = sub.add_parser("leaks")
     leak.add_argument("--phase1", type=Path, required=True, help="folder with baseline/ablation_completions.jsonl")
     leak.add_argument("paths", type=Path, nargs="+", help="files or folders that are published")
@@ -99,6 +137,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.cmd == "auc":
         report_auc(args.atlas)
+    elif args.cmd == "paired":
+        if not check_paired(HERE.parent / "data", args.local):
+            raise SystemExit(1)
     elif not check_leaks(args.phase1, args.paths, args.n):
         raise SystemExit(1)
 
