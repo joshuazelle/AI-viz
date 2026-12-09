@@ -117,9 +117,6 @@
 </script>
 
 <main class="mx-auto max-w-screen-2xl px-4 pb-10 sm:px-8 lg:px-12">
-  <header class="border-b border-neutral-300 py-4">
-    <h1 class="text-lg font-semibold">Refusal Atlas <span class="ml-1 text-xs font-normal text-neutral-500">Qwen3.5-4B</span></h1>
-  </header>
   <section aria-label="Prompt comparison" id="projection-plot" tabindex="-1" class="pt-4">
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <label class="inline-flex items-center gap-2 text-sm font-medium">
