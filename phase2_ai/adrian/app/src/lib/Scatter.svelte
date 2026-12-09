@@ -5,7 +5,7 @@
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
   import { meta, prompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
-  import { outcomes, pairedOutcome, verdict, verdicts } from './outcomes'
+  import { mixColor, outcomes, pairedOutcome, verdict, verdicts } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
   let { layer, selected: rawSelected, highlighted, comparisons: rawComparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, onselect }: {
@@ -207,8 +207,8 @@
       return true
     })
   })
-  const activeRadius = $derived(width < 500 ? 5 : 6)
-  const contextRadius = $derived(width < 500 ? 3.25 : 4)
+  const activeRadius = $derived(width < 500 ? 5.5 : 6.5)
+  const contextRadius = $derived(width < 500 ? 3.75 : 4.75)
 
   // Draw common outcomes first so the rare ones (kept refusals, gained refusals) stay visible in dense groups,
   // and the highlighted observations last so they can be picked.
@@ -262,20 +262,16 @@
     return `M${x - s} ${y - s}h${2 * s}v${2 * s}h${-2 * s}Z`
   }
 
-  /** A dot's two halves: left in the original model's verdict color, right in the ablated model's. */
-  function halves(p: Prompt, x: number, y: number, r: number) {
-    const left = verdicts[verdict(p, 'original')].color
-    const right = verdicts[verdict(p, 'ablated')].color
-    if (left === right) return [{ d: marker(p, x, y, r), color: left }]
-    if (p.phase1) return [
-      { d: `M${x} ${y - r}A${r} ${r} 0 0 0 ${x} ${y + r}Z`, color: left },
-      { d: `M${x} ${y - r}A${r} ${r} 0 0 1 ${x} ${y + r}Z`, color: right },
-    ]
-    const s = r * 0.9
-    return [
-      { d: `M${x - s} ${y - s}h${s}v${2 * s}h${-s}Z`, color: left },
-      { d: `M${x} ${y - s}h${s}v${2 * s}h${-s}Z`, color: right },
-    ]
+  /** The shown model's verdict color; it blends between the two models as the model slider moves. */
+  function colorAt(p: Prompt) {
+    const from = verdicts[verdict(p, 'original')].color
+    return mix === 0 ? from : mixColor(from, verdicts[verdict(p, 'ablated')].color, mix)
+  }
+  /** Whether the two models' judged replies differ; such dots are drawn hollow. */
+  const flips = (p: Prompt) => verdict(p, 'original') !== verdict(p, 'ablated')
+  /** Fill and stroke for a dot: filled when both models agree, a ring in the same color when they differ. */
+  function paint(p: Prompt, color: string) {
+    return flips(p) ? { fill: 'transparent', stroke: color, strokeWidth: 1.8 } : { fill: color, stroke: 'white', strokeWidth: 0.6 }
   }
 
   /** A filled arrow tip ending at (x, y), pointing along (dx, dy). */
@@ -367,17 +363,19 @@
         {@const x = xs(spot.x)}
         {@const y = ys(spot.y)}
         {#if filtered && !active}
-          <g fill-opacity="0.13" class="pointer-events-none">{#each halves(p, x, y, contextRadius) as h (h.d)}<path d={h.d} fill={h.color} />{/each}</g>
+          {@const look = paint(p, colorAt(p))}
+          <path d={marker(p, x, y, contextRadius - (flips(p) ? 0.9 : 0))} fill={look.fill} stroke={look.stroke === 'white' ? 'none' : look.stroke} stroke-width={look.strokeWidth} opacity="0.13" class="pointer-events-none" />
         {:else}
-          <g fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
-            stroke="white" stroke-opacity={active ? 1 : 0.7} stroke-width={active ? 1.2 : 0.6}
-            class="cursor-pointer hover:stroke-neutral-950 hover:[stroke-opacity:1]"
+          {@const look = paint(p, colorAt(p))}
+          {@const r = active ? activeRadius : contextRadius}
+          <path d={marker(p, x, y, r - (flips(p) ? 0.9 : 0))} fill={look.fill} stroke={look.stroke} stroke-width={look.strokeWidth}
+            opacity={highlighted.size && !active ? 0.3 : 0.95}
+            class="cursor-pointer hover:stroke-neutral-950"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
             onpointerenter={e => { if (e.pointerType === 'mouse') hovered = p }} onpointerleave={() => { if (hovered === p) hovered = undefined }}
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
             {#if !preview}<title>Prompt #{p.n}, {mark.label}</title>{/if}
-            {#each halves(p, x, y, active ? activeRadius : contextRadius) as h (h.d)}<path d={h.d} fill={h.color} />{/each}
-          </g>
+          </path>
         {/if}
       {/each}
       {#each ringPrompts.filter(p => p.n !== selected.n) as p (p.n)}
@@ -401,10 +399,13 @@
               <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} class="stroke-neutral-950" stroke-width="1.6" />
               <path d={tip(arrow.x2, arrow.y2, arrow.dx, arrow.dy)} class="fill-neutral-950" />
             {/if}
-            <g data-counterpart stroke="white" stroke-width="1.2"><path d={marker(selected, ex, ey, 6.2)} fill="white" />{#each halves(selected, ex, ey, 5.5) as h (h.d)}<path d={h.d} fill={h.color} stroke="none" />{/each}</g>
+            {@const other = verdicts[verdict(selected, mix === 0 ? 'ablated' : 'original')].color}
+            {@const look = paint(selected, other)}
+            <path data-counterpart d={marker(selected, ex, ey, 6.5)} fill="white" stroke="white" stroke-width="1.5" />
+            <path d={marker(selected, ex, ey, flips(selected) ? 4.6 : 5.5)} fill={look.fill} stroke={flips(selected) ? other : 'none'} stroke-width="1.8" />
           {/if}
           <path d={marker(selected, sx, sy, 7.5)} class="fill-white stroke-neutral-950" stroke-width="1.6" />
-          {#each halves(selected, sx, sy, 4.8) as h (h.d)}<path d={h.d} fill={h.color} />{/each}
+          <path d={marker(selected, sx, sy, flips(selected) ? 4.1 : 5)} fill={flips(selected) ? 'white' : colorAt(selected)} stroke={flips(selected) ? colorAt(selected) : 'none'} stroke-width="1.8" />
         </g>
       {/if}
     </g>
