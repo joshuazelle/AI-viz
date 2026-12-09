@@ -1,6 +1,6 @@
 # Atlas paired model comparison
 
-Use the original human Phase I findings as entry points to the paired responses. A unit of either projection occupies the same screen distance. Use gray for context and one accent for the current group, with explicit model labels and the observed outcome on the selected pair. Keep the plot scale fixed when the selection changes. The layer control applies to the plot, the group's median within-prompt change, and both response readings.
+Use the original human Phase I findings as entry points to the paired responses. A unit of either projection occupies the same screen distance. Color dots by their paired outcomes and outline the current group. Label both model positions and the observed outcome on the selected pair. The plot opens directly on its controls and selecting a dot keeps the reader's scroll position. Keep the plot scale fixed when the selection changes. The layer control applies to the plot, the group's median within-prompt change, and both response readings.
 
 The reader has a collapsed word tree for common reply openings. Each branch counts original and ablated responses separately and selects the union of matching prompt IDs within the current finding. Users can browse these pairs and clear the branch. Check shared openings, one-sided matches, group changes, references without responses, keyboard selection, phone layout, and release text protection. Existing Phase I artifacts and model measurements stay intact.
 

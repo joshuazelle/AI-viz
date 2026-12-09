@@ -70,8 +70,8 @@
     {#each ordered as p (p.n)}
       {@const active = highlighted.has(p.n)}
       <circle cx={xs(p.ph[layer]!)} cy={ys(p.pr[layer]!)} r={active ? activeRadius : contextRadius}
-        class={['cursor-pointer stroke-transparent hover:stroke-neutral-950', active ? 'fill-teal-700' : 'fill-neutral-400']}
-        fill-opacity={active ? 0.9 : 0.43} stroke-width="2"
+        fill={outcomes[pairedOutcome(p)].color} fill-opacity={highlighted.size && !active ? 0.52 : 0.92}
+        class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 1 : 2}
         role="button" tabindex={p.n === selected.n ? 0 : -1} aria-label="Prompt {p.n}"
         onclick={() => onselect(p)}
         onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(p) } }}>

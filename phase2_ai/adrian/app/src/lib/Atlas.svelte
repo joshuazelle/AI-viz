@@ -5,7 +5,7 @@
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
   import { auroc, median, meta, prompts, readEditedProjections, type EditedProjection, type Prompt } from './atlas'
-  import { pairedOutcome } from './outcomes'
+  import { outcomes, pairedOutcome } from './outcomes'
   import OpeningTree from './OpeningTree.svelte'
   import Scatter from './Scatter.svelte'
   import Detail from './Detail.svelte'
@@ -23,6 +23,7 @@
     { id: 'kept', label: 'Refused twice', numbers: kept.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
   ]
   const allNumbers = prompts.map(p => p.n)
+  const legend = [...new Set(prompts.map(pairedOutcome))].map(key => outcomes[key])
   const pairedNumbers = prompts.filter(p => p.phase1).map(p => p.n)
   const zero = meta.doseGrid.indexOf(0)
   const minusOne = meta.doseGrid.indexOf(-1)
@@ -124,13 +125,15 @@
         <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="w-32 accent-neutral-800" />
       </label>
     </div>
+    <ul aria-label="Prompt outcomes, original model to ablated model" class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-700">
+      {#each legend as item (item.label)}
+        <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={item.color}></span>{item.label}</li>
+      {/each}
+    </ul>
     <div class="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
       <Scatter {layer} {selected} {highlighted} {comparisons} onselect={pick} />
       <aside class="min-w-0 space-y-3 border-t border-neutral-200 py-3 lg:mt-8 lg:border-t-2" aria-label="Group at the selected layer">
-        <div class="flex items-center gap-2 text-sm font-semibold">
-          <span aria-hidden="true" class={['size-2 shrink-0 rounded-full', activeNumbers ? 'bg-teal-700' : 'bg-neutral-400']}></span>
-          <h2>{selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
-        </div>
+        <h2 class="text-sm font-semibold">{selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
         {#if selectedPath.length}
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span class="font-medium text-teal-800">{selectedPath.map(word => word === '(other)' ? 'Other' : word).join(' ')}…</span>
@@ -147,8 +150,7 @@
           <p class="text-sm leading-relaxed text-neutral-600">{cohort.description}</p>
         {/if}
         <p class="text-xs leading-relaxed text-neutral-600">
-          {activeNumbers ? 'Colored dots mark the highlighted prompts. Gray dots show the rest.' : 'Each gray dot is one original prompt, including 500 reference prompts.'}
-          Select a dot to read its responses.
+          {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each dot is one prompt, including 500 reference prompts.'}
         </p>
         <div class="flex flex-col items-start gap-2 text-sm font-medium underline underline-offset-4">
           <a href="#selected-prompt">Read prompt #{selected.n} ↓</a>
