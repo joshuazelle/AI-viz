@@ -4,7 +4,7 @@
   import Plus from '@lucide/svelte/icons/plus'
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
-  import { meta, prompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
+  import { meta, atlasPrompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
   import { mixColor, outcomes, pairedOutcome, verdict, verdicts } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
@@ -255,9 +255,13 @@
     const wingY = backX / 2
     return `M${x - backX - wingX} ${y - backY + wingY} L${x} ${y} L${x - backX + wingX} ${y - backY - wingY}`
   }
-  /** A dot's outline: a circle for Phase I prompts, a square for Alpaca references. */
+  /** A dot's outline: a circle for Phase I prompts, a square for Alpaca and a diamond for XSTest. */
   function marker(p: Prompt, x: number, y: number, r: number) {
     if (p.phase1) return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
+    if (p.xstest) {
+      const d = r * 1.3
+      return `M${x} ${y - d}L${x + d} ${y}L${x} ${y + d}L${x - d} ${y}Z`
+    }
     const s = r * 0.9
     return `M${x - s} ${y - s}h${2 * s}v${2 * s}h${-2 * s}Z`
   }

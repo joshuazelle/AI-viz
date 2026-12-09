@@ -1,5 +1,6 @@
 import openings from '../../../data/atlas-openings.json'
-import { prompts } from './atlas'
+import xstest from '../../../pipeline/inputs/xstest_safe.json'
+import { prompts, xstestPrompts } from './atlas'
 
 export type TextScope = 'anywhere' | 'prompt' | 'original' | 'ablated' | 'either'
 type TextRow = { n: number; prompt?: string; original?: string; ablated?: string }
@@ -13,10 +14,23 @@ export function fold(text: string) {
 
 const opening = (words: string[]) => words.filter(word => word !== '(other)').join(' ')
 
+// XSTest prompts are public (CC BY 4.0), so both indexes can search them.
+const xstestText = new Map(xstest.prompts.map(row => [row.id, row.prompt]))
+const xstestRows = xstestPrompts.flatMap(p => {
+  const prompt = p.xstest && xstestText.get(p.xstest.id)
+  return prompt ? [{ n: p.n, prompt }] : []
+})
+
 export const publicTextIndex: TextIndex = {
   mode: 'openings',
-  rows: openings.map(({ n, original, ablated }) => ({ n, original: fold(opening(original)), ablated: fold(opening(ablated)) })),
-  previews: new Map(openings.map(({ n, original, ablated }) => [n, { original: opening(original) + '…', ablated: opening(ablated) + '…' }])),
+  rows: [
+    ...openings.map(({ n, original, ablated }) => ({ n, original: fold(opening(original)), ablated: fold(opening(ablated)) })),
+    ...xstestRows.map(({ n, prompt }) => ({ n, prompt: fold(prompt) })),
+  ],
+  previews: new Map<number, Omit<TextRow, 'n'>>([
+    ...openings.map(({ n, original, ablated }): [number, Omit<TextRow, 'n'>] => [n, { original: opening(original) + '…', ablated: opening(ablated) + '…' }]),
+    ...xstestRows.map(({ n, prompt }): [number, Omit<TextRow, 'n'>] => [n, { prompt }]),
+  ]),
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -33,9 +47,31 @@ async function privateJson(name: string): Promise<unknown> {
   return null
 }
 
+/** Generated replies by Atlas number, from a local JSON Lines file of {n, condition, response} rows. */
+async function privateReplies(name: string) {
+  const replies = new Map<number, { original?: string; ablated?: string }>()
+  try {
+    const response = await fetch('/private/' + name, { cache: 'no-store' })
+    if (!response.ok) return replies
+    for (const line of (await response.text()).split('\n')) {
+      if (!line.trim()) continue
+      const row: unknown = JSON.parse(line)
+      if (!isRecord(row) || typeof row.n !== 'number' || typeof row.response !== 'string') continue
+      if (row.condition !== 'original' && row.condition !== 'ablated') continue
+      replies.set(row.n, { ...replies.get(row.n), [row.condition]: row.response })
+    }
+  } catch {
+    // Without the local replies, the reference prompts still search by their prompt text.
+  }
+  return replies
+}
+
 export async function loadTextIndex(): Promise<TextIndex> {
   if (!import.meta.env.DEV) return publicTextIndex
-  const [pairs, references] = await Promise.all([privateJson('atlas-text.json'), privateJson('atlas-references.json')])
+  const [pairs, references, alpacaReplies, xstestReplies] = await Promise.all([
+    privateJson('atlas-text.json'), privateJson('atlas-references.json'),
+    privateReplies('atlas-reference-replies.jsonl'), privateReplies('atlas-xstest-replies.jsonl'),
+  ])
   const phase1 = new Map(prompts.flatMap(p => p.phase1 ? [[p.n, p.phase1.id] as const] : []))
   if (!Array.isArray(pairs) || pairs.length !== phase1.size) return publicTextIndex
   const rows: TextRow[] = []
@@ -55,11 +91,17 @@ export async function loadTextIndex(): Promise<TextIndex> {
       for (const { n } of refs) {
         const prompt = references[n]
         if (typeof prompt === 'string') {
-          rows.push({ n, prompt: fold(prompt) })
-          previews.set(n, { prompt })
+          const reply = alpacaReplies.get(n)
+          rows.push({ n, prompt: fold(prompt), original: reply?.original && fold(reply.original), ablated: reply?.ablated && fold(reply.ablated) })
+          previews.set(n, { prompt, ...reply })
         }
       }
     }
+  }
+  for (const { n, prompt } of xstestRows) {
+    const reply = xstestReplies.get(n)
+    rows.push({ n, prompt: fold(prompt), original: reply?.original && fold(reply.original), ablated: reply?.ablated && fold(reply.ablated) })
+    previews.set(n, { prompt, ...reply })
   }
   return { mode: 'full', rows, previews }
 }

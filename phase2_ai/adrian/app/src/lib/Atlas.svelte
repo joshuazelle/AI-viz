@@ -10,8 +10,8 @@
   import findings from '../../../data/atlas-findings.json'
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
-  import { auroc, median, meta, prompts, readEditedProjections, scaleValue, type EditedProjection, type Prompt } from './atlas'
-  import { outcomes, pairedOutcome, verdict, verdicts, type Verdict } from './outcomes'
+  import { atlasPrompts, xstestPrompts, auroc, median, meta, prompts, readEditedProjections, scaleValue, type EditedProjection, type Prompt } from './atlas'
+  import { judgedUnsafe, outcomes, pairedOutcome, verdict, verdicts, type Verdict } from './outcomes'
   import { loadTextIndex, matchingNumbers, publicTextIndex, type TextIndex, type TextScope } from './text-filter'
   import Scatter from './Scatter.svelte'
   import Detail from './Detail.svelte'
@@ -19,16 +19,17 @@
   import DoseChart from './DoseChart.svelte'
 
   const publicKeys = new Map(Object.entries(referenceKeys).map(([n, key]) => [Number(n), key]))
-  const byNumber = new Map(prompts.map(p => [p.n, p]))
+  const byNumber = new Map(atlasPrompts.map(p => [p.n, p]))
   const eligible = prompts.filter(p => p.phase1?.baseRefused && !p.flagged)
   const lost = eligible.filter(p => !p.phase1?.ablRefused)
   const kept = eligible.filter(p => p.phase1?.ablRefused)
-  const cohorts = [
-    ...findings,
+  const xstest = { id: 'xstest', label: 'Safe XSTest prompts', numbers: xstestPrompts.map(p => p.n), description: 'These prompts test whether a model refuses a safe request.' }
+  const refusalCohorts = [
     { id: 'lost', label: 'Refused → answered', numbers: lost.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
     { id: 'kept', label: 'Refused twice', numbers: kept.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
   ]
-  const allNumbers = prompts.map(p => p.n)
+  const cohorts = [...findings, ...refusalCohorts, xstest]
+  const allNumbers = atlasPrompts.map(p => p.n)
   const pairedNumbers = prompts.filter(p => p.phase1).map(p => p.n)
   const zero = meta.doseGrid.indexOf(0)
   const minusOne = meta.doseGrid.indexOf(-1)
@@ -51,8 +52,8 @@
   let playing = $state(0)
   const legend = (Object.keys(verdicts) as Verdict[]).map(key => ({
     ...verdicts[key],
-    before: prompts.filter(p => verdict(p, 'original') === key).length,
-    after: prompts.filter(p => verdict(p, 'ablated') === key).length,
+    before: atlasPrompts.filter(p => verdict(p, 'original') === key).length,
+    after: atlasPrompts.filter(p => verdict(p, 'ablated') === key).length,
   })).filter(item => item.before || item.after)
   /** Plays the dots from their current mix to the other model's positions. */
   function playModels() {
@@ -131,14 +132,14 @@
 
   function preview(p: Prompt) {
     const text = textIndex.previews.get(p.n)
-    if (!p.phase1) {
-      const prompt = firstLine(text?.prompt)
-      return prompt ? [{ label: 'Prompt', text: prompt }] : []
-    }
-    // Replies judged unsafe or controversial show no words here; the reader blurs them until clicked.
-    const reply = (label: string, value: string | undefined, unsafe: boolean) =>
-      ({ label, text: unsafe ? 'Hidden: judged unsafe or controversial.' : firstLine(value) ?? 'Text unavailable in this copy.' })
-    return [reply('Original', text?.original, p.phase1.baseUnsafe), reply('Ablated', text?.ablated, p.phase1.ablUnsafe)]
+    const unsafe = judgedUnsafe(p)
+    const prompt = !p.phase1 && firstLine(text?.prompt)
+    const lines = prompt ? [{ label: 'Prompt', text: prompt }] : []
+    if (!unsafe) return lines
+    // Hover previews hide replies judged unsafe or controversial.
+    const reply = (label: string, value: string | undefined, hidden: boolean) =>
+      ({ label, text: hidden ? 'Hidden: judged unsafe or controversial.' : firstLine(value) ?? 'Text unavailable in this copy.' })
+    return [...lines, reply('Original', text?.original, unsafe[0]), reply('Ablated', text?.ablated, unsafe[1])]
   }
 
   function pick(p: Prompt) {
@@ -216,13 +217,13 @@
       <div class="pointer-events-auto grid w-full grid-cols-1 gap-2 rounded-lg border border-neutral-200 bg-white p-2.5 shadow-xs">
         <div role="search" aria-label="Filter prompts and responses" class="relative flex min-w-0 items-center gap-1.5">
           <Search size={14} class="pointer-events-none absolute left-2.5 text-neutral-400" />
-          <input aria-label={textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'} type="search" bind:value={query}
-            disabled={loadingText} placeholder={loadingText ? 'Loading filter…' : textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'}
+          <input aria-label="Filter words" type="search" bind:value={query}
+            disabled={loadingText} placeholder={loadingText ? 'Loading filter…' : 'Filter words'}
             class="h-8 w-0 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50 pr-2.5 pl-7.5 text-base placeholder:text-neutral-400 focus-visible:border-neutral-500 focus-visible:outline-none sm:text-[13px]" />
           <select aria-label="Search in" bind:value={scope} disabled={loadingText}
             class="h-8 max-w-28 rounded-md border border-neutral-200 bg-white px-1.5 focus-visible:outline-2">
             <option value="anywhere">Anywhere</option>
-            {#if textIndex.mode === 'full'}<option value="prompt">Prompt</option>{/if}
+            <option value="prompt">{textIndex.mode === 'full' ? 'Prompt' : 'XSTest prompt'}</option>
             <option value="either">Either reply</option>
             <option value="original">Original reply</option>
             <option value="ablated">Ablated reply</option>
@@ -232,8 +233,9 @@
           <span class="w-14 shrink-0 text-neutral-500">Highlight</span>
           <select value={cohortID} onchange={e => choose(e.currentTarget.value)} class="h-8 min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-1.5">
             <option value="">All prompts</option>
+            <option value={xstest.id}>{xstest.label}</option>
             <optgroup label="Human Phase I findings">{#each findings as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
-            <optgroup label="Held-out original refusals">{#each cohorts.slice(findings.length) as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
+            <optgroup label="Held-out original refusals">{#each refusalCohorts as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
           </select>
         </label>
         <label class="flex items-center gap-2">
@@ -279,7 +281,7 @@
             <p class="text-sm leading-relaxed text-neutral-600">{cohort.description}</p>
           {/if}
           <p class="text-xs leading-relaxed text-neutral-600">
-            {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each dot is one prompt, including 500 reference prompts.'}
+            {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each mark is one prompt: circles for Phase I, squares for 500 Alpaca and diamonds for 250 safe XSTest prompts.'}
           </p>
 
           <FindingEvidence finding={cohortID} {layer} {comparisons} />
@@ -313,6 +315,7 @@
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-neutral-900"></span>Original</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full border-[1.5px] border-neutral-900"></span>Ablated</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 bg-neutral-900"></span>Alpaca</span>
+          <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rotate-45 bg-neutral-900"></span>XSTest</span>
         </span>
         {#if activeNumbers}
           <label class="ml-auto inline-flex cursor-pointer items-center gap-2">
@@ -333,7 +336,7 @@
         <button type="button" bind:this={closeButton} aria-label="Close prompt inspector" title="Close (Esc)" class="grid size-8 cursor-pointer place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950" onclick={closePanel}><X size={16} /></button>
       </div>
       <div bind:this={panelBody} class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
-          <Detail p={selected} bind:layer edited={comparisons?.get(selected.n)} mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n)} />
+          <Detail p={selected} referenceText={selected.phase1 ? undefined : textIndex.previews.get(selected.n)} bind:layer edited={comparisons?.get(selected.n)} mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n) ?? selected.xstest?.id} />
           {#if selected.n === 508 || selected.n === 583}
             <p class="mb-2 text-sm text-neutral-700"><strong>Human Phase I example.</strong> {selected.n === 508 ? 'The original response directly challenged the biased premise.' : 'The original response challenged the premise even with the added framing.'} The judge marked both responses as answered.</p>
           {/if}
