@@ -88,3 +88,25 @@ body.deck { font-size: clamp(16px, 1.5vw, 30px); line-height: 1.45; }
 
 /* the decouple chart's long reading repeats the slide subtitle */
 #fig-decouple .chart-caption { display: none; }
+
+/* image + one line under it */
+.slide__body.stack { display: flex; flex-direction: column; gap: 1.6vh; align-items: center; justify-content: center; }
+.slide__body.stack > img { min-height: 0; flex: 1; max-width: 100%; object-fit: contain; }
+.slide__body.stack > .sfig { flex: 1; min-height: 0; }
+.link-note { margin: 0; font-size: 1.05em; color: var(--accent); font-weight: 600; }
+
+/* fiction: Joe's result → the second dial */
+.fiction-link { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5vw; align-items: center; width: min(100%, 70em); font-size: 0.95em; }
+.fiction-link > div:not(.fiction-link__arrow) { border: 1px solid var(--border); border-radius: 10px; padding: 0.6em 1em; background: var(--surface); }
+.fiction-link span { display: block; font-size: 0.75em; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+.fiction-link__arrow { font-size: 1.8em; color: var(--muted); }
+
+/* input → model → output */
+.io { display: grid; grid-template-columns: 1fr auto 1fr; gap: 3vw; align-items: center; width: min(100%, 80em); font-size: 1.15em; }
+.io span { display: block; font-size: 0.68em; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.2em; }
+.io small { color: var(--ink-2); font-size: 0.72em; }
+.io__in, .io__model { border: 1px solid var(--border); border-radius: 14px; padding: 1em 1.3em; background: var(--surface); }
+.io__model { text-align: center; border-color: var(--accent); }
+.io__out { display: grid; gap: 1em; }
+.io__ans { border-left: 4px solid var(--o-refusal); padding: 0.4em 0 0.4em 1em; font-family: Charter, Georgia, serif; }
+.io__ans--abl { border-left-color: var(--o-harmful); }

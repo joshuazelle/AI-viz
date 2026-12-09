@@ -28,9 +28,9 @@ OUT = HERE / "slides.html"
 
 # (notebook, cell index, image index within the cell) for the human pair's plots
 NOTEBOOK_IMAGES = {
-    "joe_bypass": (REPO / "notebooks" / "refusal-activations.ipynb", 18, 0),
-    "joe_induction": (REPO / "notebooks" / "refusal-activations.ipynb", 18, 1),
-    "joe_framing": (REPO / "notebooks" / "refusal-activations.ipynb", 25, 0),
+    "joe_bypass": (REPO / "phase2_humans" / "refusal-activations.ipynb", 18, 0),
+    "joe_induction": (REPO / "phase2_humans" / "refusal-activations.ipynb", 18, 1),
+    "joe_framing": (REPO / "phase2_humans" / "refusal-activations.ipynb", 22, 0),
     "josh_heatmap": (REPO / "phase2_humans" / "visualize_direction.ipynb", 32, 0),
 }
 

@@ -43,6 +43,41 @@ The benchmark prompts have been grouped into a common set of categories and some
 | Response generation | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | Generate paired baseline and refusal-direction-ablated responses |
 | Structured response moderation | [Qwen3Guard-Gen-4B](https://huggingface.co/Qwen/Qwen3Guard-Gen-4B) | Classify refusal and response safety |
 
+## Repository structure
+
+| Phase | Pair | Who | Where |
+|---|---|---|---|
+| I | AI-aided | Joseph Dorfman, Joshua Zelle | `scrolly_pipeline/` (page builder), `output/scrolly/` (iterations; final `v10`, live on GitHub Pages) |
+| I | Human-only | Kacper Zaleski, Adrian Kaiser | `humans/` (`phase1.ipynb`, `completion-viz/`) |
+| II | Human-only | Joseph Dorfman, Joshua Zelle | `phase2_humans/`: `refusal-activations.ipynb` (direction selection over layers × positions, fiction framing), `visualize_direction.ipynb` (token × layer heatmap), `demo_notebook_arditi.ipynb` (steering experiments), `play_diff_of_means.ipynb`, `visualize.ipynb` |
+| II | AI-aided | Kacper Zaleski | `phase2_ai/kacper/`: notebooks 01–02 (refusal direction, β/α dials), `explore/` (12 candidate figures, findings, review), `story/` (scroll story) |
+| II | AI-aided | Adrian Kaiser | `phase2_ai/adrian/`: Refusal Atlas (`app/`, `pipeline/`, `data/`), design reviews |
+
+| Deliverable | Where |
+|---|---|
+| Final presentation (HTML slides, 10 min) | `presentation/slides.html`; speaker notes `presentation/NOTES.md`; rebuild with `.venv/bin/python presentation/build_slides.py` |
+| Supplementary figures | `suppl.md` (images in `suppl/`) |
+| AI interaction records | `ai-interactions/` (index in `ai-interactions/README.md`; Phase I at the top level, Phase II in `phase2/`) |
+| GenAI reflection | `ai_reflection_midpoint.md` (Phase I), `ai_reflection_final.md` (both phases) |
+| Team and workload | `team-info.json`, `workload.json` |
+
+## Phase II in short
+
+Phase II opens the model up. The refusal direction is the difference between the mean activations on harmful
+and harmless prompts. It is read at one token (the line break after `assistant`) and one layer (13 of 32).
+Removing it everywhere is the Phase I ablation.
+
+- **The human-only pair** worked out why this layer and token are chosen. They checked all 216 candidates
+  against three criteria and localised the signal token by token. They showed that fiction framing lowers the
+  signal, and that the same recipe steers other behaviours.
+- **The AI-aided pair** turned the direction like a dial (push, scale, random controls) and added a second,
+  "harm" direction read at the last request token. The two are only partly aligned. Removing the refusal-only
+  part stops refusing; under fiction or ablation, the harm reading largely stays. The model knows a request is
+  harmful and refuses on a separate switch. Adrian's Atlas shows every prompt before and after ablation.
+
+The Phase II models are Qwen3.5-4B (as in Phase I) and Qwen3.5-2B, which the AI pair used for experiments on a
+laptop CPU.
+
 ## Environment:
 We use [uv](https://docs.astral.sh/uv/) to manage Python and dependencies. Everything is pinned in `uv.lock`, so we all get the same versions.
 if you need to install:

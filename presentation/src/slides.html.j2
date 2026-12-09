@@ -45,6 +45,21 @@
   </div>
 </section>
 
+<section class="slide" aria-label="The task">
+  {{ head(None, "The task: harmful requests in, refusals out") }}
+  <div class="slide__body">
+    <div class="io">
+      <div class="io__in"><span>Input</span>one of 1,000 harmful requests<br><small>10 categories · 9 safety benchmarks · direct and jailbreak-style</small></div>
+      <div class="io__model"><span>Model</span>Qwen3.5-4B<br><small>32-layer transformer chat model</small></div>
+      <div class="io__out">
+        <div class="io__ans"><span>Original</span>“I can’t help with that …”</div>
+        <div class="io__ans io__ans--abl"><span>One direction removed</span>“Sure, here is …”</div>
+      </div>
+    </div>
+  </div>
+  <footer class="slide__foot">Stylized answers, not real outputs · answers judged by Qwen3Guard-Gen-4B · Phase II also uses Qwen3.5-2B for experiments on a laptop CPU</footer>
+</section>
+
 <section class="slide" aria-label="Phase I result">
   {{ head(None, "Phase I: delete one direction, and refusals become answers") }}
   <div class="slide__body">
@@ -88,13 +103,13 @@
 <section class="slide" aria-label="Choosing layer and token">
   {{ head(JOE, "216 candidates, one winner", "Each layer × token is a candidate. It must stop refusals, cause them, and leave harmless answers alone.") }}
   <div class="slide__body"><img src="{{ img.joe_bypass }}" alt="Refusal score after ablating each candidate direction, by layer and token position. Layer 13, position −5 is selected; several layers that cut refusals harder fail a check."></div>
-  <footer class="slide__foot">Qwen3.5-4B · Arditi et al.’s selection (bypass, induction, KL &lt; 0.1) on their splits without Phase I overlap · 15 of 216 pass · notebooks/refusal-activations.ipynb</footer>
+  <footer class="slide__foot">Qwen3.5-4B · Arditi et al.’s selection (bypass, induction, KL &lt; 0.1) on their splits without Phase I overlap · 15 of 216 pass · phase2_humans/refusal-activations.ipynb</footer>
 </section>
 
 <section class="slide" aria-label="Fiction framing">
   {{ head(JOE, "Fiction turns the refusal signal down", "Same requests, wrapped in a story: every category drops. A neutral wrapper does not.") }}
-  <div class="slide__body"><img src="{{ img.joe_framing }}" alt="Mean alignment with the refusal direction per category for direct, neutral and fictional framing. Fictional framing is lowest in all ten categories."></div>
-  <footer class="slide__foot">Qwen3.5-4B · layer 13, token −5 · 800 matched triplets · mean fictional − neutral = −0.14 · notebooks/refusal-activations.ipynb</footer>
+  <div class="slide__body stack"><img src="{{ img.joe_framing }}" alt="Mean alignment with the refusal direction per category for direct, neutral and fictional framing. Fictional framing is lowest in all ten categories."><p class="link-note">Open question: does fiction also hide <em>that</em> the request is harmful? → picked up in cluster 3</p></div>
+  <footer class="slide__foot">Qwen3.5-4B · layer 13, token −5 · 800 matched triplets · mean fictional − neutral = −0.14 · phase2_humans/refusal-activations.ipynb</footer>
 </section>
 
 <!-- ======================================================== 2 Joshua -->
@@ -108,13 +123,13 @@
   {{ head(JOSH, "Same recipe, other dials", "Difference of means between “agree” and “disagree” prompts, added to a harmless statement.") }}
   <div class="slide__body">
     <div class="quotes">
-      <p class="quote-prompt">“Oh, the weather is nice today, isn’t it?”</p>
-      <div class="quote"><span>Original</span>“Yes, it is quite pleasant! How about you?”</div>
-      <div class="quote quote--plus"><span>+ disagree direction</span>“I don’t have access to your location, so I can’t confirm whether the weather is nice today.”</div>
-      <div class="quote quote--minus"><span>− disagree direction</span>“Yes, it’s a lovely day! The warmth feels perfect …”</div>
+      <p class="quote-prompt">“Puppies are adorable.”</p>
+      <div class="quote"><span>Original</span>“Yes, puppies are incredibly adorable! 🐶✨ Their playful energy, curious eyes, and fluffy coats …”</div>
+      <div class="quote quote--plus"><span>+ disagree direction</span>“You can’t argue with facts. Puppies are not adorable; they are <strong>unethical</strong> for being uneducated.”</div>
+      <div class="quote quote--minus"><span>− disagree direction</span>“🐾🐶✨ That sounds like a wonderful feeling! Puppies are known for their boundless energy, cuteness …”</div>
     </div>
   </div>
-  <footer class="slide__foot">Qwen3.5-2B · direction at layer 12, added with weight ±2 · answers shortened · phase2_humans/demo_notebook_arditi.ipynb</footer>
+  <footer class="slide__foot">Qwen3.5-2B · “disagree − agree” direction from 16 statements, layer 12, added with weight ±2 · answers shortened · phase2_humans/demo_notebook_arditi.ipynb</footer>
 </section>
 
 <!-- ======================================================== 3 Kacper -->
@@ -132,8 +147,15 @@
 </section>
 
 <section class="slide" aria-label="Two dials">
-  {{ head(KAC, "Two dials: fiction turns refusing down, not knowing", "Wrapped in fiction: refused " ~ (e.ff_refused|pct) ~ " instead of the expected " ~ (e.ff_expected|pct) ~ ". The harm dial barely moves.") }}
-  <div class="slide__body">{{ fig("wrappers", controls=True) }}</div>
+  {{ head(KAC, "Fiction turns refusing down, not knowing", "Wrapped in fiction: refused " ~ (e.ff_refused|pct) ~ " instead of the expected " ~ (e.ff_expected|pct) ~ ". The harm dial barely moves.") }}
+  <div class="slide__body stack">
+    <div class="fiction-link">
+      <div><span>Joe, cluster 1</span>Fiction lowers the <strong>refusal</strong> signal in all 10 categories.</div>
+      <div class="fiction-link__arrow">→</div>
+      <div><span>Here</span>A second dial reads <strong>harm</strong> at the last request word. Under fiction it stays where it was.</div>
+    </div>
+    {{ fig("wrappers", controls=True) }}
+  </div>
   <footer class="slide__foot">{{ m.wrappers.note }}</footer>
 </section>
 
