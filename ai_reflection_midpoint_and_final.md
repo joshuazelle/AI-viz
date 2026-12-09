@@ -34,8 +34,7 @@ Two problems we see with that: Firstly, this would defeat the whole educational 
 
 Secondly, without going through this preliminary work, reviewing the AI's work effectively would be impossible as one would not have the necessary understanding of the topic and material.
 
-
-
+In comparison to the human-only pair, the AI-aided workflow and output was clearly differentiated by mainly the breadth of analysis and the aesthetics of the final deliverable. While key findings were not ultimately not that different, the presentation of those insights through our interactive scrolling storyline allowed complex ideas to be clearly illustrated for users in a captivating for and that deliverable lives on for users to interact with beyond our presentation for their own unguided exploration. The ability to use AI to not only guide our process but also run many experiments on what and how to showcase seemed to make the entire workflow much easier to implement and allowed for a greater range of ideas to be explored. While our human-only counterparts did a great job and found many similar insights in the data, the value of the AI-aided output is clearly on a more refined and more professional level.
 
 
 # Phase 2 reflections on AI use
