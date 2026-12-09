@@ -10,7 +10,7 @@
   import findings from '../../../data/atlas-findings.json'
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
-  import { auroc, median, meta, prompts, readEditedProjections, type EditedProjection, type Prompt } from './atlas'
+  import { auroc, median, meta, prompts, readEditedProjections, scaleValue, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
   import { loadTextIndex, matchingNumbers, publicTextIndex, type TextIndex, type TextScope } from './text-filter'
   import Scatter from './Scatter.svelte'
@@ -125,11 +125,12 @@
   const contrasts = $derived.by(() => {
     if (!selected.phase1) return []
     const own = pairedOutcome(selected)
-    const x = selected.ph[layer]!
-    const y = selected.pr[layer]!
+    // Distances on the plot's scaled axes.
+    const at = (p: Prompt) => [scaleValue('ph', layer, p.ph[layer]!), scaleValue('pr', layer, p.pr[layer]!)] as const
+    const [x, y] = at(selected)
     return prompts
       .filter(p => p.phase1 && pairedOutcome(p) !== own)
-      .map(p => ({ p, distance: Math.hypot(p.ph[layer]! - x, p.pr[layer]! - y) }))
+      .map(p => { const [px, py] = at(p); return { p, distance: Math.hypot(px - x, py - y) } })
       .sort((a, b) => a.distance - b.distance)
       .slice(0, 5)
   })

@@ -4,11 +4,11 @@
   import Plus from '@lucide/svelte/icons/plus'
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
-  import { meta, prompts, type EditedProjection, type Prompt } from './atlas'
+  import { meta, prompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
-  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, contrasts = new Set(), onselect }: {
+  let { layer, selected: rawSelected, highlighted, comparisons: rawComparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, contrasts = new Set(), onselect }: {
     layer: number
     /** Prompts near the selected one with a different outcome, drawn with dashed rings. */
     contrasts?: Set<number>
@@ -25,6 +25,11 @@
     comparisons?: Map<number, EditedProjection>
     onselect: (p: Prompt) => void
   } = $props()
+  // The plot draws scaled projections; prompts handed back to the page stay raw.
+  const scaledByNumber = new Map(prompts.map(p => [p.n, p]))
+  const rawByNumber = new Map(rawPrompts.map(p => [p.n, p]))
+  const selected = $derived(scaledByNumber.get(rawSelected.n)!)
+  const comparisons = $derived(rawComparisons && new Map([...rawComparisons].map(([n, row]) => [n, scaleRow(row)])))
   let width = $state(900)
   let height = $state(600)
   let svg: SVGSVGElement
@@ -224,7 +229,7 @@
   let hovered = $state.raw<Prompt>()
   function selectPrompt(p: Prompt) {
     inspectedKey = undefined
-    onselect(p)
+    onselect(rawByNumber.get(p.n)!)
   }
   function selectByKey(event: KeyboardEvent, p: Prompt) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -374,8 +379,8 @@
           <text data-axis="y" x="22" y={ys(t) + 4}>{t}</text>
         {/if}
       {/each}
-      <text x={center.x} y={height - 5} text-anchor="middle">Harm projection →</text>
-      <text transform="translate(12 {center.y}) rotate(-90)" text-anchor="middle">Refusal projection →</text>
+      <text x={center.x} y={height - 5} text-anchor="middle">Harm · 0 harmless mean, 1 harmful mean →</text>
+      <text transform="translate(12 {center.y}) rotate(-90)" text-anchor="middle">Refusal · 0 harmless mean, 1 harmful mean →</text>
     </g>
     <g class="pointer-events-none font-mono text-[10.5px] font-medium tabular-nums" aria-hidden="true">
       {#if readoutX}

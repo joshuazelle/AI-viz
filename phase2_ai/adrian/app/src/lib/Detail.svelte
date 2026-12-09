@@ -1,6 +1,6 @@
 <script lang="ts">
   import safetyLabels from '../../../data/atlas-safety.json'
-  import { meta as atlasMeta, type Prompt } from './atlas'
+  import { meta as atlasMeta, scaleValue, type Prompt } from './atlas'
   import ResponseAlignment from './ResponseAlignment.svelte'
   import { matchRanges } from './text-filter'
   import { outcomes, pairedOutcome } from './outcomes'
@@ -125,15 +125,16 @@
 </script>
 
 {#snippet projections()}
-  {@const rows = [{ label: 'Harm', values: p.ph }, { label: 'Refusal', values: p.pr }]}
+  {@const rows = [{ label: 'Harm', kind: 'ph' as const }, { label: 'Refusal', kind: 'pr' as const }]}
   <table aria-label="Prompt projections at layer {layer}" class="mt-3 w-full max-w-md table-fixed text-right font-mono text-xs tabular-nums">
     <thead class="font-sans text-neutral-500">
-      <tr><th scope="col" class="py-1 text-left font-normal">Layer {layer}</th><th scope="col" class="font-normal">Original</th><th scope="col" class="font-normal">Ablated</th><th scope="col" class="font-normal">Change</th></tr>
+      <tr><th scope="col" class="py-1 text-left font-normal" title="0 is the harmless mean, 1 the harmful mean at this layer">Layer {layer}, scaled</th><th scope="col" class="font-normal">Original</th><th scope="col" class="font-normal">Ablated</th><th scope="col" class="font-normal">Change</th></tr>
     </thead>
     <tbody>
       {#each rows as row (row.label)}
-        {@const before = row.values[layer]!}
-        {@const after = edited?.[row.label === 'Harm' ? 'ph' : 'pr'][layer]}
+        {@const before = scaleValue(row.kind, layer, p[row.kind][layer]!)}
+        {@const raw = edited?.[row.kind][layer]}
+        {@const after = raw === undefined ? undefined : scaleValue(row.kind, layer, raw)}
         <tr class="border-t border-neutral-100">
           <th scope="row" class="py-1.5 text-left font-sans font-normal text-neutral-600">{row.label}</th>
           <td>{signed(before)}</td>

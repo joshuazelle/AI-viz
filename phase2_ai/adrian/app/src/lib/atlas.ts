@@ -157,13 +157,26 @@ export async function readEditedProjections(url: string) {
   return result
 }
 
-/** Projection scaled per layer so the mean harmless fit prompt is 0 and the mean harmful one is 1. */
-export function scaled(p: Prompt, kind: 'pr' | 'ph', layer: number): number {
+/** A raw projection value scaled per layer so the mean harmless fit prompt is 0 and the mean harmful one is 1. */
+export function scaleValue(kind: 'pr' | 'ph', layer: number, value: number): number {
   const lo = meta.anchors.harmless[kind][layer] ?? 0
   const hi = meta.anchors.harmful[kind][layer] ?? 1
   const span = hi - lo
-  return span === 0 ? 0 : ((p[kind][layer] ?? 0) - lo) / span
+  return span === 0 ? 0 : (value - lo) / span
 }
+
+/** Projection scaled per layer so the mean harmless fit prompt is 0 and the mean harmful one is 1. */
+export function scaled(p: Prompt, kind: 'pr' | 'ph', layer: number): number {
+  return scaleValue(kind, layer, p[kind][layer] ?? 0)
+}
+
+/** A copy of a projection row with every layer scaled; the ablated rows use the original model's anchors too. */
+export function scaleRow<T extends EditedProjection>(row: T): T {
+  return { ...row, ph: row.ph.map((v, l) => scaleValue('ph', l, v)), pr: row.pr.map((v, l) => scaleValue('pr', l, v)) }
+}
+
+/** The prompts on the Atlas axes, scaled per layer. */
+export const scaledPrompts = prompts.map(scaleRow)
 
 /** Area under the ROC curve: the chance that a random positive scores above a random negative. */
 export function auroc(pos: number[], neg: number[]): number {
