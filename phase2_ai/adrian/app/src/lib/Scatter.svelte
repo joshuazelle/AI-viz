@@ -8,8 +8,10 @@
   import { outcomes, pairedOutcome } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
-  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, onselect }: {
+  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, contrasts = new Set(), onselect }: {
     layer: number
+    /** Prompts near the selected one with a different outcome, drawn with dashed rings. */
+    contrasts?: Set<number>
     /** Short text lines shown while the pointer rests on a dot. */
     preview?: (p: Prompt) => { label: string; text: string }[]
     /** Where each dot sits between its original (0) and ablated (1) position. */
@@ -330,6 +332,12 @@
           </circle>
         {/if}
       {/each}
+      {#if showSelected}
+        {#each prompts.filter(p => contrasts.has(p.n)) as p (p.n)}
+          {@const spot = place(p)}
+          <circle data-contrast={p.n} cx={xs(spot.x)} cy={ys(spot.y)} r={contextRadius + 4} fill="none" class="pointer-events-none stroke-neutral-950" stroke-width="1.2" stroke-dasharray="2.5 2" />
+        {/each}
+      {/if}
       {#each ringPrompts as p (p.n)}
         {@const end = comparisons?.get(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
