@@ -7,7 +7,6 @@
   import { meta, prompts, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
-  import { shareAreas } from './areas'
 
   let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, contrasts = new Set(), onselect }: {
     layer: number
@@ -254,23 +253,6 @@
     return `M${x - s} ${y - s}h${2 * s}v${2 * s}h${-2 * s}Z`
   }
 
-  // Areas are estimated on a grid tied to the fitted view (one unit is two pixels at the fit),
-  // so zooming and panning only move them; they are estimated again when the layer or mix changes.
-  const gridScale = $derived(fitted.unit / 2)
-  const areas = $derived.by(() => {
-    const groups = new Map<keyof typeof outcomes, [number, number][]>()
-    for (const p of prompts) {
-      const key = pairedOutcome(p)
-      if (key === 'unjudged') continue
-      const { x, y } = place(p)
-      const points = groups.get(key) ?? []
-      points.push([(x - fitted.x) * gridScale + center.x / 2, (fitted.y - y) * gridScale + center.y / 2])
-      groups.set(key, points)
-    }
-    return shareAreas(groups, [Math.ceil(width / 2), Math.ceil(height / 2)], 3, Math.max(2, Math.round(Math.min(width, height) / 165)))
-  })
-  const areaTransform = $derived(`matrix(${camera.unit / gridScale} 0 0 ${camera.unit / gridScale} ${xs(fitted.x - center.x / 2 / gridScale)} ${ys(fitted.y + center.y / 2 / gridScale)})`)
-
   const selectedAt = $derived(place(selected))
   const sx = $derived(xs(selectedAt.x))
   const sy = $derived(ys(selectedAt.y))
@@ -309,12 +291,6 @@
     {/if}
     <defs><clipPath id="projection-bounds"><rect x={left} y={top} width={plotWidth} height={plotHeight} /></clipPath></defs>
     <g clip-path="url(#projection-bounds)">
-      <g transform={areaTransform} class="pointer-events-none" fill-rule="evenodd" aria-hidden="true">
-        {#each areas as area (area.key)}
-          {@const color = outcomes[area.key].color}
-          <path data-area={area.key} d={area.path} fill={color} fill-opacity="0.1" stroke={color} stroke-opacity="0.5" stroke-width={gridScale / camera.unit} />
-        {/each}
-      </g>
       {#each field?.arrows ?? [] as a (a.key)}
         {@const x = xs(a.x)}
         {@const y = ys(a.y)}
