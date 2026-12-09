@@ -126,6 +126,9 @@
 {#snippet comparison(record: Reading)}
   {@const directShown = !!(record.direct || record.profiles?.edited)}
   {@const promptSeq = record.detail?.seqs.base ?? record.detail?.seqs.gen}
+  <section aria-label="Prompt" class="mt-2 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+  <header class="border-b border-neutral-100 bg-neutral-50 px-3 py-2"><h3 class="font-semibold">Prompt</h3></header>
+  <div class="px-3 pt-1 pb-3">
   {#if promptSeq && record.meta}
     <ResponseAlignment seq={promptSeq} meta={record.meta} {dir} {layer} {mark} showText={true} prompt />
   {:else if record.prompt}
@@ -135,6 +138,8 @@
   {:else}
     <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
   {/if}
+  </div>
+  </section>
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
 
   {#if p.phase1}
