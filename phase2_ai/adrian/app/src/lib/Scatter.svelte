@@ -4,13 +4,16 @@
   import { scaleLinear } from 'd3-scale'
   import { prompts, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
+  import { movementField, type MovementArrow } from './movement'
   import { text } from './styles'
 
-  let { layer, selected, highlighted, comparisons, panelOpen = false, onselect }: {
+  let { layer, selected, highlighted, comparisons, filtered = false, movement = false, panelOpen = false, onselect }: {
     layer: number
     selected: Prompt
     highlighted: Set<number>
     panelOpen?: boolean
+    filtered?: boolean
+    movement?: boolean
     comparisons?: Map<number, EditedProjection>
     onselect: (p: Prompt) => void
   } = $props()
@@ -91,6 +94,25 @@
   const ordered = $derived(highlighted.size
     ? prompts.toSorted((a, b) => Number(highlighted.has(a.n)) - Number(highlighted.has(b.n)))
     : prompts)
+  const matches = $derived(prompts.filter(p => highlighted.has(p.n)))
+  const showSelected = $derived(!filtered || highlighted.has(selected.n))
+  const focusPrompt = $derived(showSelected ? selected.n : matches[0]?.n)
+  const field = $derived(movement && comparisons ? movementField(matches, comparisons, layer, 96 / camera.unit) : undefined)
+  let inspectedKey = $state<string>()
+  const inspected = $derived(field?.arrows.find(a => a.key === inspectedKey))
+  function describe(a: MovementArrow) {
+    return `${a.count} ${a.count === 1 ? 'prompt' : 'prompts'}. Refusal moved higher for ${a.higher}, lower for ${a.lower}, and stayed level for ${a.equal}.`
+  }
+  function arrowHead(x: number, y: number, dx: number, dy: number) {
+    const length = Math.hypot(dx, dy)
+    if (!length) return ''
+    const scale = Math.min(7 / length, 0.6)
+    const backX = dx * scale
+    const backY = dy * scale
+    const wingX = backY / 2
+    const wingY = backX / 2
+    return `M${x - backX - wingX} ${y - backY + wingY} L${x} ${y} L${x - backX + wingX} ${y - backY - wingY}`
+  }
   const sx = $derived(xs(selected.ph[layer]!))
   const sy = $derived(ys(selected.pr[layer]!))
   const edited = $derived(comparisons?.get(selected.n))
@@ -117,40 +139,88 @@
 
     <defs><clipPath id="projection-bounds"><rect x={left} y={top} width={plotWidth} height={plotHeight} /></clipPath></defs>
     <g clip-path="url(#projection-bounds)">
+      {#each field?.arrows ?? [] as a (a.key)}
+        {@const x = xs(a.x)}
+        {@const y = ys(a.y)}
+        {@const endX = xs(a.endX)}
+        {@const endY = ys(a.endY)}
+        <g role="button" tabindex="0" aria-label={describe(a)} data-movement={field?.grouped ? 'region' : 'prompt'} data-count={a.count}
+          class="cursor-help" onpointerenter={e => { if (e.pointerType === 'mouse') inspectedKey = a.key }}
+          onpointerleave={e => { if (e.pointerType === 'mouse') inspectedKey = undefined }}
+          onfocus={() => inspectedKey = a.key} onblur={() => inspectedKey = undefined} onclick={() => inspectedKey = a.key}
+          onkeydown={e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspectedKey = a.key }
+            if (e.key === 'Escape') inspectedKey = undefined
+          }}>
+          <line x1={x} y1={y} x2={endX} y2={endY} stroke="transparent" stroke-width="14" stroke-linecap="round" />
+          <circle cx={endX} cy={endY} r="11" fill="transparent" />
+        </g>
+      {/each}
       {#each ordered as p (p.n)}
         {@const active = highlighted.has(p.n)}
-        <circle cx={xs(p.ph[layer]!)} cy={ys(p.pr[layer]!)} r={active ? activeRadius : contextRadius}
-          fill={outcomes[pairedOutcome(p)].color} fill-opacity={highlighted.size && !active ? 0.52 : 0.92}
-          class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 1 : 2}
-          role="button" tabindex={p.n === selected.n ? 0 : -1} aria-label="Prompt {p.n}"
-          onclick={() => onselect(p)}
-          onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(p) } }}>
-          <title>Prompt #{p.n}, {outcomes[pairedOutcome(p)].label}</title>
-        </circle>
+        {#if filtered && !active}
+          <circle cx={xs(p.ph[layer]!)} cy={ys(p.pr[layer]!)} r={contextRadius}
+            fill={outcomes[pairedOutcome(p)].color} fill-opacity="0.13" class="pointer-events-none" />
+        {:else}
+          <circle cx={xs(p.ph[layer]!)} cy={ys(p.pr[layer]!)} r={active ? activeRadius : contextRadius}
+            fill={outcomes[pairedOutcome(p)].color} fill-opacity={highlighted.size && !active ? 0.52 : 0.92}
+            class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 1 : 2}
+            role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
+            onclick={() => { inspectedKey = undefined; onselect(p) }}
+            onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(p) } }}>
+            <title>Prompt #{p.n}, {outcomes[pairedOutcome(p)].label}</title>
+          </circle>
+        {/if}
       {/each}
-      <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
-        {#if ex !== undefined && ey !== undefined}
-          <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="white" stroke-width="4" />
-          <line x1={sx} y1={sy} x2={ex} y2={ey} class="stroke-neutral-900" stroke-width="1.7" />
-        {/if}
-        <circle cx={sx} cy={sy} r="6.5" class="fill-neutral-900 stroke-white" stroke-width="2" />
-        {#if ex !== undefined && ey !== undefined}
-          <path transform="translate({ex},{ey})" d="M0 -5.5 5.5 0 0 5.5 -5.5 0Z" class="fill-white stroke-neutral-900" stroke-width="1.8" />
-        {/if}
-        <g text-anchor="middle" paint-order="stroke" stroke="white" stroke-linejoin="round" stroke-width="4">
-          <text x={labelX(sx, 26)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-xs font-semibold">Original</text>
-          {#if ex !== undefined && ey !== undefined}
-            {@const tx = labelX(ex, 58)}
-            {@const ty = ey + (originalAbove ? 21 : -28)}
-            <text x={tx} y={ty} class="fill-neutral-950 text-xs font-semibold">Ablated</text>
-            <text x={tx} y={ty + 14} class="fill-neutral-700 text-[11px]">{outcome}</text>
+      {#each field?.arrows ?? [] as a (a.key)}
+        {@const x = xs(a.x)}
+        {@const y = ys(a.y)}
+        {@const endX = xs(a.endX)}
+        {@const endY = ys(a.endY)}
+        <g class="pointer-events-none" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round"
+          opacity={inspected && a.key !== inspected.key ? 0.33 : 1}>
+          {#if x === endX && y === endY}
+            <circle cx={endX} cy={endY} r="6.5" stroke="white" stroke-width="3.5" />
+            <circle cx={endX} cy={endY} r="6.5" class="stroke-neutral-700" stroke-width="1.5" />
+          {:else}
+            {@const path = `M${x} ${y} L${endX} ${endY} ${arrowHead(endX, endY, endX - x, endY - y)}`}
+            <path d={path} stroke="white" stroke-width="3.8" />
+            <path d={path} class="stroke-neutral-700" stroke-width={inspected?.key === a.key ? 2.8 : 1.6} />
           {/if}
         </g>
-      </g>
+      {/each}
+      {#if showSelected}
+        <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
+          {#if ex !== undefined && ey !== undefined}
+            <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="white" stroke-width="4" />
+            <line x1={sx} y1={sy} x2={ex} y2={ey} class="stroke-neutral-900" stroke-width="1.7" />
+          {/if}
+          <circle cx={sx} cy={sy} r="6.5" class="fill-neutral-900 stroke-white" stroke-width="2" />
+          {#if ex !== undefined && ey !== undefined}
+            <path transform="translate({ex},{ey})" d="M0 -5.5 5.5 0 0 5.5 -5.5 0Z" class="fill-white stroke-neutral-900" stroke-width="1.8" />
+          {/if}
+          <g text-anchor="middle" paint-order="stroke" stroke="white" stroke-linejoin="round" stroke-width="4">
+            <text x={labelX(sx, 26)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-xs font-semibold">Original</text>
+            {#if ex !== undefined && ey !== undefined}
+              {@const tx = labelX(ex, 58)}
+              {@const ty = ey + (originalAbove ? 21 : -28)}
+              <text x={tx} y={ty} class="fill-neutral-950 text-xs font-semibold">Ablated</text>
+              <text x={tx} y={ty + 14} class="fill-neutral-700 text-[11px]">{outcome}</text>
+            {/if}
+          </g>
+        </g>
+      {/if}
     </g>
     <text x={(left + right) / 2} y={height - 5} text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Harm projection</text>
     <text transform="translate(12 {(top + bottom) / 2}) rotate(-90)" text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Refusal projection</text>
   </svg>
+  {#if field?.arrows.length}
+    <div class="pointer-events-none absolute bottom-12 left-14 max-w-[calc(100%-5rem)] rounded bg-white/95 px-2 py-1 text-xs text-neutral-700">
+      <span class="font-medium text-neutral-900">Original → ablated</span>
+      <span class="ml-1">{field.grouped ? 'Arrows show group averages' : 'One arrow per prompt'}</span>
+      {#if inspected}<p class="mt-1">{describe(inspected)}</p>{/if}
+    </div>
+  {/if}
   <div class="absolute top-2 right-3 flex items-center gap-3">
     <span class="pointer-events-none rounded bg-white/90 px-1 text-[11px] text-neutral-500"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
     <div role="group" aria-label="Plot zoom" class="flex items-center divide-x divide-neutral-200 rounded-md border border-neutral-300 bg-white shadow-sm">

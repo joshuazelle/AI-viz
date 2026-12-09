@@ -2,10 +2,12 @@
   import { onMount, tick } from 'svelte'
   import editedUrl from '../../../data/atlas-ablated.json?url'
   import findings from '../../../data/atlas-findings.json'
+  import openings from '../../../data/atlas-openings.json'
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
   import { auroc, median, meta, prompts, readEditedProjections, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
+  import { loadTextIndex, matchingNumbers, publicTextIndex, type TextIndex, type TextScope } from './text-filter'
   import OpeningTree from './OpeningTree.svelte'
   import Scatter from './Scatter.svelte'
   import Detail from './Detail.svelte'
@@ -38,34 +40,55 @@
   const entry = url.searchParams.get('prompt')
   const initialPrompt = entry !== null && /^\d+$/.test(entry) ? byNumber.get(Number(entry)) : undefined
   const startingGroup = initialCohort ?? (entry === null ? cohorts.find(c => c.id === 'pushback') : undefined)
-  let selected = $state.raw(initialPrompt ?? byNumber.get(startingGroup?.numbers[0] ?? 508)!)
+  let picked = $state.raw(initialPrompt ?? byNumber.get(startingGroup?.numbers[0] ?? 508)!)
   let cohortID = $state(startingGroup && (!initialPrompt || startingGroup.numbers.includes(initialPrompt.n)) ? startingGroup.id : '')
   let layer = $state(18)
   let comparisons = $state.raw<Map<number, EditedProjection>>()
   let comparisonError = $state(false)
+  let textIndex = $state.raw<TextIndex>(publicTextIndex)
+  let loadingText = $state(import.meta.env.DEV)
+  let query = $state('')
+  let scope = $state<TextScope>('either')
+  let showMovement = $state(true)
   onMount(() => {
     readEditedProjections(editedUrl).then(rows => { comparisons = rows }).catch(() => { comparisonError = true })
+    if (import.meta.env.DEV) {
+      loadTextIndex().then(index => { textIndex = index }).finally(() => { loadingText = false })
+    }
   })
   const cohort = $derived(cohorts.find(c => c.id === cohortID))
   let selectedPath = $state.raw<string[]>([])
-  let matched = $state.raw<number[]>([])
+  const searchResults = $derived(query.trim() ? matchingNumbers(textIndex, query, scope) : null)
+  const openingMatches = $derived.by(() => {
+    if (!selectedPath.length) return null
+    const starts = (words: string[]) => selectedPath.every((word, i) => words[i] === word)
+    return new Set(openings.filter(row => starts(row.original) || starts(row.ablated)).map(row => row.n))
+  })
   let panelOpen = $state(['#selected-prompt', '#response-reader', '#reply-openings'].includes(url.hash))
   let showTree = $state(url.hash === '#reply-openings')
   let groupInfo = $state(false)
   let closeButton = $state<HTMLButtonElement>()
   let plot: HTMLElement
   let panelBody = $state<HTMLDivElement>()
-  const treeNumbers = $derived(cohort?.numbers ?? pairedNumbers)
-  const activeNumbers = $derived(selectedPath.length ? matched : cohort?.numbers)
+  const treeNumbers = $derived(searchResults
+    ? (cohort?.numbers ?? pairedNumbers).filter(n => searchResults.has(n))
+    : cohort?.numbers ?? pairedNumbers)
+  const filtered = $derived(!!searchResults || !!openingMatches)
+  const activeNumbers = $derived(filtered
+    ? (cohort?.numbers ?? allNumbers).filter(n => (!searchResults || searchResults.has(n)) && (!openingMatches || openingMatches.has(n)))
+    : cohort?.numbers)
   const highlighted = $derived(new Set(activeNumbers))
   const browseNumbers = $derived(activeNumbers ?? allNumbers)
+  const selected = $derived(activeNumbers?.length && !highlighted.has(picked.n) ? byNumber.get(activeNumbers[0]!)! : picked)
   const position = $derived(browseNumbers.indexOf(selected.n))
   const summaryNumbers = $derived(activeNumbers ?? pairedNumbers)
   const currentGroup = $derived(summaryNumbers.map(n => byNumber.get(n)!))
   const outcomeSummary = $derived.by(() => {
     const count = { lost: 0, kept: 0, answered: 0, gained: 0, reference: 0 }
     for (const p of currentGroup) count[pairedOutcome(p)]++
-    const size = currentGroup.length
+    const size = currentGroup.length - count.reference
+    if (!currentGroup.length) return 'No prompts match this selection.'
+    if (!size) return 'These reference prompts have no paired reply judgments.'
     const noun = size === 1 ? 'prompt' : 'prompts'
     if (count.answered === size) return `Both models answered ${size === 1 ? 'this prompt' : `all ${size} prompts`}.`
     if (count.kept === size) return `Both models refused ${size === 1 ? 'this prompt' : `all ${size} prompts`}.`
@@ -74,24 +97,22 @@
     const after = count.gained + count.kept
     return `Of ${size.toLocaleString('en-US')} prompts, the original model refused ${before} and the ablated model refused ${after}.`
   })
-  const refusalShift = $derived(comparisons && median(currentGroup.map(p => comparisons!.get(p.n)!.pr[layer]! - p.pr[layer]!)))
+  const refusalShift = $derived(comparisons && currentGroup.length ? median(currentGroup.map(p => comparisons!.get(p.n)!.pr[layer]! - p.pr[layer]!)) : undefined)
 
   function clearOpening() {
     selectedPath = []
-    matched = []
   }
 
   function selectOpening(path: string[], matches: number[]) {
     if (!path.length) { clearOpening(); return }
     if (!matches.length) return
     selectedPath = path
-    matched = matches
     pick(matches.includes(selected.n) ? selected : byNumber.get(matches[0]!)!)
   }
 
   function pick(p: Prompt) {
-    selected = p
-    if (selectedPath.length && !matched.includes(p.n)) clearOpening()
+    picked = p
+    if (openingMatches && !openingMatches.has(p.n)) clearOpening()
     if (cohort && !cohort.numbers.includes(p.n)) cohortID = ''
     const next = new URL(location.href)
     next.searchParams.set('prompt', String(p.n))
@@ -137,8 +158,15 @@
   function choose(id: string) {
     clearOpening()
     cohortID = id
-    const n = cohorts.find(c => c.id === id)?.numbers[0]
-    pick(n === undefined ? selected : byNumber.get(n)!)
+    const n = browseNumbers[0]
+    if (n !== undefined) pick(byNumber.get(id || filtered ? n : picked.n)!)
+    else {
+      const next = new URL(location.href)
+      next.searchParams.delete('prompt')
+      if (id) next.searchParams.set('finding', id)
+      else next.searchParams.delete('finding')
+      history.replaceState(null, '', next)
+    }
   }
 
   function goToCase(index: number) {
@@ -165,24 +193,48 @@
           <optgroup label="Held-out original refusals">{#each cohorts.slice(findings.length) as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
         </select>
       </label>
+      <div role="search" aria-label="Filter prompts and responses" class="inline-flex max-w-full items-center rounded border border-neutral-300 bg-white text-sm focus-within:border-neutral-600">
+        <input aria-label={textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'} type="search" bind:value={query}
+          disabled={loadingText} placeholder={loadingText ? 'Loading filter…' : textIndex.mode === 'full' ? 'Filter words…' : 'Filter opening words…'}
+          class="w-36 min-w-0 rounded-l px-2 py-1.5 focus-visible:outline-2 sm:w-44" />
+        <select aria-label="Search in" bind:value={scope} disabled={loadingText}
+          class="max-w-32 rounded-r border-l border-neutral-200 bg-white px-1 py-1.5 focus-visible:outline-2">
+          {#if textIndex.mode === 'full'}<option value="prompt">Prompt</option>{/if}
+          <option value="either">Either reply</option>
+          <option value="original">Original reply</option>
+          <option value="ablated">Ablated reply</option>
+        </select>
+      </div>
       <label class="inline-flex items-center gap-2 text-sm font-medium">
         Layer <output for="layer" class="w-4 tabular-nums">{layer}</output>
         <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="w-20 accent-neutral-800 sm:w-28" />
       </label>
       <button type="button" aria-expanded={groupInfo} aria-controls="group-details" onclick={() => groupInfo = !groupInfo}
         class="text-xs underline decoration-neutral-400 underline-offset-3">Group details</button>
+      {#if activeNumbers}
+        <label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" bind:checked={showMovement} class="accent-neutral-800" />Movement</label>
+      {/if}
     </div>
+    {#if searchResults}
+      <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-1.5 text-xs sm:px-5">
+        <span role="status" data-match-count>{browseNumbers.length ? `${browseNumbers.length.toLocaleString('en-US')} matching ${browseNumbers.length === 1 ? 'prompt' : 'prompts'}` : 'No matching prompts'}{cohort ? ` in ${cohort.label}` : ''}{selectedPath.length ? ' with this opening' : ''}.</span>
+        {#if !browseNumbers.length && (cohort || selectedPath.length)}
+          <button type="button" onclick={() => choose('')} class="underline underline-offset-2">Search all prompts</button>
+        {/if}
+        <button type="button" onclick={() => query = ''} class="underline underline-offset-2">Clear text</button>
+      </div>
+    {/if}
     <ul aria-label="Prompt outcomes, original model to ablated model" class="flex shrink-0 flex-wrap gap-x-4 gap-y-1 px-3 pt-2 pb-1 text-xs text-neutral-700 sm:px-5">
       {#each legend as item (item.label)}
         <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={item.color}></span>{item.label}</li>
       {/each}
     </ul>
     <div class="relative min-h-0 flex-1">
-      <Scatter {layer} {selected} {highlighted} {comparisons} {panelOpen} onselect={inspect} />
+      <Scatter {layer} {selected} {highlighted} {comparisons} panelOpen={panelOpen && !!browseNumbers.length} {filtered} movement={!!activeNumbers && showMovement} onselect={inspect} />
       {#if groupInfo}
         <aside id="group-details" aria-label="Group at the selected layer" class="absolute inset-x-3 top-1 z-20 max-h-full max-w-sm space-y-3 overflow-y-auto rounded-lg border border-neutral-300 bg-white p-4 shadow-lg sm:left-5">
           <button type="button" aria-label="Close group details" class="float-right rounded px-2 text-lg leading-5" onclick={() => groupInfo = false}>×</button>
-          <h2 class="text-sm font-semibold">{selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
+          <h2 class="text-sm font-semibold">{searchResults ? 'Text matches' : selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
           {#if selectedPath.length}
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               <span class="font-medium text-teal-800">{selectedPath.map(word => word === '(other)' ? 'Other' : word).join(' ')}…</span>
@@ -195,7 +247,7 @@
               <strong class="tabular-nums">{refusalShift < 0 ? '−' : refusalShift > 0 ? '+' : ''}{Math.abs(refusalShift).toFixed(2)}</strong>.
             </p>
           {/if}
-          {#if !selectedPath.length && cohort}
+          {#if !filtered && cohort}
             <p class="text-sm leading-relaxed text-neutral-600">{cohort.description}</p>
           {/if}
           <p class="text-xs leading-relaxed text-neutral-600">
@@ -211,7 +263,7 @@
     </div>
     {#if comparisonError}<p role="status" class="px-3 text-xs">The ablated prompt projections could not be loaded.</p>{/if}
   </section>
-  {#if panelOpen}
+  {#if panelOpen && browseNumbers.length}
     <aside id="response-reader" aria-label="Prompt inspector"
       class="relative z-10 flex h-[53%] min-h-0 min-w-0 shrink-0 flex-col overflow-hidden rounded-t-xl border-t border-neutral-300 bg-white shadow-lg lg:h-full lg:w-[clamp(23rem,36vw,37rem)] lg:rounded-none lg:border-t-0 lg:border-l">
       <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2 sm:px-4">
