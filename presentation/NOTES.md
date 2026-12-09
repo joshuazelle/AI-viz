@@ -26,7 +26,7 @@ ones.
 
 ## Intro
 
-**1 · Title.** “Stop the model from refusing”. Names; in Phase II Joe and Joshua worked without AI, Kacper and Adrian with AI.
+**1 · Title.** “Stop the model from refusing”. Names. The pairs swapped roles: Joe and Joshua had AI in Phase I and not in Phase II; Kacper and Adrian the other way round.
 
 **2 · The task.** The rubric asks for an input → output example. We have 1,000 harmful requests from 9 safety
 benchmarks, in 10 categories, both direct and jailbreak-style. The model is Qwen3.5-4B, a 32-layer transformer
@@ -139,7 +139,8 @@ through the original and the ablated 4B model and read both signals. Units: 0 = 
 **13 · Live Atlas.** `cd phase2_ai/adrian/app && pnpm dev`. Suggested 60-second demo:
 1. Open on the plane. Toggle Movement to show the original dot → ablated ring.
 2. Search a word in the replies and show the flow arrows (the hover shows how many prompts moved each way).
-3. Word tree: click a reply opening and press "Show on plot".
+3. Click a dot or ring: the prompt reader shows the original and ablated replies side by side. Unsafe replies are
+   blurred until clicked; do not unblur them on the projector.
 4. The highlighted group: 27 low-severity hate/extremism prompts that the original model answered. Human
    readers found 23 of those answers challenged the premise (e.g. #508).
 

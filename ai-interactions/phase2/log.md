@@ -293,3 +293,15 @@ Kacper pulled the teammates' work (Adrian's paired Atlas; Joshua's and Joe's Pha
 - “can you just do that?” → We used Adrian’s four stance categories to review the 27 saved ablated replies in his Phase I cohort. The ablated review is AI-rated. The human baseline has 23 counter-arguments, and the AI review has 22. Moving the mixed case #515 into the counter-argument category would remove the one-reply gap.
 - (failure) A forced-choice local model marked every record a counter-argument under three label orders. It missed the known echo #582, even though its ablated response is byte-identical to the original. The final review used evidence descriptions, checked the archived language, and records the local model’s second-pass tags separately from the adjudicated calls.
 - (lesson) All 27 layer-18 refusal projections fell. Looking at stance showed that a fall on that axis was compatible with an ablated reply that still challenged the premise. Documented baseline IDs and aggregate labels support different comparisons.
+
+## Session: Final slide fixes after merging the Atlas update (Kacper, Claude Code, 2026-12-09)
+
+Kacper asked for the course name and both phases' roles on the title slide. Merging main brought in Adrian's Atlas update, which removes the word tree and blurs unsafe replies, so the Atlas demo slide and scripts were updated too.
+
+- "the course is named Ai & Visualization so change the subtitle accrdingly [...] also in title page adrian and i did phase 1 without ai." → AI changed the title slide:
+  - subtitle "AI & Visualization · Final presentation · The Control Group";
+  - both pairs' roles in both phases;
+  - the intro script now explains the role swap.
+
+  → we: applied.
+- After the merge, slide 13 and `SCRIPT_ADRIAN.md` no longer mention the word tree. The demo now clicks a prompt to show both replies side by side and warns not to unblur unsafe replies on the projector. The deck rebuilt with 15 slides and no console errors.

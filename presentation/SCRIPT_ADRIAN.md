@@ -28,12 +28,12 @@ Switch to the Atlas (`cd phase2_ai/adrian/app && pnpm dev`, open in the browser 
 > "This is the Refusal Atlas, where you can follow every prompt."
 1. "Same plane: harm across, refusal up. A filled dot is the original model, a ring the ablated one."
 2. *(type a word into the search)* "Search a word in the answers; the arrows show where those prompts moved."
-3. *(open the word tree, click an answer opening, 'Show on plot')* "Or start from how the answers begin, and see
-   where those prompts went."
+3. *(click a dot or ring)* "Click any prompt: the reader shows its original and ablated replies side by
+   side, and where it sits in both models."
 4. *(highlight group)* "In Phase I we read the answers by hand. For 27 low-severity hate and extremism requests the
    model answered, but in 23 of them it pushed back on the premise. Here you can click them and see both answers."
 
-Do not open unsafe answer text on the projector; that only shows in local mode.
+Unsafe replies are blurred until clicked, and only exist in local mode. Do not unblur them on the projector.
 
 ## Likely questions
 

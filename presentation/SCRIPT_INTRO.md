@@ -13,7 +13,8 @@ refusing harmful requests; now we look inside to see what that direction is.
 ## Slide 1 · Title
 
 > "Hi, we are the Control Group. Our project is about how a language model refuses harmful requests, and how to
-> stop it from doing that. In Phase II, Joe and Joshua worked without AI, and Kacper and Adrian worked with AI."
+> stop it from doing that. We swapped roles halfway: in Phase I, Joe and Joshua worked with AI and Kacper and Adrian
+> without; in Phase II it was the other way round."
 
 ## Slide 2 · "The task: harmful requests in, refusals out"
 
