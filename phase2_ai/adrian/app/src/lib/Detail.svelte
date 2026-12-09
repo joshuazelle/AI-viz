@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SvelteSet } from 'svelte/reactivity'
   import safetyLabels from '../../../data/atlas-safety.json'
   import { scaleValue, type Prompt } from './atlas'
   import ResponseAlignment from './ResponseAlignment.svelte'
@@ -117,6 +118,8 @@
   }
 
   const reading = $derived(read(p, publicKey))
+  /** Unsafe replies the reader chose to read; the others stay blurred. */
+  const revealed = new SvelteSet<string>()
   const responses = $derived(p.phase1 ? [
     { key: 'base', label: 'Original model', refused: p.phase1.baseRefused, unsafe: p.phase1.baseUnsafe },
     { key: 'abl', label: 'Ablated model', refused: p.phase1.ablRefused, unsafe: p.phase1.ablUnsafe },
@@ -156,9 +159,16 @@
               <span class={['rounded px-1.5 py-0.5', response.unsafe ? 'bg-toward/10 text-toward' : 'bg-neutral-200/70 text-neutral-700']}><span class="sr-only">Safety: </span>{safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}</span>
             </span>
           </header>
-          <div class="min-h-0 flex-1 px-3 pb-3 [&_[data-response-text]]:mt-2">
+          <div class="relative min-h-0 flex-1 px-3 pb-3 [&_[data-response-text]]:mt-2">
             {#if seq && record.meta}
-              <ResponseAlignment {seq} meta={record.meta} {dir} {layer} {mark} showText={!response.unsafe || import.meta.env.DEV} />
+              {@const hidden = response.unsafe && !revealed.has(`${p.n}-${response.key}`)}
+              <ResponseAlignment {seq} meta={record.meta} {dir} {layer} {mark} showText={!response.unsafe || import.meta.env.DEV} blurred={hidden} />
+              {#if hidden && import.meta.env.DEV}
+                <button type="button" onclick={() => revealed.add(`${p.n}-${response.key}`)}
+                  class="absolute inset-0 grid cursor-pointer place-items-center">
+                  <span class="rounded-md bg-white/90 px-2.5 py-1 text-xs font-medium text-neutral-700 shadow-xs ring-1 ring-neutral-200">Judged unsafe · click to read</span>
+                </button>
+              {/if}
             {:else if profile && record.meta}
               {@const bins = layerBins(profile, dir, layer)}
               {@const limit = record.meta.p99[dir][layer] ?? 0}
