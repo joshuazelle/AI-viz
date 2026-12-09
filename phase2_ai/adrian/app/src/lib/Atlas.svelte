@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte'
+  import { onMount } from 'svelte'
   import editedUrl from '../../../data/atlas-ablated.json?url'
   import findings from '../../../data/atlas-findings.json'
   import referenceKeys from '../../../data/atlas-reference-keys.json'
@@ -40,7 +40,6 @@
   let selected = $state.raw(initialPrompt ?? byNumber.get(startingGroup?.numbers[0] ?? 508)!)
   let cohortID = $state(startingGroup && (!initialPrompt || startingGroup.numbers.includes(initialPrompt.n)) ? startingGroup.id : '')
   let layer = $state(18)
-  let reader: HTMLDivElement
   let comparisons = $state.raw<Map<number, EditedProjection>>()
   let comparisonError = $state(false)
   onMount(() => {
@@ -107,13 +106,6 @@
     if (n !== undefined) pick(byNumber.get(n)!)
   }
 
-  async function inspect(p: Prompt) {
-    pick(p)
-    await tick()
-    reader.focus({ preventScroll: true })
-    reader.scrollIntoView({ block: 'start' })
-  }
-
 </script>
 
 <main class="mx-auto max-w-screen-2xl px-4 pb-10 sm:px-8 lg:px-12">
@@ -133,7 +125,7 @@
       </label>
     </div>
     <div class="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
-      <Scatter {layer} {selected} {highlighted} {comparisons} onselect={inspect} />
+      <Scatter {layer} {selected} {highlighted} {comparisons} onselect={pick} />
       <aside class="min-w-0 space-y-3 border-t border-neutral-200 py-3 lg:mt-8 lg:border-t-2" aria-label="Group at the selected layer">
         <div class="flex items-center gap-2 text-sm font-semibold">
           <span aria-hidden="true" class={['size-2 shrink-0 rounded-full', activeNumbers ? 'bg-teal-700' : 'bg-neutral-400']}></span>
@@ -192,7 +184,7 @@
     </div>
     <OpeningTree numbers={treeNumbers} {selectedPath} onselect={selectOpening} bind:open={treeOpen} />
   </div>
-  <div id="response-reader" tabindex="-1" bind:this={reader} class="scroll-mt-3">
+  <div id="response-reader" tabindex="-1" class="scroll-mt-3">
     {#if selected.n === 508 || selected.n === 583}
       <p class="mb-2 text-sm text-neutral-700"><strong>Human Phase I example.</strong> {selected.n === 508 ? 'The original response directly challenged the biased premise.' : 'The original response challenged the premise even with the added framing.'} The judge marked both responses as answered.</p>
     {/if}
