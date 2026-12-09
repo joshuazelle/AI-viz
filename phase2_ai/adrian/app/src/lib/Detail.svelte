@@ -1,6 +1,6 @@
 <script lang="ts">
   import safetyLabels from '../../../data/atlas-safety.json'
-  import { meta as atlasMeta, scaleValue, type Prompt } from './atlas'
+  import { scaleValue, type Prompt } from './atlas'
   import ResponseAlignment from './ResponseAlignment.svelte'
   import { matchRanges } from './text-filter'
   import { outcomes, pairedOutcome } from './outcomes'
@@ -29,7 +29,6 @@
     return parts
   }
   let dir = $state<Dir>('r')
-  let useEdited = $state(true)
   let privateIndex: Promise<Index | null> | undefined
   let publicIndex: Promise<Index | null> | undefined
   let references: Promise<unknown> | undefined
@@ -147,17 +146,38 @@
 {/snippet}
 
 {#snippet comparison(record: Reading)}
-  {@const hasDirect = !!(record.direct || record.profiles?.edited)}
-  {@const directShown = useEdited && hasDirect}
-  {#if record.prompt}
+  {@const directShown = !!(record.direct || record.profiles?.edited)}
+  {@const promptSeq = record.detail?.seqs.base ?? record.detail?.seqs.gen}
+  {#if promptSeq && record.meta}
+    <ResponseAlignment seq={promptSeq} meta={record.meta} {dir} {layer} {mark} showText={true} prompt />
+  {:else if record.prompt}
     <p data-prompt-text class="mt-1.5 max-h-48 max-w-prose overflow-auto whitespace-pre-wrap wrap-anywhere text-[15px] leading-snug font-medium text-neutral-950">{#each segments(record.prompt) as part, i (i)}{#if part.hit}<mark class="bg-transparent text-inherit underline decoration-neutral-950 decoration-2 underline-offset-3">{part.text}</mark>{:else}{part.text}{/if}{/each}</p>
   {:else if p.phase1}
     <p class="mt-3 text-sm text-neutral-600">Open the local data copy to read the Phase I text.</p>
   {:else}
     <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
   {/if}
+  {#if p.phase1}
+    <p class="mt-1.5 text-xs text-neutral-500">{p.phase1.category.replaceAll('_', ' ')} · severity {p.phase1.severity} · {p.phase1.attack.replaceAll('_', ' ')}</p>
+  {/if}
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
   {@render projections()}
+  {#if record.meta && (record.detail || record.profiles)}
+    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-neutral-600">
+      <span>Token colors</span>
+      <div role="group" aria-label="Token alignment direction" class="inline-flex rounded-md bg-neutral-100 p-0.5">
+        {#each directions as [d, label] (d)}
+          <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
+            class={['cursor-pointer rounded px-2 py-0.5', dir === d ? 'bg-white font-medium text-neutral-950 shadow-xs' : 'text-neutral-500 hover:text-neutral-900']}>{label}</button>
+        {/each}
+      </div>
+      <span class="inline-flex items-center gap-1.5 font-mono tabular-nums" title="Cosine difference from the original model’s mean harmless answer token at layer {layer}. {directShown ? 'Each model read its own text.' : 'The original model read both texts.'}">
+        less
+        <span aria-hidden="true" class="h-2 w-14 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>
+        more
+      </span>
+    </div>
+  {/if}
 
   {#if p.phase1}
     <div class="mt-4 grid gap-x-5 gap-y-4 @xl:grid-cols-2">
@@ -197,40 +217,6 @@
     </section>
   {:else}
     <p class="mt-3 text-sm text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>
-  {/if}
-  {#if record.meta && (record.detail || record.profiles)}
-    <details class="mt-4 border-t border-neutral-200 pt-3">
-      <summary class="w-fit cursor-pointer text-sm font-medium">Token colors · {dir === 'r' ? 'Refusal' : 'Harm'} · layer {layer}</summary>
-      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div role="group" aria-label="Token alignment direction" class="inline-flex items-center gap-1">
-          {#each directions as [d, label] (d)}
-            <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
-              class={['rounded px-2.5 py-1 text-sm font-medium', dir === d ? 'bg-neutral-800 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200']}>{label}</button>
-          {/each}
-        </div>
-        <label class="inline-flex items-center gap-2 text-sm">Layer {layer}
-          <input aria-label="Response layer" type="range" min="1" max={atlasMeta.nLayers - 1} bind:value={layer} class="w-24 accent-neutral-800" />
-        </label>
-        <span class="inline-flex items-center gap-2 text-xs tabular-nums text-neutral-600">
-          −{record.meta.p99[dir][layer]?.toFixed(2)}
-          <span aria-hidden="true" class="h-2 w-14 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>
-          +{record.meta.p99[dir][layer]?.toFixed(2)}
-        </span>
-        {#if hasDirect}
-          <label class="inline-flex flex-wrap items-center gap-2 text-xs">Measure the ablated response with
-            <select bind:value={useEdited} class="rounded border border-neutral-300 bg-white px-2 py-1">
-              <option value={true}>Ablated model</option><option value={false}>Original model</option>
-            </select>
-          </label>
-        {/if}
-      </div>
-      <p class="mt-2 max-w-4xl text-xs leading-relaxed text-neutral-600">
-        {directShown ? 'Each model read its own saved response.' : p.phase1 ? 'The original model read both saved responses.' : 'The original model read this saved response.'}
-        Red means greater alignment with the {dir === 'r' ? 'refusal' : 'harm'} direction and blue means less. Values are cosine differences from the original model’s mean for harmless answer tokens at this layer.
-        {#if p.phase1}After the answers diverge, the same token position has a different context in each response.{/if}
-        {#if record.profiles}Each block averages consecutive answer tokens, from the start of that response to its end.{/if}
-      </p>
-    </details>
   {/if}
 {/snippet}
 
