@@ -1,14 +1,24 @@
 # Atlas paired model comparison
 
+## Fullscreen plot and prompt panel
+
+The opening view fills the window with the plot. Keep the finding picker, layer control and outcome key on its edge. Start with all points in frame and the prompt overlay closed. Scroll or pinch to zoom around the pointer or fingers, drag to pan, and use Fit all to return. Zoom both axes equally. Grid lines and tick labels follow the projection coordinates as the view changes. Keep labels legible at every zoom.
+
+Clicking a dot selects it and opens the prompt with the original and ablated replies in a side panel on desktop or a bottom sheet on a phone. Keep the selected markers visible and preserve the view when switching prompts or closing the panel. Keep reply openings in the panel. Choosing a word-tree branch highlights its prompts in the current view. An empty-space drag pans without opening a prompt. Check the same prompt before and after zooming, panning, opening the overlay, and closing it.
+
+## Current Atlas
+
 Use the original human Phase I findings as entry points to the paired responses. A unit of either projection occupies the same screen distance. Color dots by their paired outcomes and outline the current group. Label both model positions and the observed outcome on the selected pair. The plot opens directly on its controls and selecting a dot keeps the reader's scroll position. Keep the plot scale fixed when the selection changes. The layer control applies to the plot, the group's median within-prompt change, and both response readings.
 
-The reader has a collapsed word tree for common reply openings. Each branch counts original and ablated responses separately and selects the union of matching prompt IDs within the current finding. Users can browse these pairs and clear the branch. Check shared openings, one-sided matches, group changes, references without responses, keyboard selection, phone layout, and release text protection. Existing Phase I artifacts and model measurements stay intact.
+The reader opens on the Responses tab and offers the word tree in the adjacent tab. Each branch counts original and ablated responses separately and selects the union of matching prompt IDs within the current finding. Users can browse these pairs and clear the branch. Check shared openings, one-sided matches, group changes, references without responses, keyboard selection, phone layout, and release text protection. Existing Phase I artifacts and model measurements stay intact.
 
 Highlight and browse the original high-risk advice answers, the human-reviewed hate/extremism group and the three repetitive ablated answers. Distinguish the verified pushback examples from the full reviewed group. The original prompt, local paired responses, judge outcomes and token alignments follow dot selection, the prompt navigator, and shared prompt links. Give each reading its actual model and scale. Separate the measured intervention on the opening score from the judged response. Published files contain anonymous measurements, outcomes and a small vocabulary of common openings. Full Phase I response text stays local.
 
 Check every cohort against the Phase I evidence. Test all highlights, selecting overlapping dots by number, direct links, both ends of the layer slider, return to all cases, phone layout, private text availability and the public fallback. Verify native edited-model readings independently of the original-model readback before naming them as such. Run type, build and leak checks. The user scoped this work to the Atlas and the human pair’s Phase I findings.
 
 ## Evidence and decisions
+
+- The compiled Atlas passed the same interaction checks at widths of 1,280 and 390 pixels. The wheel kept the point under the cursor fixed, and the two axes had equal pixel spacing per unit. Closing the reader restored both axis scales and offsets after switching prompts. The word-tree check returned ten distinct points. Chromium's two-finger touch emulation doubled the plot scale without selecting a prompt. The release loaded both response profiles for #508 without making a private-data request. [Plot checks](design-reviews/2026-12-09-zoomable-projection.md) and [reader checks](design-reviews/2026-12-09-overlay-reader.md).
 
 - The human chart supplies stance counts for the original responses. The paired automated judgments supply answer/refusal labels in each condition. The Atlas combines them by plot number and identifies the two individually documented pushback examples. [Human evidence](design-reviews/2026-12-09-human-atlas-findings.md)
 - The plot and the reader measure different positions and quantities. The plot uses raw prompt projections. Response colors show relative token alignment. Measuring the same saved ablated response with either model keeps its words fixed. Comparing the two generated responses can also change the words and their context. [Reader checks](design-reviews/2026-12-09-paired-reader.md)

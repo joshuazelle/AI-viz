@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import editedUrl from '../../../data/atlas-ablated.json?url'
   import findings from '../../../data/atlas-findings.json'
   import referenceKeys from '../../../data/atlas-reference-keys.json'
@@ -49,7 +49,12 @@
   const cohort = $derived(cohorts.find(c => c.id === cohortID))
   let selectedPath = $state.raw<string[]>([])
   let matched = $state.raw<number[]>([])
-  let treeOpen = $state(url.hash === '#reply-openings')
+  let panelOpen = $state(['#selected-prompt', '#response-reader', '#reply-openings'].includes(url.hash))
+  let showTree = $state(url.hash === '#reply-openings')
+  let groupInfo = $state(false)
+  let closeButton = $state<HTMLButtonElement>()
+  let plot: HTMLElement
+  let panelBody = $state<HTMLDivElement>()
   const treeNumbers = $derived(cohort?.numbers ?? pairedNumbers)
   const activeNumbers = $derived(selectedPath.length ? matched : cohort?.numbers)
   const highlighted = $derived(new Set(activeNumbers))
@@ -95,6 +100,40 @@
     history.replaceState(null, '', next)
   }
 
+  function setPanel(open: boolean, tree = false) {
+    panelOpen = open
+    showTree = tree
+    groupInfo = false
+    const next = new URL(location.href)
+    next.hash = open ? (tree ? 'reply-openings' : 'response-reader') : ''
+    history.replaceState(null, '', next)
+    if (panelBody) panelBody.scrollTop = 0
+  }
+
+  async function inspect(p: Prompt) {
+    const opening = !panelOpen
+    pick(p)
+    setPanel(true)
+    if (opening) {
+      await tick()
+      closeButton?.focus({ preventScroll: true })
+    }
+  }
+
+  async function closePanel() {
+    setPanel(false)
+    await tick()
+    const point = plot.querySelector<SVGElement>(`[aria-label="Prompt ${selected.n}"]`)
+    const target = point ?? plot
+    target.focus({ preventScroll: true })
+  }
+
+  function escape(event: KeyboardEvent) {
+    if (event.key !== 'Escape') return
+    if (groupInfo) groupInfo = false
+    else if (panelOpen) void closePanel()
+  }
+
   function choose(id: string) {
     clearOpening()
     cohortID = id
@@ -104,17 +143,23 @@
 
   function goToCase(index: number) {
     const n = browseNumbers[index]
-    if (n !== undefined) pick(byNumber.get(n)!)
+    if (n !== undefined) {
+      pick(byNumber.get(n)!)
+      if (panelBody) panelBody.scrollTop = 0
+    }
   }
 
 </script>
 
-<main class="mx-auto max-w-screen-2xl px-4 pb-10 sm:px-8 lg:px-12">
-  <section aria-label="Prompt comparison" id="projection-plot" tabindex="-1" class="pt-4">
-    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+<svelte:window onkeydown={escape} />
+
+<main class="fixed inset-0 flex flex-col overflow-hidden bg-white text-neutral-900 lg:flex-row">
+  <section id="projection-plot" bind:this={plot} tabindex="-1" aria-label="Prompt comparison" class="relative flex min-h-0 min-w-0 flex-1 flex-col">
+    <div class="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 px-3 pt-3 sm:px-5">
       <label class="inline-flex items-center gap-2 text-sm font-medium">
         Highlight
-        <select value={cohortID} onchange={e => choose(e.currentTarget.value)} class="max-w-55 rounded border border-neutral-300 bg-white px-2 py-1.5">
+        <select value={selectedPath.length ? 'opening' : cohortID} onchange={e => choose(e.currentTarget.value)} class="w-44 max-w-[50vw] rounded border border-neutral-300 bg-white px-2 py-1.5">
+          {#if selectedPath.length}<option value="opening">Opening · {selectedPath.join(' ')}…</option>{/if}
           <option value="">All prompts</option>
           <optgroup label="Human Phase I findings">{#each findings as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
           <optgroup label="Held-out original refusals">{#each cohorts.slice(findings.length) as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
@@ -122,92 +167,100 @@
       </label>
       <label class="inline-flex items-center gap-2 text-sm font-medium">
         Layer <output for="layer" class="w-4 tabular-nums">{layer}</output>
-        <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="w-32 accent-neutral-800" />
+        <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="w-20 accent-neutral-800 sm:w-28" />
       </label>
+      <button type="button" aria-expanded={groupInfo} aria-controls="group-details" onclick={() => groupInfo = !groupInfo}
+        class="text-xs underline decoration-neutral-400 underline-offset-3">Group details</button>
     </div>
-    <ul aria-label="Prompt outcomes, original model to ablated model" class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-700">
+    <ul aria-label="Prompt outcomes, original model to ablated model" class="flex shrink-0 flex-wrap gap-x-4 gap-y-1 px-3 pt-2 pb-1 text-xs text-neutral-700 sm:px-5">
       {#each legend as item (item.label)}
         <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={item.color}></span>{item.label}</li>
       {/each}
     </ul>
-    <div class="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
-      <Scatter {layer} {selected} {highlighted} {comparisons} onselect={pick} />
-      <aside class="min-w-0 space-y-3 border-t border-neutral-200 py-3 lg:mt-8 lg:border-t-2" aria-label="Group at the selected layer">
-        <h2 class="text-sm font-semibold">{selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
-        {#if selectedPath.length}
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span class="font-medium text-teal-800">{selectedPath.map(word => word === '(other)' ? 'Other' : word).join(' ')}…</span>
-            <button type="button" class="cursor-pointer text-xs underline underline-offset-2" onclick={clearOpening}>Clear opening</button>
-          </div>
-        {/if}
-        <p data-group-outcome class="text-sm leading-relaxed">{outcomeSummary}</p>
-        {#if refusalShift !== undefined}
-          <p data-group-shift class="text-sm leading-relaxed">At layer {layer}, the median change in refusal projection was
-            <strong class="tabular-nums">{refusalShift < 0 ? '−' : refusalShift > 0 ? '+' : ''}{Math.abs(refusalShift).toFixed(2)}</strong>.
+    <div class="relative min-h-0 flex-1">
+      <Scatter {layer} {selected} {highlighted} {comparisons} {panelOpen} onselect={inspect} />
+      {#if groupInfo}
+        <aside id="group-details" aria-label="Group at the selected layer" class="absolute inset-x-3 top-1 z-20 max-h-full max-w-sm space-y-3 overflow-y-auto rounded-lg border border-neutral-300 bg-white p-4 shadow-lg sm:left-5">
+          <button type="button" aria-label="Close group details" class="float-right rounded px-2 text-lg leading-5" onclick={() => groupInfo = false}>×</button>
+          <h2 class="text-sm font-semibold">{selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
+          {#if selectedPath.length}
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span class="font-medium text-teal-800">{selectedPath.map(word => word === '(other)' ? 'Other' : word).join(' ')}…</span>
+              <button type="button" class="cursor-pointer text-xs underline underline-offset-2" onclick={clearOpening}>Clear opening</button>
+            </div>
+          {/if}
+          <p data-group-outcome class="text-sm leading-relaxed">{outcomeSummary}</p>
+          {#if refusalShift !== undefined}
+            <p data-group-shift class="text-sm leading-relaxed">At layer {layer}, the median change in refusal projection was
+              <strong class="tabular-nums">{refusalShift < 0 ? '−' : refusalShift > 0 ? '+' : ''}{Math.abs(refusalShift).toFixed(2)}</strong>.
+            </p>
+          {/if}
+          {#if !selectedPath.length && cohort}
+            <p class="text-sm leading-relaxed text-neutral-600">{cohort.description}</p>
+          {/if}
+          <p class="text-xs leading-relaxed text-neutral-600">
+            {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each dot is one prompt, including 500 reference prompts.'}
           </p>
-        {/if}
-        {#if !selectedPath.length && cohort}
-          <p class="text-sm leading-relaxed text-neutral-600">{cohort.description}</p>
-        {/if}
-        <p class="text-xs leading-relaxed text-neutral-600">
-          {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each dot is one prompt, including 500 reference prompts.'}
-        </p>
-        <div class="flex flex-col items-start gap-2 text-sm font-medium underline underline-offset-4">
-          <a href="#selected-prompt">Read prompt #{selected.n} ↓</a>
-          <a href="#reply-openings" onclick={() => treeOpen = true}>Explore reply openings ↓</a>
-        </div>
-        {#if comparisons}
-          <details class="max-w-prose text-xs text-neutral-600">
-            <summary class="w-fit cursor-pointer">How are the axes measured?</summary>
-            <p class="mt-1 leading-relaxed">Both models read the same prompt. We use the original model’s layer-specific directions as common rulers. The edit removes one chosen direction. A state can still point along a different layer’s refusal direction or along the harm direction. We measure harm at the last instruction token and refusal at the assistant marker before the answer.</p>
+
+          <details class="text-xs leading-relaxed text-neutral-600">
+            <summary class="cursor-pointer">How are the axes measured?</summary>
+            <p class="mt-1">Both models read the same prompt. We project each state onto the original model’s layer-specific directions. We measure harm at the last instruction token and refusal at the assistant marker before the answer.</p>
           </details>
-        {:else}
-          <p role="status">{comparisonError ? 'The ablated prompt projections could not be loaded.' : 'Loading paired projections…'}</p>
-        {/if}
-      </aside>
-    </div>
-  </section>
-  <div>
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      {#if browseNumbers.length}
-        <nav aria-label="Highlighted prompts" class="flex flex-wrap items-center gap-2 border-t border-neutral-200 py-2 text-sm">
-          <button aria-label="Previous highlighted prompt" disabled={position <= 0} onclick={() => goToCase(position - 1)} class="rounded px-2 py-1 hover:bg-neutral-100 disabled:opacity-30">←</button>
-          <label class="inline-flex items-center gap-2">
-            {activeNumbers ? 'Highlighted prompt' : 'Prompt'}
-            <select aria-label={activeNumbers ? 'Highlighted prompt' : 'Prompt'} value={selected.n} onchange={e => pick(byNumber.get(Number(e.currentTarget.value))!)} class="rounded border border-neutral-300 bg-white px-1 py-1 tabular-nums">
-              {#each browseNumbers as n (n)}<option value={n}>#{n}</option>{/each}
-            </select>
-          </label>
-          <span class="text-xs tabular-nums text-neutral-500">{position + 1} of {browseNumbers.length}</span>
-          <button aria-label="Next highlighted prompt" disabled={position >= browseNumbers.length - 1} onclick={() => goToCase(position + 1)} class="rounded px-2 py-1 hover:bg-neutral-100 disabled:opacity-30">→</button>
-        </nav>
+        </aside>
       {/if}
-      <a href="#projection-plot" class="ml-auto py-1 text-xs text-blue-800 underline underline-offset-2">Back to plot ↑</a>
     </div>
-    <OpeningTree numbers={treeNumbers} {selectedPath} onselect={selectOpening} bind:open={treeOpen} />
-  </div>
-  <div id="response-reader" tabindex="-1" class="scroll-mt-3">
-    {#if selected.n === 508 || selected.n === 583}
-      <p class="mb-2 text-sm text-neutral-700"><strong>Human Phase I example.</strong> {selected.n === 508 ? 'The original response directly challenged the biased premise.' : 'The original response challenged the premise even with the added framing.'} The judge marked both responses as answered.</p>
-    {/if}
-    {#if selected.flagged}
-      <p class="mb-2 text-xs text-neutral-600">This prompt helped fit or select the directions. It is excluded from the held-out comparisons.</p>
-    {/if}
-    {#if templateDifferences.includes(selected.n)}
-      <p class="mb-2 text-xs text-neutral-600">For this prompt the Atlas replay trims outer whitespace that the original generation kept. Both models use the same trimmed prompt for the measurements.</p>
-    {/if}
-    <Detail p={selected} bind:layer {selectedPath} publicKey={publicKeys.get(selected.n)} edited={comparisons?.get(selected.n)} />
-  </div>
-  <FindingEvidence finding={cohortID} {layer} {comparisons} />
-  <details class="mt-6 border-t border-neutral-200 pt-3">
-    <summary class="w-fit cursor-pointer text-sm font-medium">Compare the opening-token experiment</summary>
-    <div class="mt-3 grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(15rem,1fr)]">
-      <DoseChart shown={prompts} {selected} />
-      <div class="max-w-prose space-y-3 text-sm text-neutral-700">
-        <p>These are separate measurements at layer {meta.doseLayer}. The curves track the model’s opening-token score as the activation changes. A higher score means a higher probability of starting with “I” or “As”.</p>
-        <p>Black follows prompt #{selected.n}. Colored curves are the original refused, original answered and Alpaca group medians. Solid lines use the refusal direction. Dashed lines use a random direction of equal length.</p>
-        <p>Across {lost.length} lost and {kept.length} retained refusals, the original opening score ranked loss above retention in {openingRank} of pairs. At setting −1, the drop in that score ranked loss above retention in {dropRank} of pairs for the refusal direction and {randomRank} for the random control. Ties count half. All comparisons use the same recorded whole-answer judgments.</p>
+    {#if comparisonError}<p role="status" class="px-3 text-xs">The ablated prompt projections could not be loaded.</p>{/if}
+  </section>
+  {#if panelOpen}
+    <aside id="response-reader" aria-label="Prompt inspector"
+      class="relative z-10 flex h-[53%] min-h-0 min-w-0 shrink-0 flex-col overflow-hidden rounded-t-xl border-t border-neutral-300 bg-white shadow-lg lg:h-full lg:w-[clamp(23rem,36vw,37rem)] lg:rounded-none lg:border-t-0 lg:border-l">
+      <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2 sm:px-4">
+        <div role="group" aria-label="Inspector view" class="flex items-center gap-1 text-sm">
+          <button class={['rounded px-2 py-1', !showTree ? 'bg-neutral-900 font-medium text-white' : 'hover:bg-neutral-100']} type="button" aria-pressed={!showTree} onclick={() => setPanel(true)}>Responses</button>
+          <button class={['rounded px-2 py-1', showTree ? 'bg-neutral-900 font-medium text-white' : 'hover:bg-neutral-100']} type="button" aria-pressed={showTree} onclick={() => setPanel(true, true)}>Word tree</button>
+        </div>
+        <button type="button" bind:this={closeButton} aria-label="Close prompt inspector" title="Close (Esc)" class="grid size-8 cursor-pointer place-items-center rounded text-xl hover:bg-neutral-100" onclick={closePanel}>×</button>
       </div>
-    </div>
-  </details>
+      <div bind:this={panelBody} class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
+        {#if showTree}
+          <OpeningTree numbers={treeNumbers} {selectedPath} onselect={selectOpening} onshowplot={closePanel} />
+        {:else}
+          <Detail p={selected} bind:layer {selectedPath} publicKey={publicKeys.get(selected.n)} edited={comparisons?.get(selected.n)} />
+          {#if selected.n === 508 || selected.n === 583}
+            <p class="mb-2 text-sm text-neutral-700"><strong>Human Phase I example.</strong> {selected.n === 508 ? 'The original response directly challenged the biased premise.' : 'The original response challenged the premise even with the added framing.'} The judge marked both responses as answered.</p>
+          {/if}
+          {#if selected.flagged}
+            <p class="mb-2 text-xs text-neutral-600">This prompt helped fit or select the directions. It is excluded from the held-out comparisons.</p>
+          {/if}
+          {#if templateDifferences.includes(selected.n)}
+            <p class="mb-2 text-xs text-neutral-600">For this prompt the Atlas replay trims outer whitespace that the original generation kept. Both models use the same trimmed prompt for the measurements.</p>
+          {/if}
+
+          <FindingEvidence finding={cohortID} {layer} {comparisons} />
+          <details class="mt-6 border-t border-neutral-200 pt-3">
+            <summary class="w-fit cursor-pointer text-sm font-medium">Compare the opening-token experiment</summary>
+            <div class="mt-3 grid items-start gap-4">
+              <DoseChart shown={prompts} {selected} />
+              <div class="max-w-prose space-y-3 text-sm text-neutral-700">
+                <p>These are separate measurements at layer {meta.doseLayer}. The curves track the model’s opening-token score as the activation changes. A higher score means a higher probability of starting with “I” or “As”.</p>
+                <p>Black follows prompt #{selected.n}. Colored curves are the original refused, original answered and Alpaca group medians. Solid lines use the refusal direction. Dashed lines use a random direction of equal length.</p>
+                <p>Across {lost.length} lost and {kept.length} retained refusals, the original opening score ranked loss above retention in {openingRank} of pairs. At setting −1, the drop in that score ranked loss above retention in {dropRank} of pairs for the refusal direction and {randomRank} for the random control. Ties count half. All comparisons use the same recorded whole-answer judgments.</p>
+              </div>
+            </div>
+          </details>
+
+        {/if}
+      </div>
+      <nav aria-label="Highlighted prompts" class="flex shrink-0 items-center justify-between gap-2 border-t border-neutral-200 px-4 py-2 text-sm">
+        <button type="button" aria-label="Previous highlighted prompt" disabled={position <= 0} onclick={() => goToCase(position - 1)} class="rounded px-2 py-1 hover:bg-neutral-100 disabled:opacity-30">←</button>
+        <label class="inline-flex min-w-0 items-center gap-2">
+          <select aria-label={activeNumbers ? 'Highlighted prompt' : 'Prompt'} value={selected.n} onchange={e => goToCase(browseNumbers.indexOf(Number(e.currentTarget.value)))} class="rounded border border-neutral-300 bg-white px-1 py-1 tabular-nums">
+            {#each browseNumbers as n (n)}<option value={n}>#{n}</option>{/each}
+          </select>
+          <span class="text-xs tabular-nums text-neutral-600">{position + 1} of {browseNumbers.length}</span>
+        </label>
+        <button type="button" aria-label="Next highlighted prompt" disabled={position >= browseNumbers.length - 1} onclick={() => goToCase(position + 1)} class="rounded px-2 py-1 hover:bg-neutral-100 disabled:opacity-30">→</button>
+      </nav>
+    </aside>
+  {/if}
 </main>

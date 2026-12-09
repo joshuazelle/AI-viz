@@ -1,6 +1,8 @@
 # Refusal inside Qwen3.5-4B (Adrian)
 
-The Atlas connects the human pair’s Phase I findings to Qwen3.5-4B’s internal measurements. The opening plot highlights 27 low-severity hate and extremism prompts whose original responses the judge marked as answered. Human readers found that 23 challenged the premise. Select a dot or step through the highlighted cases to read both replies. The plot and reader follow the same prompt and layer.
+The Atlas opens on a fullscreen plot of 1,500 prompts. Scroll or pinch to zoom, drag to pan, and use **Fit all** to see every prompt again. Select a dot to open its prompt and paired replies beside the plot, or in a bottom sheet on a phone. Close the reader or press Escape to return to the same part of the plot.
+
+The opening plot highlights 27 low-severity hate and extremism prompts whose original responses the judge marked as answered. Human readers found that 23 challenged the premise. **Group details** shows how the finding relates to the projections at the selected layer. In the prompt reader, **Word tree** shows which original and ablated replies share an opening. Select a branch and use **Show on plot** to inspect its matching prompts.
 
 The Highlight menu also includes 40 high-risk advice prompts answered in both conditions, three repetitive ablated responses, and the held-out original refusals that were lost or retained. The [human findings and selection rules](design-reviews/2026-12-09-human-atlas-findings.md) distinguish judged behavior from human interpretation. To open a specific example, append `?finding=pushback&prompt=508#response-reader`, `?finding=advice&prompt=900#response-reader`, or `?finding=repetition&prompt=483#response-reader` to the page address.
 

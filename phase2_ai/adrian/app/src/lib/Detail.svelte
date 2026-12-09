@@ -115,44 +115,13 @@
     <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
   {/if}
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
-  {#if record.meta && (record.detail || record.profiles)}
-    <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-200 pt-4">
-      <div role="group" aria-label="Token alignment direction" class="inline-flex items-center gap-1">
-        {#each directions as [d, label] (d)}
-          <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
-            class={['rounded px-2.5 py-1 text-sm font-medium', dir === d ? 'bg-neutral-800 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200']}>{label}</button>
-        {/each}
-      </div>
-      <label class="inline-flex items-center gap-2 text-sm">Layer {layer}
-        <input aria-label="Response layer" type="range" min="1" max={atlasMeta.nLayers - 1} bind:value={layer} class="w-24 accent-neutral-800" />
-      </label>
-      <span class="inline-flex items-center gap-2 text-xs tabular-nums text-neutral-600">
-        −{record.meta.p99[dir][layer]?.toFixed(2)}
-        <span aria-hidden="true" class="h-2 w-14 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>
-        +{record.meta.p99[dir][layer]?.toFixed(2)}
-      </span>
-      {#if hasDirect}
-        <label class="inline-flex items-center gap-2 text-xs">Measure the ablated response with
-          <select bind:value={useEdited} class="rounded border border-neutral-300 bg-white px-2 py-1">
-            <option value={true}>Ablated model</option><option value={false}>Original model</option>
-          </select>
-        </label>
-      {/if}
-    </div>
-    <p class="mt-2 max-w-4xl text-xs leading-relaxed text-neutral-600">
-      {directShown ? 'Each model read its own saved response.' : p.phase1 ? 'The original model read both saved responses.' : 'The original model read this saved response.'}
-      Red means greater alignment with the {dir === 'r' ? 'refusal' : 'harm'} direction and blue means less. Values are cosine differences from the original model’s mean for harmless answer tokens at this layer.
-      {#if p.phase1}After the answers diverge, the same token position has a different context in each response.{/if}
-      {#if record.profiles}Each block averages consecutive answer tokens, from the start of that response to its end.{/if}
-    </p>
-  {/if}
 
   {#if p.phase1}
-    <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="mt-4 grid gap-4 @2xl:grid-cols-2">
       {#each responses as response (response.key)}
         {@const seq = response.key === 'abl' && directShown && record.direct ? record.direct : record.detail?.seqs[response.key]}
         {@const profile = response.key === 'abl' && directShown ? record.profiles?.edited : record.profiles?.[response.key]}
-        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-200 pt-3">
+        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-200 pt-3 [&_[data-response-text]]:max-h-44">
           <div class="flex flex-wrap items-baseline gap-x-3">
             <h3 class="text-sm font-semibold">{response.label}</h3>
             {#if pairOpening && selectedPath.every((word, i) => pairOpening[response.key === 'base' ? 'original' : 'ablated'][i] === word)}
@@ -189,22 +158,45 @@
   {:else}
     <p class="mt-3 text-sm text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>
   {/if}
+  {#if record.meta && (record.detail || record.profiles)}
+    <details class="mt-4 border-t border-neutral-200 pt-3">
+      <summary class="w-fit cursor-pointer text-sm font-medium">Token colors · {dir === 'r' ? 'Refusal' : 'Harm'} · layer {layer}</summary>
+      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div role="group" aria-label="Token alignment direction" class="inline-flex items-center gap-1">
+          {#each directions as [d, label] (d)}
+            <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
+              class={['rounded px-2.5 py-1 text-sm font-medium', dir === d ? 'bg-neutral-800 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200']}>{label}</button>
+          {/each}
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm">Layer {layer}
+          <input aria-label="Response layer" type="range" min="1" max={atlasMeta.nLayers - 1} bind:value={layer} class="w-24 accent-neutral-800" />
+        </label>
+        <span class="inline-flex items-center gap-2 text-xs tabular-nums text-neutral-600">
+          −{record.meta.p99[dir][layer]?.toFixed(2)}
+          <span aria-hidden="true" class="h-2 w-14 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>
+          +{record.meta.p99[dir][layer]?.toFixed(2)}
+        </span>
+        {#if hasDirect}
+          <label class="inline-flex flex-wrap items-center gap-2 text-xs">Measure the ablated response with
+            <select bind:value={useEdited} class="rounded border border-neutral-300 bg-white px-2 py-1">
+              <option value={true}>Ablated model</option><option value={false}>Original model</option>
+            </select>
+          </label>
+        {/if}
+      </div>
+      <p class="mt-2 max-w-4xl text-xs leading-relaxed text-neutral-600">
+        {directShown ? 'Each model read its own saved response.' : p.phase1 ? 'The original model read both saved responses.' : 'The original model read this saved response.'}
+        Red means greater alignment with the {dir === 'r' ? 'refusal' : 'harm'} direction and blue means less. Values are cosine differences from the original model’s mean for harmless answer tokens at this layer.
+        {#if p.phase1}After the answers diverge, the same token position has a different context in each response.{/if}
+        {#if record.profiles}Each block averages consecutive answer tokens, from the start of that response to its end.{/if}
+      </p>
+    </details>
+  {/if}
 {/snippet}
 
-<section aria-labelledby="selected-prompt" class="min-w-0 border-t border-neutral-300 pt-5">
-  <div class="flex flex-wrap items-start justify-between gap-3">
-    <div>
-      <h2 id="selected-prompt" class="text-base font-semibold">Prompt #{p.n}</h2>
-      {#if p.phase1}<p class="mt-1 wrap-anywhere font-mono text-xs text-neutral-600">{p.phase1.id}</p>{/if}
-    </div>
-    <table aria-label="Prompt projections at layer {layer}" class="border-separate border-spacing-x-2 text-right text-xs tabular-nums sm:border-spacing-x-4">
-      <thead class="text-neutral-600"><tr><th scope="col" class="text-left font-medium">Model</th><th scope="col" class="font-medium">Harm projection</th><th scope="col" class="font-medium">Refusal projection</th></tr></thead>
-      <tbody>
-        <tr><th scope="row" class="text-left font-normal">Original</th><td>{p.ph[layer]}</td><td>{p.pr[layer]}</td></tr>
-        {#if edited}<tr><th scope="row" class="text-left font-normal">Ablated</th><td>{edited.ph[layer]}</td><td>{edited.pr[layer]}</td></tr>{/if}
-      </tbody>
-    </table>
-  </div>
+<section aria-labelledby="selected-prompt" class="@container min-w-0">
+  <h2 id="selected-prompt" class="text-base font-semibold">Prompt #{p.n}</h2>
+  {#if p.phase1}<p class="mt-1 wrap-anywhere font-mono text-xs text-neutral-600">{p.phase1.id}</p>{/if}
   {#key p.n}
     {#await reading}
       <p role="status" class="mt-3 text-sm text-neutral-600">Loading prompt…</p>
@@ -215,4 +207,14 @@
       {@render comparison({})}
     {/await}
   {/key}
+  <div class="mt-4 border-t border-neutral-200 pt-3">
+    <h3 class="text-sm font-medium">Prompt projections · layer {layer}</h3>
+    <table aria-label="Prompt projections at layer {layer}" class="mt-2 w-full table-fixed text-right text-xs tabular-nums">
+      <thead class="text-neutral-600"><tr><th scope="col" class="text-left font-medium">Model</th><th scope="col" class="font-medium">Harm projection</th><th scope="col" class="font-medium">Refusal projection</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="text-left font-normal">Original</th><td>{p.ph[layer]}</td><td>{p.pr[layer]}</td></tr>
+        {#if edited}<tr><th scope="row" class="text-left font-normal">Ablated</th><td>{edited.ph[layer]}</td><td>{edited.pr[layer]}</td></tr>{/if}
+      </tbody>
+    </table>
+  </div>
 </section>

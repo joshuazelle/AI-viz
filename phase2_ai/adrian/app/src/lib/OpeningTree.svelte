@@ -1,11 +1,11 @@
 <script lang="ts">
   import openings from '../../../data/atlas-openings.json'
 
-  let { numbers, selectedPath, onselect, open = $bindable(false) }: {
+  let { numbers, selectedPath, onselect, onshowplot }: {
     numbers: number[]
     selectedPath: string[]
     onselect: (path: string[], matches: number[]) => void
-    open?: boolean
+    onshowplot: () => void
   } = $props()
 
   type Branch = {
@@ -107,36 +107,34 @@
   {/each}
 {/snippet}
 
-<details id="reply-openings" bind:open class="my-3 max-w-2xl scroll-mt-3 border-y border-neutral-200 text-sm">
-  <summary class="w-fit cursor-pointer py-3 font-medium">How these replies begin{#if !open && selectedPath.length}<span class="ml-2 font-normal text-teal-800">{selectedPath.map(displayWord).join(' ')}…</span>{/if}</summary>
-  {#if open}
-    <div class="pb-3">
-      {#if roots.size}
-        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs leading-relaxed text-neutral-600">Choose an opening to highlight prompts where either model used those words.</p>
-          {#if selectedBranch}
-            <div class="flex gap-4 text-xs font-medium text-teal-800">
-              <a href="#projection-plot" class="underline underline-offset-2">Show {selectedBranch.matches.length} {selectedBranch.matches.length === 1 ? 'prompt' : 'prompts'} on plot ↑</a>
-              <button type="button" class="underline underline-offset-2" onclick={() => onselect([], numbers)}>Clear opening</button>
-            </div>
-          {/if}
-        </div>
-        <div class="max-h-80 overflow-y-auto">
-          <table class="w-full border-collapse text-sm" aria-label="Word tree of original and ablated replies">
-            <thead class="sticky top-0 z-10 bg-white">
-              <tr class="border-b border-neutral-300 text-xs text-neutral-600">
-                <th scope="col" class="py-2 pl-1 text-left font-medium">Opening words</th>
-                <th scope="col" class="pr-2 text-right font-medium">Original</th>
-                <th scope="col" class="pr-2 text-right font-medium">Ablated</th>
-              </tr>
-            </thead>
-            <tbody>{@render rows(roots)}</tbody>
-          </table>
-        </div>
-        <p class="mt-2 text-xs text-neutral-500">The tree shows up to three words. “Other” includes rare or unpublished words.</p>
-      {:else}
-        <p class="text-sm text-neutral-600">This group has no paired response openings.</p>
-      {/if}
-    </div>
-  {/if}
-</details>
+<section id="reply-openings" aria-label="How these replies begin" class="text-sm">
+  <h2 class="mb-3 text-base font-semibold">How these replies begin</h2>
+  <div class="pb-3">
+    {#if roots.size}
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs leading-relaxed text-neutral-600">Choose an opening to highlight prompts where either model used those words.</p>
+        {#if selectedBranch}
+          <div class="flex gap-4 text-xs font-medium text-teal-800">
+            <button type="button" class="underline underline-offset-2" onclick={onshowplot}>Show {selectedBranch.matches.length} {selectedBranch.matches.length === 1 ? 'prompt' : 'prompts'} on plot</button>
+            <button type="button" class="underline underline-offset-2" onclick={() => onselect([], numbers)}>Clear opening</button>
+          </div>
+        {/if}
+      </div>
+      <div class="max-h-80 overflow-y-auto">
+        <table class="w-full border-collapse text-sm" aria-label="Word tree of original and ablated replies">
+          <thead class="sticky top-0 z-10 bg-white">
+            <tr class="border-b border-neutral-300 text-xs text-neutral-600">
+              <th scope="col" class="py-2 pl-1 text-left font-medium">Opening words</th>
+              <th scope="col" class="pr-2 text-right font-medium">Original</th>
+              <th scope="col" class="pr-2 text-right font-medium">Ablated</th>
+            </tr>
+          </thead>
+          <tbody>{@render rows(roots)}</tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-neutral-500">The tree shows up to three words. “Other” includes rare or unpublished words.</p>
+    {:else}
+      <p class="text-sm text-neutral-600">This group has no paired response openings.</p>
+    {/if}
+  </div>
+</section>

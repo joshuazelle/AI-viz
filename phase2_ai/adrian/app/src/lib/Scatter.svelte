@@ -1,17 +1,22 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
+  import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
   import { prompts, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
   import { text } from './styles'
 
-  let { layer, selected, highlighted, comparisons, onselect }: {
+  let { layer, selected, highlighted, comparisons, panelOpen = false, onselect }: {
     layer: number
     selected: Prompt
     highlighted: Set<number>
+    panelOpen?: boolean
     comparisons?: Map<number, EditedProjection>
     onselect: (p: Prompt) => void
   } = $props()
   let width = $state(900)
+  let height = $state(600)
+  let svg: SVGSVGElement
   const allStates = $derived([...prompts, ...(comparisons?.values() ?? [])])
   function extent(key: 'ph' | 'pr') {
     const values = allStates.map(p => p[key][layer]!)
@@ -21,20 +26,63 @@
   const refusal = $derived(extent('pr'))
   const spanX = $derived(harm.max - harm.min || 1)
   const spanY = $derived(refusal.max - refusal.min || 1)
-  const margin = { top: 8, right: 18, bottom: 47, left: 46 }
-  // Both axes use the largest common unit that fits every measured state at this layer.
-  const unit = $derived(Math.min(Math.max(1, width - margin.left - margin.right - 12) / spanX, 575 / spanY))
-  const plotWidth = $derived(spanX * unit + 12)
-  const plotHeight = $derived(Math.max(120, spanY * unit) + 72)
-  const frameWidth = $derived(plotWidth + margin.left + margin.right)
-  const frameHeight = $derived(plotHeight + margin.top + margin.bottom)
-  const left = margin.left
-  const right = $derived(left + plotWidth)
-  const top = margin.top
-  const bottom = $derived(top + plotHeight)
-  const middleY = $derived((refusal.min + refusal.max) / 2)
-  const xs = $derived(scaleLinear([harm.min - 6 / unit, harm.min + spanX + 6 / unit], [left, right]))
-  const ys = $derived(scaleLinear([middleY - plotHeight / (2 * unit), middleY + plotHeight / (2 * unit)], [bottom, top]))
+  const left = 47
+  const top = 14
+  const right = $derived(Math.max(left + 1, width - 18))
+  const bottom = $derived(Math.max(top + 1, height - 43))
+  const plotWidth = $derived(right - left)
+  const plotHeight = $derived(bottom - top)
+  const center = $derived({ x: (left + right) / 2, y: (top + bottom) / 2 })
+
+  type Camera = { x: number; y: number; unit: number; layer: number }
+  const fitted = $derived({
+    x: (harm.min + harm.max) / 2, y: (refusal.min + refusal.max) / 2, layer,
+    unit: Math.min(Math.max(1, plotWidth - 28) / spanX, Math.max(1, plotHeight - 80) / spanY),
+  })
+  let overview = $state.raw<Camera>()
+  let detail = $state.raw<(Camera & { prompt: number })>()
+  const userView = $derived(overview?.layer === layer ? overview : fitted)
+  const camera = $derived.by(() => {
+    if (!panelOpen) return userView
+    if (detail?.layer === layer && detail.prompt === selected.n) return detail
+    const base = detail?.layer === layer ? detail : userView
+    const x = selected.ph[layer]!
+    const y = selected.pr[layer]!
+    const dx = edited?.ph[layer] ?? x
+    const dy = edited?.pr[layer] ?? y
+    const safeWidth = Math.max(1, plotWidth - 28)
+    const safeHeight = Math.max(1, plotHeight - 80)
+    const unit = Math.min(base.unit, safeWidth / (Math.abs(dx - x) || Number.EPSILON), safeHeight / (Math.abs(dy - y) || Number.EPSILON))
+    const hw = safeWidth / (2 * unit)
+    const hh = safeHeight / (2 * unit)
+    // Only shift the inspection view if one of the selected points would be clipped.
+    return {
+      layer, unit,
+      x: Math.max(Math.max(x, dx) - hw, Math.min(base.x, Math.min(x, dx) + hw)),
+      y: Math.max(Math.max(y, dy) - hh, Math.min(base.y, Math.min(y, dy) + hh)),
+    }
+  })
+  $effect(() => { if (!panelOpen) detail = undefined })
+
+  const xs = $derived(scaleLinear([camera.x - plotWidth / (2 * camera.unit), camera.x + plotWidth / (2 * camera.unit)], [left, right]))
+  const ys = $derived(scaleLinear([camera.y - plotHeight / (2 * camera.unit), camera.y + plotHeight / (2 * camera.unit)], [bottom, top]))
+
+  function setView(next: Camera) {
+    if (panelOpen) detail = { ...next, prompt: selected.n }
+    else overview = next
+  }
+
+  type Point = { x: number; y: number }
+  function transform(from: Point, to: Point, factor: number) {
+    const unit = Math.min(fitted.unit * 64, Math.max(fitted.unit / 4, camera.unit * factor))
+    setView({
+      layer, unit,
+      x: xs.invert(from.x) - (to.x - center.x) / unit,
+      y: ys.invert(from.y) + (to.y - center.y) / unit,
+    })
+  }
+  onMount(() => plotGestures(svg, transform))
+
   const tickSpacing = $derived(width < 500 ? 58 : 82)
   const activeRadius = $derived(width < 500 ? 3.2 : 4.2)
   const contextRadius = $derived(width < 500 ? 1.7 : 2.8)
@@ -51,13 +99,13 @@
   const originalAbove = $derived(ey === undefined || sy <= ey)
   const outcome = $derived(outcomes[pairedOutcome(selected)].label)
   function labelX(x: number, halfWidth: number) {
-    return Math.max(halfWidth + 3, Math.min(frameWidth - halfWidth - 3, x))
+    return Math.max(left + halfWidth + 3, Math.min(right - halfWidth - 3, x))
   }
 </script>
 
-<div bind:clientWidth={width} class="min-w-0">
-  <svg width={frameWidth} height={frameHeight} viewBox="0 0 {frameWidth} {frameHeight}"
-    class="mx-auto block max-w-full overflow-visible" role="group" aria-label="Harm and refusal projections">
+<div bind:clientWidth={width} bind:clientHeight={height} class="relative h-full min-h-0 w-full min-w-0 overflow-hidden">
+  <svg bind:this={svg} width="100%" height="100%" viewBox="0 0 {Math.max(width, 1)} {Math.max(height, 1)}"
+    class="block touch-none cursor-grab select-none active:cursor-grabbing" role="group" aria-label="Harm and refusal projections">
     {#each xs.ticks(plotWidth / tickSpacing) as t (t)}
       <line x1={xs(t)} x2={xs(t)} y1={top} y2={bottom} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-100'} />
       <text data-axis="x" x={xs(t)} y={bottom + 16} text-anchor="middle" class={text.axis}>{t}</text>
@@ -67,37 +115,48 @@
       <text data-axis="y" x={left - 10} y={ys(t) + 4} text-anchor="end" class={text.axis}>{t}</text>
     {/each}
 
-    {#each ordered as p (p.n)}
-      {@const active = highlighted.has(p.n)}
-      <circle cx={xs(p.ph[layer]!)} cy={ys(p.pr[layer]!)} r={active ? activeRadius : contextRadius}
-        fill={outcomes[pairedOutcome(p)].color} fill-opacity={highlighted.size && !active ? 0.52 : 0.92}
-        class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 1 : 2}
-        role="button" tabindex={p.n === selected.n ? 0 : -1} aria-label="Prompt {p.n}"
-        onclick={() => onselect(p)}
-        onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(p) } }}>
-        <title>Prompt #{p.n}, {outcomes[pairedOutcome(p)].label}</title>
-      </circle>
-    {/each}
-    <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
-      {#if ex !== undefined && ey !== undefined}
-        <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="white" stroke-width="4" />
-        <line x1={sx} y1={sy} x2={ex} y2={ey} class="stroke-neutral-900" stroke-width="1.7" />
-      {/if}
-      <circle cx={sx} cy={sy} r="6.5" class="fill-neutral-900 stroke-white" stroke-width="2" />
-      {#if ex !== undefined && ey !== undefined}
-        <path transform="translate({ex},{ey})" d="M0 -5.5 5.5 0 0 5.5 -5.5 0Z" class="fill-white stroke-neutral-900" stroke-width="1.8" />
-      {/if}
-      <g text-anchor="middle" paint-order="stroke" stroke="white" stroke-linejoin="round" stroke-width="4">
-        <text x={labelX(sx, 26)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-xs font-semibold">Original</text>
+    <defs><clipPath id="projection-bounds"><rect x={left} y={top} width={plotWidth} height={plotHeight} /></clipPath></defs>
+    <g clip-path="url(#projection-bounds)">
+      {#each ordered as p (p.n)}
+        {@const active = highlighted.has(p.n)}
+        <circle cx={xs(p.ph[layer]!)} cy={ys(p.pr[layer]!)} r={active ? activeRadius : contextRadius}
+          fill={outcomes[pairedOutcome(p)].color} fill-opacity={highlighted.size && !active ? 0.52 : 0.92}
+          class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 1 : 2}
+          role="button" tabindex={p.n === selected.n ? 0 : -1} aria-label="Prompt {p.n}"
+          onclick={() => onselect(p)}
+          onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(p) } }}>
+          <title>Prompt #{p.n}, {outcomes[pairedOutcome(p)].label}</title>
+        </circle>
+      {/each}
+      <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
         {#if ex !== undefined && ey !== undefined}
-          {@const tx = labelX(ex, 58)}
-          {@const ty = ey + (originalAbove ? 21 : -28)}
-          <text x={tx} y={ty} class="fill-neutral-950 text-xs font-semibold">Ablated</text>
-          <text x={tx} y={ty + 14} class="fill-neutral-700 text-[11px]">{outcome}</text>
+          <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="white" stroke-width="4" />
+          <line x1={sx} y1={sy} x2={ex} y2={ey} class="stroke-neutral-900" stroke-width="1.7" />
         {/if}
+        <circle cx={sx} cy={sy} r="6.5" class="fill-neutral-900 stroke-white" stroke-width="2" />
+        {#if ex !== undefined && ey !== undefined}
+          <path transform="translate({ex},{ey})" d="M0 -5.5 5.5 0 0 5.5 -5.5 0Z" class="fill-white stroke-neutral-900" stroke-width="1.8" />
+        {/if}
+        <g text-anchor="middle" paint-order="stroke" stroke="white" stroke-linejoin="round" stroke-width="4">
+          <text x={labelX(sx, 26)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-xs font-semibold">Original</text>
+          {#if ex !== undefined && ey !== undefined}
+            {@const tx = labelX(ex, 58)}
+            {@const ty = ey + (originalAbove ? 21 : -28)}
+            <text x={tx} y={ty} class="fill-neutral-950 text-xs font-semibold">Ablated</text>
+            <text x={tx} y={ty + 14} class="fill-neutral-700 text-[11px]">{outcome}</text>
+          {/if}
+        </g>
       </g>
     </g>
-    <text x={(left + right) / 2} y={frameHeight - 4} text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Harm projection</text>
+    <text x={(left + right) / 2} y={height - 5} text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Harm projection</text>
     <text transform="translate(12 {(top + bottom) / 2}) rotate(-90)" text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Refusal projection</text>
   </svg>
+  <div class="absolute top-2 right-3 flex items-center gap-3">
+    <span class="pointer-events-none rounded bg-white/90 px-1 text-[11px] text-neutral-500"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
+    <div role="group" aria-label="Plot zoom" class="flex items-center divide-x divide-neutral-200 rounded-md border border-neutral-300 bg-white shadow-sm">
+      <button type="button" aria-label="Zoom out" class="h-9 w-9 cursor-pointer rounded-l-md text-lg hover:bg-neutral-100" onclick={() => transform(center, center, 1 / 1.5)}>−</button>
+      <button type="button" aria-label="Zoom in" class="h-9 w-9 cursor-pointer text-lg hover:bg-neutral-100" onclick={() => transform(center, center, 1.5)}>+</button>
+      <button type="button" class="h-9 cursor-pointer rounded-r-md px-3 text-xs font-medium hover:bg-neutral-100" onclick={() => setView(fitted)}>Fit all</button>
+    </div>
+  </div>
 </div>
