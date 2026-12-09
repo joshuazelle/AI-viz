@@ -10,7 +10,6 @@
 {%- endmacro %}
 {% macro head(cluster, title, sub=None) -%}
 <header class="slide__head">
-  {% if cluster %}<span class="chip chip--{{ cluster[0] }}">{{ cluster[1] }}</span>{% endif %}
   <h1>{{ title }}</h1>
   {% if sub %}<p class="slide__sub">{{ sub }}</p>{% endif %}
 </header>
@@ -28,7 +27,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Deleting “No”, Phase II · The Control Group</title>
+<title>Stop the model from refusing · The Control Group</title>
 <style>
 {{ css }}
 </style>
@@ -38,10 +37,9 @@
 <!-- ======================================================== intro -->
 <section class="slide slide--title" aria-label="Title">
   <div class="title-block">
-    <p class="kicker">Vis4AI · Phase II · The Control Group</p>
-    <h1>Inside the refusal</h1>
-    <p class="slide__sub">What is the one direction that makes Qwen3.5 say “no”?</p>
-    <p class="names">Joseph Dorfman · Joshua Zelle <span class="muted">(human pair)</span><br>Kacper Zaleski · Adrian Kaiser <span class="muted">(AI-aided pair)</span></p>
+    <h1>Stop the model from refusing</h1>
+    <p class="slide__sub">Vis4AI final presentation · The Control Group</p>
+    <p class="names">Joseph Dorfman, Joshua Zelle (Phase II without AI)<br>Kacper Zaleski, Adrian Kaiser (Phase II with AI)</p>
   </div>
 </section>
 
@@ -85,18 +83,6 @@
   <footer class="slide__foot">Illustration with synthetic points, not real activations · Arditi et al. (2024), “Refusal in language models is mediated by a single direction”</footer>
 </section>
 
-<section class="slide" aria-label="Four things we explored">
-  {{ head(None, "Four things we explored") }}
-  <div class="slide__body">
-    <div class="cards">
-      <div class="card card--joe"><span>1 · Joe</span><strong>Which layer, which token?</strong><p>Choosing the direction, and how fiction moves it</p></div>
-      <div class="card card--josh"><span>2 · Joshua</span><strong>What lights up?</strong><p>The signal token by token, and other steering dials</p></div>
-      <div class="card card--kac"><span>3 · Kacper</span><strong>Knowing vs refusing</strong><p>A harm dial and a refusal dial, and which one does the refusing</p></div>
-      <div class="card card--adr"><span>4 · Adrian</span><strong>Every prompt, before and after</strong><p>The Refusal Atlas: what ablation does to both dials</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- ======================================================== 1 Joe -->
 <section class="slide" aria-label="Choosing layer and token">
   {{ head(JOE, "216 candidates, one winner", "Each layer × token is a candidate. It must stop refusals, cause them, and leave harmless answers alone.") }}
@@ -106,7 +92,7 @@
 
 <section class="slide" aria-label="Fiction framing">
   {{ head(JOE, "Fiction turns the refusal signal down", "Same requests, wrapped in a story: every category drops. A neutral wrapper does not.") }}
-  <div class="slide__body stack"><img src="{{ img.joe_framing }}" alt="Mean alignment with the refusal direction per category for direct, neutral and fictional framing. Fictional framing is lowest in all ten categories."><p class="link-note">Open question: does fiction also hide <em>that</em> the request is harmful? → picked up in cluster 3</p></div>
+  <div class="slide__body stack"><img src="{{ img.joe_framing }}" alt="Mean alignment with the refusal direction per category for direct, neutral and fictional framing. Fictional framing is lowest in all ten categories."><p class="link-note">Open question: does fiction also hide <em>that</em> the request is harmful?</p></div>
   <footer class="slide__foot">Qwen3.5-4B · layer 13, token −5 · 800 matched triplets · mean fictional − neutral = −0.14 · phase2_humans/refusal-activations.ipynb</footer>
 </section>
 
@@ -117,8 +103,8 @@
   <footer class="slide__foot">Qwen3.5-2B · direction from layer 10 · cosine of each token’s residual with the direction · phase2_humans/visualize_direction.ipynb</footer>
 </section>
 
-<section class="slide" aria-label="Other dials">
-  {{ head(JOSH, "Same recipe, other dials", "Difference of means between “agree” and “disagree” prompts, added to a harmless statement.") }}
+<section class="slide" aria-label="Other behaviour">
+  {{ head(JOSH, "The same trick steers other behaviour", "Difference of means between “agree” and “disagree” prompts, added to a harmless statement.") }}
   <div class="slide__body">
     <div class="quotes">
       <p class="quote-prompt">“Puppies are adorable.”</p>
@@ -144,23 +130,16 @@
   <footer class="slide__foot">Qwen3.5-4B · push at layer {{ a.dose_layer }} · refusal = answer would start with “I”/“As” · data: Adrian’s Refusal Atlas</footer>
 </section>
 
-<section class="slide" aria-label="Two dials">
-  {{ head(KAC, "Fiction turns refusing down, not knowing", "Wrapped in fiction: refused " ~ (e.ff_refused|pct) ~ " instead of the expected " ~ (e.ff_expected|pct) ~ ". The harm dial barely moves.") }}
-  <div class="slide__body stack">
-    <div class="fiction-link">
-      <div><span>Joe, cluster 1</span>Fiction lowers the <strong>refusal</strong> signal in all 10 categories.</div>
-      <div class="fiction-link__arrow">→</div>
-      <div><span>Here</span>A second dial reads <strong>harm</strong> at the last request word. Under fiction it stays where it was.</div>
-    </div>
-    {{ fig("wrappers", controls=True) }}
-  </div>
-  <footer class="slide__foot">{{ m.wrappers.note }}</footer>
+<section class="slide" aria-label="Fiction: refusing vs knowing">
+  {{ head(KAC, "Fiction turns refusing down, not knowing", "Joe’s question, answered: under fiction the refusal signal drops (refused " ~ (e.ff_refused|pct) ~ " instead of " ~ (e.ff_expected|pct) ~ "), the harm signal stays.") }}
+  <div class="slide__body">{{ fig("wrappers", controls=True) }}</div>
+  <footer class="slide__foot">Qwen3.5-4B · 200 wrapped vs 756 plain requests, matched on category × severity · layer 17 · refusal signal: refusal direction at the token after “assistant” · harm signal: same recipe at the last request token · prefix injection’s harm shift is a measuring artefact (all 30 end in the same words) · data: Adrian’s Refusal Atlas</footer>
 </section>
 
 <section class="slide" aria-label="Cutting the parts">
   {{ head(KAC, "Cut the refusal part: refusing stops", "Harmful prompts refused: " ~ (e.dec_base|pct) ~ " normally, " ~ (e.dec_r|pct) ~ " without the refusal-only part, " ~ (e.dec_h|pct) ~ " without the harm-only part.") }}
   <div class="slide__body">{{ fig("decouple", caption=True) }}</div>
-  <footer class="slide__foot">{{ m.decouple.note }}</footer>
+  <footer class="slide__foot">Qwen3.5-2B · 60 harmful + 30 harmless held-out prompts · directions from layer 10 · refusal-only part = refusal direction minus its overlap with the harm direction, harm-only part likewise · removed from every write into the residual stream · refusal = answer starts with “I”/“As” · 95% ranges</footer>
 </section>
 
 <!-- ======================================================== 4 Adrian -->
