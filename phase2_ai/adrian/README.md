@@ -1,6 +1,8 @@
 # Refusal inside Qwen3.5-4B (Adrian)
 
-The Atlas opens on a fullscreen plot of 1,500 prompts. Scroll or pinch to zoom, drag to pan, and use **Fit all** to see every prompt again. Select a dot to open its prompt and paired replies beside the plot, or in a bottom sheet on a phone. Close the reader or press Escape to return to the same part of the plot.
+The Atlas opens on a fullscreen plot of 1,500 prompts. Scroll or pinch to zoom, drag to pan, and use **Fit all** to see every prompt again. Select a dot to read its prompt and paired replies in a floating panel on the right, or a bottom sheet on a phone. The grid stays in place as you search, select dots and open or close the reader.
+
+Search for a word or phrase in the prompt, original reply, ablated reply or either reply. The public page searches the published opening words. Searches combine with the selected finding and word-tree branch. Turn on **Movement** in the legend to see how each matching prompt’s projections changed from the original model to the ablated model. Up to 16 matches get individual arrows. Larger groups get one mean arrow per region. Hover or focus an arrow for the number of refusal projections that rose, fell or stayed level.
 
 The opening plot highlights 27 low-severity hate and extremism prompts whose original responses the judge marked as answered. Human readers found that 23 challenged the premise. **Group details** shows how the finding relates to the projections at the selected layer. In the prompt reader, **Word tree** shows which original and ablated replies share an opening. Select a branch and use **Show on plot** to inspect its matching prompts.
 
@@ -21,6 +23,7 @@ Among all 100 high-risk advice prompts, the judge marked 40 original and 90 abla
 - `pipeline/tokens.py` writes the public token files to `app/public/tokens/`, the averages to `data/token-summary.json`, and the Phase I token files to `data/private/tokens/` (git-ignored).
 - `node pipeline/export_response_profiles.mts` rebuilds the public response profiles from the local measurements. Run it from this folder. Pass `--phase1 <evaluation folder>` to also regenerate the exact safety judgments for each pair from its archived dataset ID.
 - `node pipeline/export_openings.mts --phase1 <evaluation folder>` rebuilds the word tree index from the saved original and ablated replies. It joins them by dataset ID.
+- `node pipeline/export_private_text.mts --phase1 <evaluation folder>` builds the full-text search index for local use in `data/private/`.
 - `uv run --no-project python pipeline/check.py paired` verifies the public paired projection export using only repository files. Add `--local` to verify local response-token measurements against the saved sequences.
 - `pipeline/direction.pt` is the refusal direction selected in Phase I (layer 13, the token after `assistant`); `pipeline/directions.pt` holds the per-layer refusal and harm directions.
 - `pipeline/inputs/xstest_safe.json` holds the 250 safe XSTest prompts (CC BY 4.0).

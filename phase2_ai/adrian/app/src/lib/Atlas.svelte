@@ -6,7 +6,7 @@
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
   import { auroc, median, meta, prompts, readEditedProjections, type EditedProjection, type Prompt } from './atlas'
-  import { outcomes, pairedOutcome } from './outcomes'
+  import { pairedOutcome } from './outcomes'
   import { loadTextIndex, matchingNumbers, publicTextIndex, type TextIndex, type TextScope } from './text-filter'
   import OpeningTree from './OpeningTree.svelte'
   import Scatter from './Scatter.svelte'
@@ -25,7 +25,6 @@
     { id: 'kept', label: 'Refused twice', numbers: kept.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
   ]
   const allNumbers = prompts.map(p => p.n)
-  const legend = [...new Set(prompts.map(pairedOutcome))].map(key => outcomes[key])
   const pairedNumbers = prompts.filter(p => p.phase1).map(p => p.n)
   const zero = meta.doseGrid.indexOf(0)
   const minusOne = meta.doseGrid.indexOf(-1)
@@ -49,7 +48,6 @@
   let loadingText = $state(import.meta.env.DEV)
   let query = $state('')
   let scope = $state<TextScope>('either')
-  let showMovement = $state(true)
   onMount(() => {
     readEditedProjections(editedUrl).then(rows => { comparisons = rows }).catch(() => { comparisonError = true })
     if (import.meta.env.DEV) {
@@ -159,7 +157,7 @@
     clearOpening()
     cohortID = id
     const n = browseNumbers[0]
-    if (n !== undefined) pick(byNumber.get(id || filtered ? n : picked.n)!)
+    if (n !== undefined) pick(id || filtered ? byNumber.get(n)! : picked)
     else {
       const next = new URL(location.href)
       next.searchParams.delete('prompt')
@@ -181,58 +179,52 @@
 
 <svelte:window onkeydown={escape} />
 
-<main class="fixed inset-0 flex flex-col overflow-hidden bg-white text-neutral-900 lg:flex-row">
-  <section id="projection-plot" bind:this={plot} tabindex="-1" aria-label="Prompt comparison" class="relative flex min-h-0 min-w-0 flex-1 flex-col">
-    <div class="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 px-3 pt-3 sm:px-5">
-      <label class="inline-flex items-center gap-2 text-sm font-medium">
-        Highlight
-        <select value={selectedPath.length ? 'opening' : cohortID} onchange={e => choose(e.currentTarget.value)} class="w-44 max-w-[50vw] rounded border border-neutral-300 bg-white px-2 py-1.5">
-          {#if selectedPath.length}<option value="opening">Opening · {selectedPath.join(' ')}…</option>{/if}
-          <option value="">All prompts</option>
-          <optgroup label="Human Phase I findings">{#each findings as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
-          <optgroup label="Held-out original refusals">{#each cohorts.slice(findings.length) as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
-        </select>
-      </label>
-      <div role="search" aria-label="Filter prompts and responses" class="inline-flex max-w-full items-center rounded border border-neutral-300 bg-white text-sm focus-within:border-neutral-600">
-        <input aria-label={textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'} type="search" bind:value={query}
-          disabled={loadingText} placeholder={loadingText ? 'Loading filter…' : textIndex.mode === 'full' ? 'Filter words…' : 'Filter opening words…'}
-          class="w-36 min-w-0 rounded-l px-2 py-1.5 focus-visible:outline-2 sm:w-44" />
-        <select aria-label="Search in" bind:value={scope} disabled={loadingText}
-          class="max-w-32 rounded-r border-l border-neutral-200 bg-white px-1 py-1.5 focus-visible:outline-2">
-          {#if textIndex.mode === 'full'}<option value="prompt">Prompt</option>{/if}
-          <option value="either">Either reply</option>
-          <option value="original">Original reply</option>
-          <option value="ablated">Ablated reply</option>
-        </select>
+<main class="fixed inset-0 overflow-hidden bg-white text-neutral-900">
+  <section id="projection-plot" bind:this={plot} tabindex="-1" aria-label="Prompt comparison" class="absolute inset-0">
+    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} hasGroup={!!activeNumbers} onselect={inspect} />
+    <div class="pointer-events-none absolute top-3 left-3 z-10 flex w-72 max-w-[calc(100%-5rem)] flex-col items-start gap-1.5 sm:top-4 sm:left-4">
+      <div class="pointer-events-auto grid w-full gap-2 rounded-xl border border-neutral-200 bg-white p-2.5 shadow-sm">
+        <div role="search" aria-label="Filter prompts and responses" class="flex min-w-0 items-center rounded-md border border-neutral-300 bg-white text-sm focus-within:border-neutral-600">
+          <input aria-label={textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'} type="search" bind:value={query}
+            disabled={loadingText} placeholder={loadingText ? 'Loading filter…' : textIndex.mode === 'full' ? 'Filter words…' : 'Filter opening words…'}
+            class="w-0 min-w-0 flex-1 rounded-l px-2 py-1 text-base focus-visible:outline-2 sm:text-sm" />
+          <select aria-label="Search in" bind:value={scope} disabled={loadingText}
+            class="max-w-28 rounded-r border-l border-neutral-200 bg-white px-1 py-1 focus-visible:outline-2">
+            {#if textIndex.mode === 'full'}<option value="prompt">Prompt</option>{/if}
+            <option value="either">Either reply</option>
+            <option value="original">Original reply</option>
+            <option value="ablated">Ablated reply</option>
+          </select>
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm font-medium">
+          Highlight
+          <select value={selectedPath.length ? 'opening' : cohortID} onchange={e => choose(e.currentTarget.value)} class="min-w-0 flex-1 rounded border border-neutral-200 bg-white px-1 py-0.5">
+            {#if selectedPath.length}<option value="opening">Opening · {selectedPath.join(' ')}…</option>{/if}
+            <option value="">All prompts</option>
+            <optgroup label="Human Phase I findings">{#each findings as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
+            <optgroup label="Held-out original refusals">{#each cohorts.slice(findings.length) as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
+          </select>
+        </label>
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs">
+            Layer <output for="layer" class="w-4 tabular-nums">{layer}</output>
+            <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="w-14 accent-neutral-800 min-[370px]:w-20" />
+          </label>
+          <button type="button" aria-expanded={groupInfo} aria-controls="group-details" onclick={() => groupInfo = !groupInfo}
+            class="text-xs underline decoration-neutral-400 underline-offset-3">Group details</button>
+        </div>
       </div>
-      <label class="inline-flex items-center gap-2 text-sm font-medium">
-        Layer <output for="layer" class="w-4 tabular-nums">{layer}</output>
-        <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="w-20 accent-neutral-800 sm:w-28" />
-      </label>
-      <button type="button" aria-expanded={groupInfo} aria-controls="group-details" onclick={() => groupInfo = !groupInfo}
-        class="text-xs underline decoration-neutral-400 underline-offset-3">Group details</button>
-      {#if activeNumbers}
-        <label class="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" bind:checked={showMovement} class="accent-neutral-800" />Movement</label>
+      {#if searchResults}
+        <div class="pointer-events-auto flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs shadow-sm">
+          <span role="status" data-match-count>{browseNumbers.length ? `${browseNumbers.length.toLocaleString('en-US')} matching ${browseNumbers.length === 1 ? 'prompt' : 'prompts'}` : 'No matching prompts'}{cohort ? ` in ${cohort.label}` : ''}{selectedPath.length ? ' with this opening' : ''}.</span>
+          {#if !browseNumbers.length && (cohort || selectedPath.length)}
+            <button type="button" onclick={() => choose('')} class="underline underline-offset-2">Search all prompts</button>
+          {/if}
+          <button type="button" onclick={() => query = ''} class="underline underline-offset-2">Clear text</button>
+        </div>
       {/if}
-    </div>
-    {#if searchResults}
-      <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-1.5 text-xs sm:px-5">
-        <span role="status" data-match-count>{browseNumbers.length ? `${browseNumbers.length.toLocaleString('en-US')} matching ${browseNumbers.length === 1 ? 'prompt' : 'prompts'}` : 'No matching prompts'}{cohort ? ` in ${cohort.label}` : ''}{selectedPath.length ? ' with this opening' : ''}.</span>
-        {#if !browseNumbers.length && (cohort || selectedPath.length)}
-          <button type="button" onclick={() => choose('')} class="underline underline-offset-2">Search all prompts</button>
-        {/if}
-        <button type="button" onclick={() => query = ''} class="underline underline-offset-2">Clear text</button>
-      </div>
-    {/if}
-    <ul aria-label="Prompt outcomes, original model to ablated model" class="flex shrink-0 flex-wrap gap-x-4 gap-y-1 px-3 pt-2 pb-1 text-xs text-neutral-700 sm:px-5">
-      {#each legend as item (item.label)}
-        <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={item.color}></span>{item.label}</li>
-      {/each}
-    </ul>
-    <div class="relative min-h-0 flex-1">
-      <Scatter {layer} {selected} {highlighted} {comparisons} panelOpen={panelOpen && !!browseNumbers.length} {filtered} movement={!!activeNumbers && showMovement} onselect={inspect} />
       {#if groupInfo}
-        <aside id="group-details" aria-label="Group at the selected layer" class="absolute inset-x-3 top-1 z-20 max-h-full max-w-sm space-y-3 overflow-y-auto rounded-lg border border-neutral-300 bg-white p-4 shadow-lg sm:left-5">
+        <aside id="group-details" aria-label="Group at the selected layer" class="pointer-events-auto max-h-[50dvh] w-full space-y-3 overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 bg-white p-3.5 shadow-md">
           <button type="button" aria-label="Close group details" class="float-right rounded px-2 text-lg leading-5" onclick={() => groupInfo = false}>×</button>
           <h2 class="text-sm font-semibold">{searchResults ? 'Text matches' : selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
           {#if selectedPath.length}
@@ -261,11 +253,11 @@
         </aside>
       {/if}
     </div>
-    {#if comparisonError}<p role="status" class="px-3 text-xs">The ablated prompt projections could not be loaded.</p>{/if}
+    {#if comparisonError}<p role="status" class="absolute bottom-28 left-3 rounded bg-white px-2 py-1 text-xs">The ablated prompt projections could not be loaded.</p>{/if}
   </section>
   {#if panelOpen && browseNumbers.length}
     <aside id="response-reader" aria-label="Prompt inspector"
-      class="relative z-10 flex h-[53%] min-h-0 min-w-0 shrink-0 flex-col overflow-hidden rounded-t-xl border-t border-neutral-300 bg-white shadow-lg lg:h-full lg:w-[clamp(23rem,36vw,37rem)] lg:rounded-none lg:border-t-0 lg:border-l">
+      class="absolute inset-x-0 bottom-0 z-20 flex h-[53%] min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white shadow-lg lg:inset-x-auto lg:top-16 lg:right-4 lg:bottom-4 lg:h-auto lg:w-[clamp(23rem,36vw,37rem)] lg:rounded-xl">
       <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2 sm:px-4">
         <div role="group" aria-label="Inspector view" class="flex items-center gap-1 text-sm">
           <button class={['rounded px-2 py-1', !showTree ? 'bg-neutral-900 font-medium text-white' : 'hover:bg-neutral-100']} type="button" aria-pressed={!showTree} onclick={() => setPanel(true)}>Responses</button>

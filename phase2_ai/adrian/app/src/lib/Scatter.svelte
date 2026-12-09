@@ -7,13 +7,12 @@
   import { movementField, type MovementArrow } from './movement'
   import { text } from './styles'
 
-  let { layer, selected, highlighted, comparisons, filtered = false, movement = false, panelOpen = false, onselect }: {
+  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, onselect }: {
     layer: number
     selected: Prompt
     highlighted: Set<number>
-    panelOpen?: boolean
+    hasGroup?: boolean
     filtered?: boolean
-    movement?: boolean
     comparisons?: Map<number, EditedProjection>
     onselect: (p: Prompt) => void
   } = $props()
@@ -42,47 +41,20 @@
     x: (harm.min + harm.max) / 2, y: (refusal.min + refusal.max) / 2, layer,
     unit: Math.min(Math.max(1, plotWidth - 28) / spanX, Math.max(1, plotHeight - 80) / spanY),
   })
-  let overview = $state.raw<Camera>()
-  let detail = $state.raw<(Camera & { prompt: number })>()
-  const userView = $derived(overview?.layer === layer ? overview : fitted)
-  const camera = $derived.by(() => {
-    if (!panelOpen) return userView
-    if (detail?.layer === layer && detail.prompt === selected.n) return detail
-    const base = detail?.layer === layer ? detail : userView
-    const x = selected.ph[layer]!
-    const y = selected.pr[layer]!
-    const dx = edited?.ph[layer] ?? x
-    const dy = edited?.pr[layer] ?? y
-    const safeWidth = Math.max(1, plotWidth - 28)
-    const safeHeight = Math.max(1, plotHeight - 80)
-    const unit = Math.min(base.unit, safeWidth / (Math.abs(dx - x) || Number.EPSILON), safeHeight / (Math.abs(dy - y) || Number.EPSILON))
-    const hw = safeWidth / (2 * unit)
-    const hh = safeHeight / (2 * unit)
-    // Only shift the inspection view if one of the selected points would be clipped.
-    return {
-      layer, unit,
-      x: Math.max(Math.max(x, dx) - hw, Math.min(base.x, Math.min(x, dx) + hw)),
-      y: Math.max(Math.max(y, dy) - hh, Math.min(base.y, Math.min(y, dy) + hh)),
-    }
-  })
-  $effect(() => { if (!panelOpen) detail = undefined })
+  let view = $state.raw<Camera>()
+  const camera = $derived(view?.layer === layer ? view : fitted)
 
   const xs = $derived(scaleLinear([camera.x - plotWidth / (2 * camera.unit), camera.x + plotWidth / (2 * camera.unit)], [left, right]))
   const ys = $derived(scaleLinear([camera.y - plotHeight / (2 * camera.unit), camera.y + plotHeight / (2 * camera.unit)], [bottom, top]))
 
-  function setView(next: Camera) {
-    if (panelOpen) detail = { ...next, prompt: selected.n }
-    else overview = next
-  }
-
   type Point = { x: number; y: number }
   function transform(from: Point, to: Point, factor: number) {
     const unit = Math.min(fitted.unit * 64, Math.max(fitted.unit / 4, camera.unit * factor))
-    setView({
+    view = {
       layer, unit,
       x: xs.invert(from.x) - (to.x - center.x) / unit,
       y: ys.invert(from.y) + (to.y - center.y) / unit,
-    })
+    }
   }
   onMount(() => plotGestures(svg, transform))
 
@@ -97,7 +69,9 @@
   const matches = $derived(prompts.filter(p => highlighted.has(p.n)))
   const showSelected = $derived(!filtered || highlighted.has(selected.n))
   const focusPrompt = $derived(showSelected ? selected.n : matches[0]?.n)
-  const field = $derived(movement && comparisons ? movementField(matches, comparisons, layer, 96 / camera.unit) : undefined)
+  const legend = [...new Set(prompts.map(pairedOutcome))].map(key => outcomes[key])
+  let movement = $state(true)
+  const field = $derived(hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / camera.unit) : undefined)
   let inspectedKey = $state<string>()
   const inspected = $derived(field?.arrows.find(a => a.key === inspectedKey))
   function describe(a: MovementArrow) {
@@ -214,19 +188,28 @@
     <text x={(left + right) / 2} y={height - 5} text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Harm projection</text>
     <text transform="translate(12 {(top + bottom) / 2}) rotate(-90)" text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Refusal projection</text>
   </svg>
-  {#if field?.arrows.length}
-    <div class="pointer-events-none absolute bottom-12 left-14 max-w-[calc(100%-5rem)] rounded bg-white/95 px-2 py-1 text-xs text-neutral-700">
-      <span class="font-medium text-neutral-900">Original → ablated</span>
-      <span class="ml-1">{field.grouped ? 'Arrows show group averages' : 'One arrow per prompt'}</span>
-      {#if inspected}<p class="mt-1">{describe(inspected)}</p>{/if}
-    </div>
-  {/if}
-  <div class="absolute top-2 right-3 flex items-center gap-3">
-    <span class="pointer-events-none rounded bg-white/90 px-1 text-[11px] text-neutral-500"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
-    <div role="group" aria-label="Plot zoom" class="flex items-center divide-x divide-neutral-200 rounded-md border border-neutral-300 bg-white shadow-sm">
-      <button type="button" aria-label="Zoom out" class="h-9 w-9 cursor-pointer rounded-l-md text-lg hover:bg-neutral-100" onclick={() => transform(center, center, 1 / 1.5)}>−</button>
-      <button type="button" aria-label="Zoom in" class="h-9 w-9 cursor-pointer text-lg hover:bg-neutral-100" onclick={() => transform(center, center, 1.5)}>+</button>
-      <button type="button" class="h-9 cursor-pointer rounded-r-md px-3 text-xs font-medium hover:bg-neutral-100" onclick={() => setView(fitted)}>Fit all</button>
+  <div class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-700 shadow-sm sm:left-4">
+    <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:flex sm:flex-wrap">
+      {#each legend as item (item.label)}
+        <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={item.color}></span>{item.label}</li>
+      {/each}
+    </ul>
+    {#if hasGroup}
+      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 border-t border-neutral-100 pt-1.5">
+        <label class="pointer-events-auto inline-flex items-center gap-1.5"><input type="checkbox" bind:checked={movement} class="accent-neutral-800" />Movement</label>
+        {#if field?.arrows.length}
+          <span>Original → ablated · {field.grouped ? 'regional means' : 'one per prompt'}</span>
+        {/if}
+      </div>
+      {#if inspected}<p class="absolute bottom-full left-0 mb-1 w-max max-w-full rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">{describe(inspected)}</p>{/if}
+    {/if}
+  </div>
+  <div class="absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4">
+    <span class="pointer-events-none hidden rounded bg-white/90 lg:block px-1 text-[11px] text-neutral-500"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
+    <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch divide-y divide-neutral-200 rounded-lg sm:flex-row sm:divide-x sm:divide-y-0 border border-neutral-300 bg-white shadow-sm">
+      <button type="button" aria-label="Zoom out" class="h-9 cursor-pointer rounded-lg sm:w-9 text-lg hover:bg-neutral-100" onclick={() => transform(center, center, 1 / 1.5)}>−</button>
+      <button type="button" aria-label="Zoom in" class="h-9 cursor-pointer text-lg sm:w-9 hover:bg-neutral-100" onclick={() => transform(center, center, 1.5)}>+</button>
+      <button type="button" class="h-9 cursor-pointer rounded-lg px-2 text-xs font-medium hover:bg-neutral-100" onclick={() => view = undefined}>Fit all</button>
     </div>
   </div>
 </div>
