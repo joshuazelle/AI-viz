@@ -392,7 +392,7 @@
     </g>
   </svg>
   {#if inspected || field?.arrows.length}
-    <p class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-600 shadow-xs sm:left-4">
+    <p class="pointer-events-none absolute right-3 bottom-12 max-w-[calc(100%-1.5rem)] rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-600 shadow-xs sm:left-4">
       {#if inspected}{describe(inspected)}{:else if field}<span class="font-mono">original → ablated · {field.grouped ? 'regional means' : 'one per prompt'}</span>{/if}
     </p>
   {/if}

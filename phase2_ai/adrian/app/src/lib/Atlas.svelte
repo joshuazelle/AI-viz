@@ -291,26 +291,6 @@
             oninput={() => { cancelAnimationFrame(playing); playing = 0 }} class="min-w-0 flex-1 accent-neutral-950" />
           <output class="w-15 text-right font-mono text-xs tabular-nums">{mix === 0 ? 'original' : mix === 1 ? 'ablated' : `${Math.round(mix * 100)}%`}</output>
         </div>
-        <div class="border-t border-neutral-100 pt-2">
-          <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs sm:grid-cols-1 sm:text-[13px]">
-            {#each legend as item (item.label)}
-              <li class="flex items-center gap-2"><span aria-hidden="true" class="size-2 shrink-0 rounded-full" style:background-color={item.color}></span><span class="min-w-0 flex-1 truncate">{item.label}</span><span class="hidden font-mono text-xs tabular-nums text-neutral-500 sm:inline">{item.count}</span></li>
-            {/each}
-          </ul>
-        </div>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-neutral-100 pt-2">
-          <span class="inline-flex items-center gap-3" aria-label="Model markers">
-            <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-neutral-900"></span>Original</span>
-            <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full border-[1.5px] border-neutral-900"></span>Ablated</span>
-          </span>
-          {#if activeNumbers}
-            <label class="ml-auto inline-flex cursor-pointer items-center gap-2">
-              <input type="checkbox" role="switch" bind:checked={movement}
-                class="relative h-4 w-7 cursor-pointer appearance-none rounded-full bg-neutral-300 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-3 before:rounded-full before:bg-white before:transition-transform checked:bg-neutral-950 checked:before:translate-x-3 focus-visible:outline-2 focus-visible:outline-offset-2" />
-              Movement
-            </label>
-          {/if}
-        </div>
         <div class="flex items-center justify-between gap-2 border-t border-neutral-100 pt-2">
           <button type="button" aria-expanded={groupInfo} aria-controls="group-details" onclick={() => groupInfo = !groupInfo}
             class="cursor-pointer text-neutral-500 underline decoration-neutral-300 underline-offset-3 hover:text-neutral-900">Group details</button>
@@ -357,6 +337,26 @@
           </details>
         </aside>
       {/if}
+    </div>
+    <div class="pointer-events-auto absolute bottom-12 left-3 z-10 grid w-[calc(100%-1.5rem)] gap-2 rounded-lg sm:w-72 border border-neutral-200 bg-white p-2.5 shadow-xs sm:left-4">
+      <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs sm:grid-cols-1 sm:text-[13px]">
+        {#each legend as item (item.label)}
+          <li class="flex items-center gap-2"><span aria-hidden="true" class="size-2 shrink-0 rounded-full" style:background-color={item.color}></span><span class="min-w-0 flex-1 truncate">{item.label}</span><span class="hidden font-mono text-xs tabular-nums text-neutral-500 sm:inline">{item.count}</span></li>
+        {/each}
+      </ul>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-neutral-100 pt-2">
+        <span class="inline-flex items-center gap-3" aria-label="Model markers">
+          <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-neutral-900"></span>Original</span>
+          <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full border-[1.5px] border-neutral-900"></span>Ablated</span>
+        </span>
+        {#if activeNumbers}
+          <label class="ml-auto inline-flex cursor-pointer items-center gap-2">
+            <input type="checkbox" role="switch" bind:checked={movement}
+              class="relative h-4 w-7 cursor-pointer appearance-none rounded-full bg-neutral-300 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-3 before:rounded-full before:bg-white before:transition-transform checked:bg-neutral-950 checked:before:translate-x-3 focus-visible:outline-2 focus-visible:outline-offset-2" />
+            Movement
+          </label>
+        {/if}
+      </div>
     </div>
     {#if comparisonError}<p role="status" class="absolute bottom-28 left-3 rounded bg-white px-2 py-1 text-xs">The ablated prompt projections could not be loaded.</p>{/if}
   </section>
