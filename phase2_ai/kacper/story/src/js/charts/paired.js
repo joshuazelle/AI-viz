@@ -16,7 +16,7 @@
     let sx;
     let sy;
 
-    U.segmented(controlsEl, [{ value: "o", label: "Original model" }, { value: "a", label: "Ablated (Phase I)" }], state.model,
+    const modelSeg = U.segmented(controlsEl, [{ value: "o", label: "Original model" }, { value: "a", label: "Ablated (Phase I)" }], state.model,
       (v) => { state.model = v; update(true); }, "Model");
     U.segmented(controlsEl, D.layers.map((l) => ({ value: l, label: `Layer ${l}` })), state.layer,
       (v) => { state.layer = Number(v); render(); }, "Layer");
@@ -119,6 +119,12 @@
     render();
     return {
       render,
+      // slides: step 0 = original model, 1 = ablated
+      step(i) {
+        state.model = i ? "a" : "o";
+        modelSeg.set(state.model);
+        update(true);
+      },
       table: () => {
         const F = facts();
         return {

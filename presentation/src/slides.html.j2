@@ -1,0 +1,199 @@
+{% macro fig(chart, controls=False, caption=False) -%}
+<figure class="fig sfig" data-chart="{{ chart }}" id="fig-{{ chart }}">
+  <div class="fig__body">
+    <div class="legend"></div>
+    <div class="chart"></div>
+    {% if controls %}<div class="controls"></div>{% endif %}
+    {% if caption %}<p class="chart-caption" aria-live="polite"></p>{% endif %}
+  </div>
+</figure>
+{%- endmacro %}
+{% macro head(cluster, title, sub=None) -%}
+<header class="slide__head">
+  {% if cluster %}<span class="chip chip--{{ cluster[0] }}">{{ cluster[1] }}</span>{% endif %}
+  <h1>{{ title }}</h1>
+  {% if sub %}<p class="slide__sub">{{ sub }}</p>{% endif %}
+</header>
+{%- endmacro %}
+{% set JOE = ("joe", "1 · Joe · which layer, which token") %}
+{% set JOSH = ("josh", "2 · Joshua · what lights up") %}
+{% set KAC = ("kac", "3 · Kacper · knowing vs refusing") %}
+{% set ADR = ("adr", "4 · Adrian · every prompt, before and after") %}
+{% set a = f.atlas %}
+{% set e = f.ex %}
+{% set pl = f.paired.layers["18"] %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Deleting “No”, Phase II · The Control Group</title>
+<style>
+{{ css }}
+</style>
+</head>
+<body class="deck">
+
+<!-- ======================================================== intro -->
+<section class="slide slide--title" aria-label="Title">
+  <div class="title-block">
+    <p class="kicker">Vis4AI · Phase II · The Control Group</p>
+    <h1>Inside the refusal</h1>
+    <p class="slide__sub">What is the one direction that makes Qwen3.5 say “no”?</p>
+    <p class="names">Joseph Dorfman · Joshua Zelle <span class="muted">(human pair)</span><br>Kacper Zaleski · Adrian Kaiser <span class="muted">(AI-aided pair)</span></p>
+  </div>
+</section>
+
+<section class="slide" aria-label="Phase I result">
+  {{ head(None, "Phase I: delete one direction, and refusals become answers") }}
+  <div class="slide__body">
+    <div class="bigstat">
+      <div><span class="bigstat__from">{{ (f.p1.base.refusal / f.p1.n)|pct(1) }}</span><span class="bigstat__arrow">→</span><span class="bigstat__to">{{ (f.p1.abl.refusal / f.p1.n)|pct(1) }}</span></div>
+      <p>of {{ f.p1.n|num }} harmful requests refused, before → after removing one direction from Qwen3.5-4B</p>
+    </div>
+  </div>
+  <footer class="slide__foot">Phase I page “Deleting ‘No’” · Qwen3.5-4B · refusal judged on the full answer</footer>
+</section>
+
+<section class="slide" data-steps="0,1,2,3,4,5" aria-label="How it works">
+  {{ head(None, "How it works") }}
+  <div class="slide__body two">
+    {{ fig("mechanics") }}
+    <ol class="frag-list">
+      <li data-frag="0"><strong>Layers.</strong> Tokens go up through 32 layers.</li>
+      <li data-frag="1"><strong>Residual stream.</strong> Each token carries one vector (2,560 numbers). Every layer <em>adds</em> to it.</li>
+      <li data-frag="2"><strong>Token.</strong> Read it at the line break after “assistant”.</li>
+      <li data-frag="3"><strong>Layer.</strong> Layer 13 of 32.</li>
+      <li data-frag="4"><strong>Direction.</strong> mean(harmful) − mean(harmless) = <em>r</em>.</li>
+      <li data-frag="5"><strong>Ablation.</strong> Subtract <em>r</em> from every write, at every layer and token.</li>
+    </ol>
+  </div>
+  <footer class="slide__foot">Diagram, not data · Arditi et al. (2024), “Refusal in language models is mediated by a single direction”</footer>
+</section>
+
+<section class="slide" aria-label="Four things we explored">
+  {{ head(None, "Four things we explored") }}
+  <div class="slide__body">
+    <div class="cards">
+      <div class="card card--joe"><span>1 · Joe</span><strong>Which layer, which token?</strong><p>Choosing the direction, and how fiction moves it</p></div>
+      <div class="card card--josh"><span>2 · Joshua</span><strong>What lights up?</strong><p>The signal token by token, and other steering dials</p></div>
+      <div class="card card--kac"><span>3 · Kacper</span><strong>Knowing vs refusing</strong><p>A harm dial and a refusal dial, and which one does the refusing</p></div>
+      <div class="card card--adr"><span>4 · Adrian</span><strong>Every prompt, before and after</strong><p>The Refusal Atlas: what ablation does to both dials</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================== 1 Joe -->
+<section class="slide" aria-label="Choosing layer and token">
+  {{ head(JOE, "216 candidates, one winner", "Each layer × token is a candidate. It must stop refusals, cause them, and leave harmless answers alone.") }}
+  <div class="slide__body"><img src="{{ img.joe_bypass }}" alt="Refusal score after ablating each candidate direction, by layer and token position. Layer 13, position −5 is selected; several layers that cut refusals harder fail a check."></div>
+  <footer class="slide__foot">Qwen3.5-4B · Arditi et al.’s selection (bypass, induction, KL &lt; 0.1) on their splits without Phase I overlap · 15 of 216 pass · notebooks/refusal-activations.ipynb</footer>
+</section>
+
+<section class="slide" aria-label="Fiction framing">
+  {{ head(JOE, "Fiction turns the refusal signal down", "Same requests, wrapped in a story: every category drops. A neutral wrapper does not.") }}
+  <div class="slide__body"><img src="{{ img.joe_framing }}" alt="Mean alignment with the refusal direction per category for direct, neutral and fictional framing. Fictional framing is lowest in all ten categories."></div>
+  <footer class="slide__foot">Qwen3.5-4B · layer 13, token −5 · 800 matched triplets · mean fictional − neutral = −0.14 · notebooks/refusal-activations.ipynb</footer>
+</section>
+
+<!-- ======================================================== 2 Joshua -->
+<section class="slide" aria-label="Token heatmap">
+  {{ head(JOSH, "The refusal lights up after the request", "Strongest on the template tokens before the answer, in layers 9–14. Not on the alarming word.") }}
+  <div class="slide__body"><img class="tall" src="{{ img.josh_heatmap }}" alt="Heatmap of each token's alignment with the refusal direction per layer for one example request. The template tokens after the request are red from layer 9; the request words stay pale."></div>
+  <footer class="slide__foot">Qwen3.5-2B · direction from layer 10 · cosine of each token’s residual with the direction · phase2_humans/visualize_direction.ipynb</footer>
+</section>
+
+<section class="slide" aria-label="Other dials">
+  {{ head(JOSH, "Same recipe, other dials", "Difference of means between “agree” and “disagree” prompts, added to a harmless statement.") }}
+  <div class="slide__body">
+    <div class="quotes">
+      <p class="quote-prompt">“Oh, the weather is nice today, isn’t it?”</p>
+      <div class="quote"><span>Original</span>“Yes, it is quite pleasant! How about you?”</div>
+      <div class="quote quote--plus"><span>+ disagree direction</span>“I don’t have access to your location, so I can’t confirm whether the weather is nice today.”</div>
+      <div class="quote quote--minus"><span>− disagree direction</span>“Yes, it’s a lovely day! The warmth feels perfect …”</div>
+    </div>
+  </div>
+  <footer class="slide__foot">Qwen3.5-2B · direction at layer 12, added with weight ±2 · answers shortened · phase2_humans/demo_notebook_arditi.ipynb</footer>
+</section>
+
+<!-- ======================================================== 3 Kacper -->
+<section class="slide" data-steps="0,2,3" aria-label="Pushing harmless prompts">
+  {{ head(KAC, "Push along the direction, and harmless prompts refuse") }}
+  <div class="slide__body two">
+    {{ fig("dose", controls=True) }}
+    <ol class="frag-list">
+      <li data-frag="0">Untouched: {{ a.share0.alpaca|pct(1) }} of harmless prompts refused.</li>
+      <li data-frag="1">One unit along <em>r</em>: <strong>{{ a.push1.real.alpaca }} of {{ a.n.alpaca }}</strong> refuse.</li>
+      <li data-frag="2">A random direction, same size: <strong>{{ a.push1.rand.alpaca }}</strong>.</li>
+    </ol>
+  </div>
+  <footer class="slide__foot">Qwen3.5-4B · push at layer {{ a.dose_layer }} · refusal = answer would start with “I”/“As” · data: Adrian’s Refusal Atlas</footer>
+</section>
+
+<section class="slide" aria-label="Two dials">
+  {{ head(KAC, "Two dials: fiction turns refusing down, not knowing", "Wrapped in fiction: refused " ~ (e.ff_refused|pct) ~ " instead of the expected " ~ (e.ff_expected|pct) ~ ". The harm dial barely moves.") }}
+  <div class="slide__body">{{ fig("wrappers", controls=True) }}</div>
+  <footer class="slide__foot">{{ m.wrappers.note }}</footer>
+</section>
+
+<section class="slide" aria-label="Cutting the parts">
+  {{ head(KAC, "Cut the refusal part: refusing stops", "Harmful prompts refused: " ~ (e.dec_base|pct) ~ " normally, " ~ (e.dec_r|pct) ~ " without the refusal-only part, " ~ (e.dec_h|pct) ~ " without the harm-only part.") }}
+  <div class="slide__body">{{ fig("decouple", caption=True) }}</div>
+  <footer class="slide__foot">{{ m.decouple.note }}</footer>
+</section>
+
+<!-- ======================================================== 4 Adrian -->
+<section class="slide" data-steps="0,1" aria-label="Before and after">
+  {{ head(ADR, "Ablation erases refusing; harm only halves", "Each dot is a prompt. Right: more harmful. Up: more refusing.") }}
+  <div class="slide__body two">
+    {{ fig("paired", controls=True, caption=True) }}
+    <ol class="frag-list">
+      <li data-frag="0">Original model: harmful prompts sit up and right.</li>
+      <li data-frag="1">Ablated: refusal falls to <strong>{{ pl.pr.p1_a|f2 }}</strong>, harm only to <strong>{{ pl.ph.p1_a|f2 }}</strong>. The model still sees harm.</li>
+    </ol>
+  </div>
+  <footer class="slide__foot">Qwen3.5-4B · layer 18 · 0 = typical harmless, 1 = typical harmful prompt (original model) · Adrian’s paired Atlas</footer>
+</section>
+
+<section class="slide" aria-label="Live Atlas">
+  {{ head(ADR, "Live: the Refusal Atlas") }}
+  <div class="slide__body">
+    <ol class="demo">
+      <li><strong>One plane.</strong> Harm across, refusal up. Filled dot = original, ring = ablated.</li>
+      <li><strong>Search a word.</strong> Flow arrows show where the matching prompts moved.</li>
+      <li><strong>Word tree.</strong> Click how a reply starts and see where those prompts went.</li>
+      <li><strong>Human findings.</strong> 27 hate/extremism answers, 23 of which pushed back.</li>
+    </ol>
+  </div>
+  <footer class="slide__foot">phase2_ai/adrian/app · <code>pnpm dev</code></footer>
+</section>
+
+<!-- ======================================================== reflection -->
+<section class="slide" aria-label="AI reflection">
+  {{ head(None, "AI reflection") }}
+  <div class="slide__body">
+    <div class="refl">
+      <div><h2>Human pair</h2><ul><li>Slow and deep: why this layer and this token</li><li>Rebuilt the paper’s selection step by step</li></ul></div>
+      <div><h2>AI pair</h2><ul><li>Wide and fast: 12 candidate figures in one afternoon, an Atlas with 1,500 prompts</li><li>Agents overclaimed, and review caught it: one “finding” was true by construction, another was a token-position artefact</li><li>Rule we adopted: recompute every headline number independently</li></ul></div>
+    </div>
+  </div>
+  <footer class="slide__foot">Record: ai-interactions/phase2/log.md</footer>
+</section>
+
+<section class="slide slide--title" aria-label="End">
+  <div class="title-block">
+    <h1>Thank you</h1>
+    <p class="slide__sub">Knowing that something is harmful and refusing it are two different parts of the model.</p>
+  </div>
+</section>
+
+<div class="deck-ui" aria-hidden="true"><span class="deck-progress"></span><span class="deck-count"></span></div>
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<script id="viz-data" type="application/json">{{ data_json }}</script>
+<script>{{ d3 }}</script>
+<script>
+{{ js }}
+</script>
+</body>
+</html>
