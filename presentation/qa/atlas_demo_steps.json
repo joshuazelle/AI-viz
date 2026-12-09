@@ -1,0 +1,6 @@
+[
+ {"name":"atlas_1_original","url":"","js":["(s=>{s.value='';s.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelectorAll('select')[1])"]},
+ {"name":"atlas_2_ablated","js":["(i=>{i.value='1';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelector('input[aria-label=\"Original to ablated model\"]'))"],"wait":2000},
+ {"name":"atlas_3_movement","url":"","js":["(s=>{s.value='lost';s.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelectorAll('select')[1])","document.querySelector('input[type=checkbox]').click()"],"wait":1800},
+ {"name":"atlas_4_reader","url":"?finding=pushback&prompt=508#response-reader","wait":2000}
+]

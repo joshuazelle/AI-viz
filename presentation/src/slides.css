@@ -110,3 +110,10 @@ body.deck { font-size: clamp(16px, 1.5vw, 30px); line-height: 1.45; }
 .io__out { display: grid; gap: 1em; }
 .io__ans { border-left: 4px solid var(--o-refusal); padding: 0.4em 0 0.4em 1em; font-family: Charter, Georgia, serif; }
 .io__ans--abl { border-left-color: var(--o-harmful); }
+
+/* Atlas demo: one screenshot per step */
+.slide__body.shots { display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 1.2vh; }
+.slide__body.shots img { grid-row: 1; grid-column: 1; max-width: 100%; max-height: 100%; object-fit: contain;
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+.slide__body.shots .shot-cap { grid-row: 2; grid-column: 1; margin: 0; font-size: 1.05em; text-align: center; max-width: 70em; }
+.slide__body.shots [data-frag]:not(.is-current) { visibility: hidden; }

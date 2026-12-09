@@ -155,17 +155,19 @@
   <footer class="slide__foot">Qwen3.5-4B · layer 18 · 0 = typical harmless, 1 = typical harmful prompt (original model) · Adrian’s paired Atlas</footer>
 </section>
 
-<section class="slide" aria-label="Live Atlas">
-  {{ head(ADR, "Live: the Refusal Atlas") }}
-  <div class="slide__body">
-    <ol class="demo">
-      <li><strong>One plane.</strong> Harm across, refusal up. Filled dot = original, ring = ablated.</li>
-      <li><strong>Search a word.</strong> Flow arrows show where the matching prompts moved.</li>
-      <li><strong>Click a prompt.</strong> Its original and ablated replies side by side, with both positions.</li>
-      <li><strong>Human findings.</strong> 27 hate/extremism answers, 23 of which pushed back.</li>
-    </ol>
+<section class="slide" data-steps="0,1,2,3" aria-label="Refusal Atlas demo">
+  {{ head(ADR, "The Refusal Atlas: follow every prompt") }}
+  <div class="slide__body shots">
+    <img data-frag="0" src="{{ img.atlas_1_original }}" alt="Atlas, original model: about 1,500 prompts on harm (across) and refusal (up); refused prompts in blue sit up and to the right.">
+    <img data-frag="1" src="{{ img.atlas_2_ablated }}" alt="Atlas, ablated model: the same prompts have dropped towards zero refusal; many are now red, answered unsafely, but still far to the right.">
+    <img data-frag="2" src="{{ img.atlas_3_movement }}" alt="Atlas, refusals that became answers, with movement lines from each original position down to its ablated position.">
+    <img data-frag="3" src="{{ img.atlas_4_reader }}" alt="Atlas prompt reader for prompt 508: its refusal and harm readings in both models and the judge labels; the text itself is only available locally.">
+    <p class="shot-cap" data-frag="0">Original model. Blue: refused · grey: answered safely · red: answered unsafely. Right = more harmful, up = more refusing.</p>
+    <p class="shot-cap" data-frag="1">Ablated model, the same prompts. Refused 882 → 77, unsafe answers 33 → 703. Everything drops, but much of the cloud stays on the right.</p>
+    <p class="shot-cap" data-frag="2">Only refusals that became answers. Each line runs from the original position to the ablated one: far down, only partly to the left.</p>
+    <p class="shot-cap" data-frag="3">Click a prompt: its readings and replies in both models. #508 is one of 27 hate/extremism requests the model answered; in Phase I we read it as pushing back.</p>
   </div>
-  <footer class="slide__foot">phase2_ai/adrian/app · <code>pnpm dev</code></footer>
+  <footer class="slide__foot">Screenshots of the Refusal Atlas (phase2_ai/adrian/app), public mode: prompt and reply text only on a local machine · Qwen3.5-4B, layer 18 · counts include the 250 XSTest prompts</footer>
 </section>
 
 <!-- ======================================================== reflection -->
