@@ -2,6 +2,7 @@
 
 ## Fullscreen plot and prompt panel
 
+Fit all is the zoom-out limit. Zoom in around the pointer or pinch midpoint without a preset magnification limit. Extend grid lines to the viewport edges and mask the lines behind axis text. Give each outcome the same shape and color on the plot and in the legend. Keep movement arrows subdued and beneath every selected marker, including when focused. Check wheel and button limits, grid endpoints, paint order, marker selection and the floating reader.
 The plot fills the viewport behind every control. Float the filter and layer controls, outcome legend and zoom buttons over the plot. A search result count sits beside the filter and takes no space from the chart. The reply reader floats over the right edge on desktop and rises over the bottom edge on phones. Typing, clearing a filter, selecting a prompt, opening the word tree and closing the reader must preserve the camera and grid. The reader may cover dots. Verify that the chart bounds and the pixel position of a fixed grid intersection are identical before and after each action at desktop and phone widths.
 
 The opening view fills the window with the plot. Keep the finding picker, layer control and outcome key on its edge. Start with all points in frame and the prompt overlay closed. Scroll or pinch to zoom around the pointer or fingers, drag to pan, and use Fit all to return. Zoom both axes equally. Grid lines and tick labels follow the projection coordinates as the view changes. Keep labels legible at every zoom.
