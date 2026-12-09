@@ -12,6 +12,10 @@ Kacper sent four agents out in parallel to look for new hypotheses. In one after
 
 First, we quickly realized that Codex does not really have taste when it comes to building UI and that Claude, for whatever reason, is much better at that. Further, if you do not actively a) prevent AI from producing UI that looks like it was made by AI or b) give it examples or guidance how to build your UI, it will look AI-made, and with that, I mean, kind of boring. We gave our agents access to playwright-controlled browsers, which means they could also interact with the pages and take screenshots. Along with some other CLI tools (like one to crop or zoom into pictures or to make a grid of pictures, or to take every Nth frame from a video), agents are much better at producing what seems to be coherent and good UI. Further, they take any instruction you give them, and make it their personal mission to perfectly fulfill the strictest, most specific version of that, until you have something that kind of does what you wanted, but is also super hard to change because of a thousand assumptions baked in that you never made, but the agent did. Regardless, if you are careful, give good guidance on what you want (or tell it to broadly explore and brainstorm), give it tools that let it inspect it's own results, it will do wonderful work.
 
+Also, AI is great for falsifying something when there is a clear yes/no decision procedure, i.e. it can write a program that decides yes/no (tho to be fair, you have to audit the program).
+
+And finally, one of the most amazing things about AI is that it can sort out and filter any brain dump and do experiments quickly that would have taken you hours to do manually. This way, you can fully focus on the task at hand and do not have to worry about all the boilerplate, or decide which of a few experiments to do (if your own time was the bottleneck).
+
 ### Failure patterns
 
 - Agents follow instructions way too closely, i.e. up to a point where it was just overinterpretation
@@ -25,7 +29,8 @@ The main problem was that the AI writes every result in the same confident tone,
 - Give references to your agents - be it screenshots or weblinks or whatever, anything really, else it just defaults to what it knows
 - Give the agents tools (maybe not skills, and definitely not over-long AGENTS.md files), i.e. browser tool, image manipulation (else they do it via python, which also works, but is slow and brittle, and especially browser usage is annoying because agents constantly set it up again)
 - Given that plans now include so much usage, let agents brainstorm from first principles, maybe with web search, from different angles and perspectives. Dispatching ten or 20 agents is no longer that expensive.
-- Have separate agents check the work and the numbers, ideally from a different provider
+- Have separate agents check the work and the numbers, ideally from a different provider. In our case, the reviewers caught overclaims and other mistakes.
+- Time-boxing agents can help to not have them stuck in rabbit holes. In Kacper's case, a hard time limit made the agents more economically.
 
 _The summary paragraphs were drafted with Claude from our log; Insights and Failure patterns are our own._
 
@@ -37,4 +42,4 @@ Compared to last time with AI we noticed it is quite a difference to go back to 
 
 As said in our presentation and slides, the main difference is that the ai pair can move much quicker and explore more ideas simultaneously while the human pairs in both phases felt quite constraint. But in the end we feel like the process of trying to understand what the agents produced and follow the ideas could take actually the same time in the end. Or not the same time but there is definetly a shift of time from "doing the work" to trying to understand the work. Because when one does the work more oneself one doesnt need to spend any additional time understanding it, at the expense of moving slower.
 
-The two pairs also asked different questions. The human pair asked _why_ this layer and token, and their selection checks show why the strongest layer in our sweep (17) is the wrong choice. We varied what the direction does and found the split between knowing and refusing. The human pair trusted their results because they built every step; we trusted ours only after checking them.
+The two pairs also asked different questions. The human pair asked _why_ this layer and token, and their selection checks show why the strongest layer in our sweep (17) is the wrong choice. We varied what the direction does and found the split between knowing and refusing. The human pair trusted their results because they built every step themselves, we trusted them only after repeated reviews by different agents combined with some intuition of ours.
