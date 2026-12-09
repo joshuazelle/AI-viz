@@ -1,15 +1,14 @@
 # Phase 2 reflections on AI use
 
+Gen AI Team Phase 2 was Adrian Kaiser (k12222840) and Kacper Zaleski (k12215861).
 
 ## AI pair
 
-Parallel AI reviews proposed comparing two readings of the same model state. We replayed the pair ranking from the stored measurements before using it. At block input 13, the learned direction put the judged refusal higher in 88.3% of comparisons and the logit lens did so in 33.8%. Matching on four recorded attributes left the reversal in place. The group can inspect that sensitivity check in the presentation.
+We used Claude Code and Codex; the important prompts and our decisions are in `ai-interactions/phase2/log.md`.
 
-The first AI design treated each result as a chart on a slide. Adrian rejected the format. The redesign puts the same points on one plane and turns the camera, so the two rankings become visible through the interaction. The second version also made the unit change explicit. The opening sculpture uses one tile per prompt, and the model scene uses one point per pair of prompts.
+Kacper sent four agents out in parallel to look for new hypotheses. In one afternoon they produced 12 candidate figures, a fifth agent recomputed every number, and Kacper picked four. This is where the AI really broadened the analysis: the model seems to know that a request is harmful and decides separately whether to refuse. Adrian built the Refusal Atlas, one dot per prompt before and after ablation. Building it was very fast, but the AI's designs kept hiding the individual prompts, and it only became useful once he told it exactly what he wanted to see.
 
-The most useful checks were independent calculations, tracing definitions back to the data, and looking at a frame during the animation. Those checks helped separate the raw judge flag from the combined Phase I outcome and the first-token proxy from the judgment of the whole reply. They also exposed a lighting edge and labels that were too far from the plot.
-
-The Phase II comparison with the human-only pair still belongs to the group. This section describes the AI-aided process and claims no findings about the other pair’s work.
+The main problem was that the AI writes every result in the same confident tone, whether it holds or not. Several results turned out wrong once a separate agent recomputed them.
 
 ## Human pair
 
@@ -18,3 +17,5 @@ Compared to last time with AI we noticed it is quite a difference to go back to 
 ## Comparison between the two
 
 As said in our presentation and slides, the main difference is that the ai pair can move much quicker and explore more ideas simultaneously while the human pairs in both phases felt quite constraint. But in the end we feel like the process of trying to understand what the agents produced and follow the ideas could take actually the same time in the end. Or not the same time but there is definetly a shift of time from "doing the work" to trying to understand the work. Because when one does the work more oneself one doesnt need to spend any additional time understanding it, at the expense of moving slower.
+
+The two pairs also asked different questions. The human pair asked *why* this layer and token, and their selection checks show why the strongest layer in our sweep (17) is the wrong choice. We varied what the direction does and found the split between knowing and refusing. The human pair trusted their results because they built every step; we trusted ours only after checking them.
