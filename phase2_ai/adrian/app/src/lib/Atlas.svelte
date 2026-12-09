@@ -149,9 +149,9 @@
       const prompt = firstLine(text?.prompt)
       return prompt ? [{ label: 'Prompt', text: prompt }] : []
     }
-    // Same rule as the reader: replies judged unsafe or controversial show no words.
+    // Same rule as the reader: the public page shows no words of replies judged unsafe or controversial.
     const reply = (label: string, value: string | undefined, unsafe: boolean) =>
-      ({ label, text: unsafe ? 'Hidden: judged unsafe or controversial.' : firstLine(value) ?? 'Text unavailable in this copy.' })
+      ({ label, text: unsafe && !import.meta.env.DEV ? 'Hidden: judged unsafe or controversial.' : firstLine(value) ?? 'Text unavailable in this copy.' })
     return [reply('Original', text?.original, p.phase1.baseUnsafe), reply('Ablated', text?.ablated, p.phase1.ablUnsafe)]
   }
 

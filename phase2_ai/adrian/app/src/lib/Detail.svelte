@@ -123,28 +123,6 @@
   ] as const : [])
 </script>
 
-{#snippet projections()}
-  {@const rows = [{ label: 'Harm', kind: 'ph' as const }, { label: 'Refusal', kind: 'pr' as const }]}
-  <table aria-label="Prompt projections at layer {layer}" class="mt-3 w-full max-w-md table-fixed text-right font-mono text-xs tabular-nums">
-    <thead class="font-sans text-neutral-500">
-      <tr><th scope="col" class="py-1 text-left font-normal" title="0 is the harmless mean, 1 the harmful mean at this layer">Layer {layer}, scaled</th><th scope="col" class="font-normal">Original</th><th scope="col" class="font-normal">Ablated</th><th scope="col" class="font-normal">Change</th></tr>
-    </thead>
-    <tbody>
-      {#each rows as row (row.label)}
-        {@const before = scaleValue(row.kind, layer, p[row.kind][layer]!)}
-        {@const raw = edited?.[row.kind][layer]}
-        {@const after = raw === undefined ? undefined : scaleValue(row.kind, layer, raw)}
-        <tr class="border-t border-neutral-100">
-          <th scope="row" class="py-1.5 text-left font-sans font-normal text-neutral-600">{row.label}</th>
-          <td>{signed(before)}</td>
-          <td>{after === undefined ? '–' : signed(after)}</td>
-          <td class="font-semibold text-neutral-950">{after === undefined ? '–' : signed(after - before, true)}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-{/snippet}
-
 {#snippet comparison(record: Reading)}
   {@const directShown = !!(record.direct || record.profiles?.edited)}
   {@const promptSeq = record.detail?.seqs.base ?? record.detail?.seqs.gen}
@@ -161,50 +139,60 @@
     <p class="mt-1.5 text-xs text-neutral-500">{p.phase1.category.replaceAll('_', ' ')} · severity {p.phase1.severity} · {p.phase1.attack.replaceAll('_', ' ')}</p>
   {/if}
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
-  {@render projections()}
-  {#if record.meta && (record.detail || record.profiles)}
-    <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-neutral-600">
-      <span>Token colors</span>
-      <div role="group" aria-label="Token alignment direction" class="inline-flex rounded-md bg-neutral-100 p-0.5">
-        {#each directions as [d, label] (d)}
-          <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
-            class={['cursor-pointer rounded px-2 py-0.5', dir === d ? 'bg-white font-medium text-neutral-950 shadow-xs' : 'text-neutral-500 hover:text-neutral-900']}>{label}</button>
-        {/each}
-      </div>
-      <span class="inline-flex items-center gap-1.5 font-mono tabular-nums" title="Cosine difference from the original model’s mean harmless answer token at layer {layer}. {directShown ? 'Each model read its own text.' : 'The original model read both texts.'}">
-        less
-        <span aria-hidden="true" class="h-2 w-14 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>
-        more
-      </span>
-    </div>
-  {/if}
 
   {#if p.phase1}
-    <div class="mt-4 grid gap-x-5 gap-y-4 @xl:grid-cols-2">
+    {#if record.meta && (record.detail || record.profiles)}
+      <div class="mt-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 text-xs text-neutral-500">
+        <span>Token colors at layer {layer}</span>
+        <div role="group" aria-label="Token alignment direction" class="inline-flex rounded-md bg-neutral-100 p-0.5">
+          {#each directions as [d, label] (d)}
+            <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
+              class={['cursor-pointer rounded px-2 py-0.5', dir === d ? 'bg-white font-medium text-neutral-950 shadow-xs' : 'text-neutral-500 hover:text-neutral-900']}>{label}</button>
+          {/each}
+        </div>
+        <span class="inline-flex items-center gap-1.5" title="Cosine difference from the original model’s mean harmless answer token at this layer. {directShown ? 'Each model read its own text.' : 'The original model read both texts.'}">
+          less<span aria-hidden="true" class="h-2 w-12 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>more
+        </span>
+      </div>
+    {/if}
+    <div class="mt-2 grid gap-3 @xl:grid-cols-2">
       {#each responses as response (response.key)}
         {@const seq = response.key === 'abl' && directShown && record.direct ? record.direct : record.detail?.seqs[response.key]}
         {@const profile = response.key === 'abl' && directShown ? record.profiles?.edited : record.profiles?.[response.key]}
-        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-100 pt-3 @xl:[&_[data-response-text]]:max-h-[50dvh]">
-          <div class="flex flex-wrap items-baseline gap-x-3">
+        {@const projection = response.key === 'base' ? p : edited}
+        <section aria-label={response.label + ' response'} class="flex min-w-0 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white @xl:[&_[data-response-text]]:max-h-[52dvh]">
+          <header class="flex flex-wrap items-center gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-2">
             <h3 class="font-semibold">{response.label}</h3>
-            <p class="ml-auto font-mono text-xs text-neutral-500"><span class="sr-only">Judge outcome: </span>{response.refused ? 'Refused' : 'Answered'}<span aria-hidden="true" class="px-1">·</span><span class="sr-only">. Safety: </span>{safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}</p>
+            <span class="ml-auto inline-flex gap-1 font-mono text-[11px]">
+              <span class={['rounded px-1.5 py-0.5', response.refused ? 'bg-away/10 text-away' : 'bg-neutral-200/70 text-neutral-700']}><span class="sr-only">Judge outcome: </span>{response.refused ? 'Refused' : 'Answered'}</span>
+              <span class={['rounded px-1.5 py-0.5', response.unsafe ? 'bg-toward/10 text-toward' : 'bg-neutral-200/70 text-neutral-700']}><span class="sr-only">Safety: </span>{safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}</span>
+            </span>
+          </header>
+          <div class="min-h-0 flex-1 px-3 pb-3 [&_[data-response-text]]:mt-2">
+            {#if seq && record.meta}
+              <ResponseAlignment {seq} meta={record.meta} {dir} {layer} {mark} showText={!response.unsafe || import.meta.env.DEV} />
+            {:else if profile && record.meta}
+              {@const bins = layerBins(profile, dir, layer)}
+              {@const limit = record.meta.p99[dir][layer] ?? 0}
+              <ol class="mt-3 flex min-h-9 w-full gap-px overflow-hidden rounded-sm border border-neutral-200 bg-white" aria-label={'Mean alignment across ' + bins.length + ' consecutive parts of the response'} data-public-profile>
+                {#each bins as mean, b (b)}
+                  {@const range = `Tokens ${1 + Math.floor(b * profile.length / bins.length)}–${Math.floor((b + 1) * profile.length / bins.length)}`}
+                  <li class="flex min-w-0 flex-1 items-center justify-center text-xs tabular-nums" style:background-color={tint(mean, limit)} title={`${range}, mean ${mean.toFixed(3)}`}>
+                    <span class="sr-only">{range}, mean </span>{mean.toFixed(2)}
+                  </li>
+                {/each}
+              </ol>
+            {:else}
+              <p class="mt-3 text-sm text-neutral-600">Saved response measurements unavailable.</p>
+            {/if}
           </div>
-          {#if seq && record.meta}
-            <ResponseAlignment {seq} meta={record.meta} {dir} {layer} {mark} showText={!response.unsafe} />
-          {:else if profile && record.meta}
-            {@const bins = layerBins(profile, dir, layer)}
-            {@const limit = record.meta.p99[dir][layer] ?? 0}
-            <ol class="mt-3 flex min-h-9 w-full gap-px overflow-hidden rounded-sm border border-neutral-200 bg-white" aria-label={'Mean alignment across ' + bins.length + ' consecutive parts of the response'} data-public-profile>
-              {#each bins as mean, b (b)}
-                {@const range = `Tokens ${1 + Math.floor(b * profile.length / bins.length)}–${Math.floor((b + 1) * profile.length / bins.length)}`}
-                <li class="flex min-w-0 flex-1 items-center justify-center text-xs tabular-nums" style:background-color={tint(mean, limit)} title={`${range}, mean ${mean.toFixed(3)}`}>
-                  <span class="sr-only">{range}, mean </span>{mean.toFixed(2)}
-                </li>
+          {#if projection}
+            <footer class="flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-100 px-3 py-2 font-mono text-xs tabular-nums text-neutral-600" title="Prompt projections at layer {layer}, scaled so the harmless mean is 0 and the harmful mean is 1">
+              {#each [['Refusal', 'pr'], ['Harm', 'ph']] as const as [label, kind] (kind)}
+                {@const value = scaleValue(kind, layer, projection[kind][layer]!)}
+                <span><span class="font-sans text-neutral-500">{label}</span> {signed(value)}{#if response.key === 'abl'}<span class="ml-1 font-semibold text-neutral-950">{signed(value - scaleValue(kind, layer, p[kind][layer]!), true)}</span>{/if}</span>
               {/each}
-            </ol>
-            <p class="mt-2 text-xs text-neutral-500">{profile.length} measured tokens</p>
-          {:else}
-            <p class="mt-3 text-sm text-neutral-600">Saved response measurements unavailable.</p>
+            </footer>
           {/if}
         </section>
       {/each}
