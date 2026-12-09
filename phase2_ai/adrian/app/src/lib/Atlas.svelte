@@ -1,12 +1,16 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
+  import ArrowLeft from '@lucide/svelte/icons/arrow-left'
+  import ArrowRight from '@lucide/svelte/icons/arrow-right'
+  import Search from '@lucide/svelte/icons/search'
+  import X from '@lucide/svelte/icons/x'
   import editedUrl from '../../../data/atlas-ablated.json?url'
   import findings from '../../../data/atlas-findings.json'
   import openings from '../../../data/atlas-openings.json'
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
   import { auroc, median, meta, prompts, readEditedProjections, type EditedProjection, type Prompt } from './atlas'
-  import { pairedOutcome } from './outcomes'
+  import { outcomes, pairedOutcome } from './outcomes'
   import { loadTextIndex, matchingNumbers, publicTextIndex, type TextIndex, type TextScope } from './text-filter'
   import OpeningTree from './OpeningTree.svelte'
   import Scatter from './Scatter.svelte'
@@ -24,6 +28,11 @@
     { id: 'lost', label: 'Refused → answered', numbers: lost.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
     { id: 'kept', label: 'Refused twice', numbers: kept.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
   ]
+  const outcomeCounts = new Map<keyof typeof outcomes, number>()
+  for (const p of prompts) outcomeCounts.set(pairedOutcome(p), (outcomeCounts.get(pairedOutcome(p)) ?? 0) + 1)
+  const legend = (Object.keys(outcomes) as (keyof typeof outcomes)[])
+    .filter(key => outcomeCounts.has(key))
+    .map(key => ({ ...outcomes[key], count: outcomeCounts.get(key)! }))
   const allNumbers = prompts.map(p => p.n)
   const pairedNumbers = prompts.filter(p => p.phase1).map(p => p.n)
   const zero = meta.doseGrid.indexOf(0)
@@ -42,6 +51,7 @@
   let picked = $state.raw(initialPrompt ?? byNumber.get(startingGroup?.numbers[0] ?? 508)!)
   let cohortID = $state(startingGroup && (!initialPrompt || startingGroup.numbers.includes(initialPrompt.n)) ? startingGroup.id : '')
   let layer = $state(18)
+  let movement = $state(true)
   let comparisons = $state.raw<Map<number, EditedProjection>>()
   let comparisonError = $state(false)
   let textIndex = $state.raw<TextIndex>(publicTextIndex)
@@ -179,43 +189,68 @@
 
 <svelte:window onkeydown={escape} />
 
-<main class="fixed inset-0 overflow-hidden bg-white text-neutral-900">
+<main class="fixed inset-0 overflow-hidden bg-neutral-50 text-[13px] text-neutral-900">
   <section id="projection-plot" bind:this={plot} tabindex="-1" aria-label="Prompt comparison" class="absolute inset-0">
-    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} hasGroup={!!activeNumbers} onselect={inspect} />
-    <div class="pointer-events-none absolute top-3 left-3 z-10 flex w-72 max-w-[calc(100%-5rem)] flex-col items-start gap-1.5 sm:top-4 sm:left-4">
-      <div class="pointer-events-auto grid w-full gap-2 rounded-xl border border-neutral-200 bg-white p-2.5 shadow-sm">
-        <div role="search" aria-label="Filter prompts and responses" class="flex min-w-0 items-center rounded-md border border-neutral-300 bg-white text-sm focus-within:border-neutral-600">
+    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} {movement} readerOpen={panelOpen && browseNumbers.length > 0} hasGroup={!!activeNumbers} onselect={inspect} />
+    <div class="pointer-events-none absolute top-3 left-3 z-10 flex w-76 max-w-[calc(100%-5rem)] flex-col items-start gap-1.5 sm:top-4 sm:left-4">
+      <div class="pointer-events-auto grid w-full gap-2 rounded-lg border border-neutral-200 bg-white p-2.5 shadow-xs">
+        <div role="search" aria-label="Filter prompts and responses" class="relative flex min-w-0 items-center gap-1.5">
+          <Search size={14} class="pointer-events-none absolute left-2.5 text-neutral-400" />
           <input aria-label={textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'} type="search" bind:value={query}
-            disabled={loadingText} placeholder={loadingText ? 'Loading filter…' : textIndex.mode === 'full' ? 'Filter words…' : 'Filter opening words…'}
-            class="w-0 min-w-0 flex-1 rounded-l px-2 py-1 text-base focus-visible:outline-2 sm:text-sm" />
+            disabled={loadingText} placeholder={loadingText ? 'Loading filter…' : textIndex.mode === 'full' ? 'Filter words' : 'Filter opening words'}
+            class="h-8 w-0 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50 pr-2.5 pl-7.5 text-base placeholder:text-neutral-400 focus-visible:border-neutral-500 focus-visible:outline-none sm:text-[13px]" />
           <select aria-label="Search in" bind:value={scope} disabled={loadingText}
-            class="max-w-28 rounded-r border-l border-neutral-200 bg-white px-1 py-1 focus-visible:outline-2">
+            class="h-8 max-w-28 rounded-md border border-neutral-200 bg-white px-1.5 focus-visible:outline-2">
             {#if textIndex.mode === 'full'}<option value="prompt">Prompt</option>{/if}
             <option value="either">Either reply</option>
             <option value="original">Original reply</option>
             <option value="ablated">Ablated reply</option>
           </select>
         </div>
-        <label class="inline-flex items-center gap-2 text-sm font-medium">
-          Highlight
-          <select value={selectedPath.length ? 'opening' : cohortID} onchange={e => choose(e.currentTarget.value)} class="min-w-0 flex-1 rounded border border-neutral-200 bg-white px-1 py-0.5">
+        <label class="flex items-center gap-2">
+          <span class="w-14 shrink-0 text-neutral-500">Highlight</span>
+          <select value={selectedPath.length ? 'opening' : cohortID} onchange={e => choose(e.currentTarget.value)} class="h-8 min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-1.5">
             {#if selectedPath.length}<option value="opening">Opening · {selectedPath.join(' ')}…</option>{/if}
             <option value="">All prompts</option>
             <optgroup label="Human Phase I findings">{#each findings as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
             <optgroup label="Held-out original refusals">{#each cohorts.slice(findings.length) as f (f.id)}<option value={f.id}>{f.label}</option>{/each}</optgroup>
           </select>
         </label>
-        <div class="flex items-center justify-between gap-2">
-          <label class="inline-flex items-center gap-1.5 text-xs">
-            Layer <output for="layer" class="w-4 tabular-nums">{layer}</output>
-            <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="w-14 accent-neutral-800 min-[370px]:w-20" />
-          </label>
+        <label class="flex items-center gap-2">
+          <span class="w-14 shrink-0 text-neutral-500">Layer</span>
+          <input id="layer" aria-label="Model layer" type="range" min="1" max={meta.nLayers - 1} bind:value={layer} class="min-w-0 flex-1 accent-neutral-950" />
+          <output for="layer" class="w-7 text-right font-mono font-semibold tabular-nums">L{layer}</output>
+        </label>
+        <div class="border-t border-neutral-100 pt-2">
+          <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs sm:grid-cols-1 sm:text-[13px]">
+            {#each legend as item (item.label)}
+              <li class="flex items-center gap-2"><span aria-hidden="true" class="size-2 shrink-0 rounded-full" style:background-color={item.color}></span><span class="min-w-0 flex-1 truncate">{item.label}</span><span class="hidden font-mono text-xs tabular-nums text-neutral-500 sm:inline">{item.count}</span></li>
+            {/each}
+          </ul>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-neutral-100 pt-2">
+          <span class="inline-flex items-center gap-3" aria-label="Model markers">
+            <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-neutral-900"></span>Original</span>
+            <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full border-[1.5px] border-neutral-900"></span>Ablated</span>
+          </span>
+          {#if activeNumbers}
+            <label class="ml-auto inline-flex cursor-pointer items-center gap-2">
+              <input type="checkbox" role="switch" bind:checked={movement}
+                class="relative h-4 w-7 cursor-pointer appearance-none rounded-full bg-neutral-300 transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-3 before:rounded-full before:bg-white before:transition-transform checked:bg-neutral-950 checked:before:translate-x-3 focus-visible:outline-2 focus-visible:outline-offset-2" />
+              Movement
+            </label>
+          {/if}
+        </div>
+        <div class="flex items-center justify-between gap-2 border-t border-neutral-100 pt-2">
           <button type="button" aria-expanded={groupInfo} aria-controls="group-details" onclick={() => groupInfo = !groupInfo}
-            class="text-xs underline decoration-neutral-400 underline-offset-3">Group details</button>
+            class="cursor-pointer text-neutral-500 underline decoration-neutral-300 underline-offset-3 hover:text-neutral-900">Group details</button>
+          {#if refusalShift !== undefined}
+            <span class="text-neutral-500">Median Δ refusal <span class="ml-1 font-mono text-neutral-950 tabular-nums">{refusalShift < 0 ? '−' : refusalShift > 0 ? '+' : ''}{Math.abs(refusalShift).toFixed(2)}</span></span>
+          {/if}
         </div>
       </div>
       {#if searchResults}
-        <div class="pointer-events-auto flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs shadow-sm">
+        <div class="pointer-events-auto flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-xs shadow-xs">
           <span role="status" data-match-count>{browseNumbers.length ? `${browseNumbers.length.toLocaleString('en-US')} matching ${browseNumbers.length === 1 ? 'prompt' : 'prompts'}` : 'No matching prompts'}{cohort ? ` in ${cohort.label}` : ''}{selectedPath.length ? ' with this opening' : ''}.</span>
           {#if !browseNumbers.length && (cohort || selectedPath.length)}
             <button type="button" onclick={() => choose('')} class="underline underline-offset-2">Search all prompts</button>
@@ -224,8 +259,8 @@
         </div>
       {/if}
       {#if groupInfo}
-        <aside id="group-details" aria-label="Group at the selected layer" class="pointer-events-auto max-h-[50dvh] w-full space-y-3 overflow-y-auto overscroll-contain rounded-xl border border-neutral-200 bg-white p-3.5 shadow-md">
-          <button type="button" aria-label="Close group details" class="float-right rounded px-2 text-lg leading-5" onclick={() => groupInfo = false}>×</button>
+        <aside id="group-details" aria-label="Group at the selected layer" class="pointer-events-auto max-h-[50dvh] w-full space-y-3 overflow-y-auto overscroll-contain rounded-lg border border-neutral-200 bg-white p-3.5 shadow-xs">
+          <button type="button" aria-label="Close group details" class="float-right grid size-6 cursor-pointer place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950" onclick={() => groupInfo = false}><X size={14} /></button>
           <h2 class="text-sm font-semibold">{searchResults ? 'Text matches' : selectedPath.length ? 'Matching reply openings' : cohort?.label ?? 'All prompt pairs'}</h2>
           {#if selectedPath.length}
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -257,13 +292,13 @@
   </section>
   {#if panelOpen && browseNumbers.length}
     <aside id="response-reader" aria-label="Prompt inspector"
-      class="absolute inset-x-0 bottom-0 z-20 flex h-[53%] min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white shadow-lg lg:inset-x-auto lg:top-16 lg:right-4 lg:bottom-4 lg:h-auto lg:w-[clamp(23rem,36vw,37rem)] lg:rounded-xl">
-      <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-3 py-2 sm:px-4">
-        <div role="group" aria-label="Inspector view" class="flex items-center gap-1 text-sm">
-          <button class={['rounded px-2 py-1', !showTree ? 'bg-neutral-900 font-medium text-white' : 'hover:bg-neutral-100']} type="button" aria-pressed={!showTree} onclick={() => setPanel(true)}>Responses</button>
-          <button class={['rounded px-2 py-1', showTree ? 'bg-neutral-900 font-medium text-white' : 'hover:bg-neutral-100']} type="button" aria-pressed={showTree} onclick={() => setPanel(true, true)}>Word tree</button>
+      class="absolute inset-x-0 bottom-0 z-20 flex h-[53%] min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white shadow-lg lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-4 lg:h-auto lg:w-[clamp(23rem,36vw,37rem)] lg:rounded-lg lg:shadow-xs">
+      <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-100 px-2 py-2">
+        <div role="group" aria-label="Inspector view" class="flex items-center gap-0.5">
+          <button class={['cursor-pointer rounded-md px-2.5 py-1', !showTree ? 'bg-neutral-100 font-medium text-neutral-950' : 'text-neutral-500 hover:text-neutral-900']} type="button" aria-pressed={!showTree} onclick={() => setPanel(true)}>Responses</button>
+          <button class={['cursor-pointer rounded-md px-2.5 py-1', showTree ? 'bg-neutral-100 font-medium text-neutral-950' : 'text-neutral-500 hover:text-neutral-900']} type="button" aria-pressed={showTree} onclick={() => setPanel(true, true)}>Word tree</button>
         </div>
-        <button type="button" bind:this={closeButton} aria-label="Close prompt inspector" title="Close (Esc)" class="grid size-8 cursor-pointer place-items-center rounded text-xl hover:bg-neutral-100" onclick={closePanel}>×</button>
+        <button type="button" bind:this={closeButton} aria-label="Close prompt inspector" title="Close (Esc)" class="grid size-8 cursor-pointer place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950" onclick={closePanel}><X size={16} /></button>
       </div>
       <div bind:this={panelBody} class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
         {#if showTree}
@@ -295,15 +330,15 @@
 
         {/if}
       </div>
-      <nav aria-label="Highlighted prompts" class="flex shrink-0 items-center justify-between gap-2 border-t border-neutral-200 px-4 py-2 text-sm">
-        <button type="button" aria-label="Previous highlighted prompt" disabled={position <= 0} onclick={() => goToCase(position - 1)} class="rounded px-2 py-1 hover:bg-neutral-100 disabled:opacity-30">←</button>
+      <nav aria-label="Highlighted prompts" class="flex shrink-0 items-center justify-between gap-2 border-t border-neutral-100 px-2 py-2">
+        <button type="button" aria-label="Previous highlighted prompt" disabled={position <= 0} onclick={() => goToCase(position - 1)} class="grid size-8 cursor-pointer place-items-center rounded-md border border-neutral-200 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-30"><ArrowLeft size={16} /></button>
         <label class="inline-flex min-w-0 items-center gap-2">
-          <select aria-label={activeNumbers ? 'Highlighted prompt' : 'Prompt'} value={selected.n} onchange={e => goToCase(browseNumbers.indexOf(Number(e.currentTarget.value)))} class="rounded border border-neutral-300 bg-white px-1 py-1 tabular-nums">
+          <select aria-label={activeNumbers ? 'Highlighted prompt' : 'Prompt'} value={selected.n} onchange={e => goToCase(browseNumbers.indexOf(Number(e.currentTarget.value)))} class="h-8 rounded-md border border-neutral-200 bg-white px-1.5 font-mono text-xs tabular-nums">
             {#each browseNumbers as n (n)}<option value={n}>#{n}</option>{/each}
           </select>
-          <span class="text-xs tabular-nums text-neutral-600">{position + 1} of {browseNumbers.length}</span>
+          <span class="font-mono text-xs tabular-nums text-neutral-500">{position + 1} / {browseNumbers.length}</span>
         </label>
-        <button type="button" aria-label="Next highlighted prompt" disabled={position >= browseNumbers.length - 1} onclick={() => goToCase(position + 1)} class="rounded px-2 py-1 hover:bg-neutral-100 disabled:opacity-30">→</button>
+        <button type="button" aria-label="Next highlighted prompt" disabled={position >= browseNumbers.length - 1} onclick={() => goToCase(position + 1)} class="grid size-8 cursor-pointer place-items-center rounded-md border border-neutral-200 hover:bg-neutral-100 disabled:cursor-default disabled:opacity-30"><ArrowRight size={16} /></button>
       </nav>
     </aside>
   {/if}

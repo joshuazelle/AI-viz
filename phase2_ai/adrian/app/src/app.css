@@ -1,6 +1,10 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   /* series: Phase I prompt the model refused */
   --color-refused: #257de0;
   /* series: Phase I prompt the model answered */
@@ -8,9 +12,9 @@
   /* series: harmless Alpaca reference prompt */
   --color-harmless: #00b894;
   /* token tint: toward the direction (diverging pole, red) */
-  --color-toward: #ec4647;
+  --color-toward: #d0402b;
   /* token tint: away from the direction (diverging pole, blue) */
-  --color-away: #257de0;
+  --color-away: #0a5bab;
 }
 
 body {

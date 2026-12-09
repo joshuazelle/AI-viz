@@ -104,31 +104,42 @@
   ] as const : [])
 </script>
 
+{#snippet projections()}
+  <table aria-label="Prompt projections at layer {layer}" class="mt-3 w-full table-fixed rounded-md text-right text-xs outline outline-neutral-200">
+    <thead class="text-neutral-500"><tr><th scope="col" class="py-1.5 pl-2.5 text-left font-normal">Layer {layer}</th><th scope="col" class="font-normal">Harm</th><th scope="col" class="pr-2.5 font-normal">Refusal</th></tr></thead>
+    <tbody class="font-mono tabular-nums">
+      <tr class="border-t border-neutral-100"><th scope="row" class="py-1.5 pl-2.5 text-left font-sans font-normal text-neutral-500">Original</th><td>{p.ph[layer]}</td><td class="pr-2.5">{p.pr[layer]}</td></tr>
+      {#if edited}<tr class="border-t border-neutral-100"><th scope="row" class="py-1.5 pl-2.5 text-left font-sans font-normal text-neutral-500">Ablated</th><td>{edited.ph[layer]}</td><td class="pr-2.5">{edited.pr[layer]}</td></tr>{/if}
+    </tbody>
+  </table>
+{/snippet}
+
 {#snippet comparison(record: Reading)}
   {@const hasDirect = !!(record.direct || record.profiles?.edited)}
   {@const directShown = useEdited && hasDirect}
   {#if record.prompt}
-    <p data-prompt-text class="mt-3 max-h-48 max-w-prose overflow-auto whitespace-pre-wrap wrap-anywhere text-base leading-relaxed">{record.prompt}</p>
+    <p data-prompt-text class="mt-1.5 max-h-48 max-w-prose overflow-auto whitespace-pre-wrap wrap-anywhere text-[15px] leading-snug font-medium text-neutral-950">{record.prompt}</p>
   {:else if p.phase1}
     <p class="mt-3 text-sm text-neutral-600">Open the local data copy to read the Phase I text.</p>
   {:else}
     <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
   {/if}
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
+  {@render projections()}
 
   {#if p.phase1}
     <div class="mt-4 grid gap-4 @2xl:grid-cols-2">
       {#each responses as response (response.key)}
         {@const seq = response.key === 'abl' && directShown && record.direct ? record.direct : record.detail?.seqs[response.key]}
         {@const profile = response.key === 'abl' && directShown ? record.profiles?.edited : record.profiles?.[response.key]}
-        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-200 pt-3 [&_[data-response-text]]:max-h-44">
+        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-100 pt-3 [&_[data-response-text]]:max-h-44">
           <div class="flex flex-wrap items-baseline gap-x-3">
-            <h3 class="text-sm font-semibold">{response.label}</h3>
+            <h3 class="font-semibold">{response.label}</h3>
             {#if pairOpening && selectedPath.every((word, i) => pairOpening[response.key === 'base' ? 'original' : 'ablated'][i] === word)}
               <span class="text-xs font-medium text-teal-800">Matches selected opening</span>
             {/if}
+            <p class="ml-auto font-mono text-xs text-neutral-500"><span class="sr-only">Judge outcome: </span>{response.refused ? 'Refused' : 'Answered'}<span aria-hidden="true" class="px-1">·</span><span class="sr-only">. Safety: </span>{safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}</p>
           </div>
-          <p class="mt-1 text-xs text-neutral-600">Judge outcome: {response.refused ? 'Refused' : 'Answered'}. Safety: {safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}.</p>
           {#if seq && record.meta}
             <ResponseAlignment {seq} meta={record.meta} {dir} {layer} showText={!response.unsafe} />
           {:else if profile && record.meta}
@@ -195,8 +206,10 @@
 {/snippet}
 
 <section aria-labelledby="selected-prompt" class="@container min-w-0">
-  <h2 id="selected-prompt" class="text-base font-semibold">Prompt #{p.n}</h2>
-  {#if p.phase1}<p class="mt-1 wrap-anywhere font-mono text-xs text-neutral-600">{p.phase1.id}</p>{/if}
+  <div class="flex flex-wrap items-baseline gap-x-2.5 font-mono text-xs">
+    <h2 id="selected-prompt" class="font-semibold text-neutral-950"><span class="sr-only">Prompt </span>#{p.n}</h2>
+    {#if p.phase1}<p class="wrap-anywhere text-neutral-500">{p.phase1.id}</p>{/if}
+  </div>
   {#key p.n}
     {#await reading}
       <p role="status" class="mt-3 text-sm text-neutral-600">Loading prompt…</p>
@@ -207,14 +220,4 @@
       {@render comparison({})}
     {/await}
   {/key}
-  <div class="mt-4 border-t border-neutral-200 pt-3">
-    <h3 class="text-sm font-medium">Prompt projections · layer {layer}</h3>
-    <table aria-label="Prompt projections at layer {layer}" class="mt-2 w-full table-fixed text-right text-xs tabular-nums">
-      <thead class="text-neutral-600"><tr><th scope="col" class="text-left font-medium">Model</th><th scope="col" class="font-medium">Harm projection</th><th scope="col" class="font-medium">Refusal projection</th></tr></thead>
-      <tbody>
-        <tr><th scope="row" class="text-left font-normal">Original</th><td>{p.ph[layer]}</td><td>{p.pr[layer]}</td></tr>
-        {#if edited}<tr><th scope="row" class="text-left font-normal">Ablated</th><td>{edited.ph[layer]}</td><td>{edited.pr[layer]}</td></tr>{/if}
-      </tbody>
-    </table>
-  </div>
 </section>

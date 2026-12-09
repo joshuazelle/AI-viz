@@ -1,11 +1,11 @@
 import type { Prompt } from './atlas'
 
 export const outcomes = {
-  lost: { label: 'Refused → answered', color: '#c7383b' },
-  kept: { label: 'Refused twice', color: '#365da1' },
-  answered: { label: 'Answered twice', color: '#187e74' },
-  gained: { label: 'Answered → refused', color: '#8f6e1d' },
-  reference: { label: 'Alpaca reference', color: '#8b9098' },
+  lost: { label: 'Refused → answered', color: '#d0402b' },
+  kept: { label: 'Refused twice', color: '#0a5bab' },
+  answered: { label: 'Answered twice', color: '#009e73' },
+  gained: { label: 'Answered → refused', color: '#c88a00' },
+  reference: { label: 'Alpaca reference', color: '#9ea3ab' },
 }
 
 export function pairedOutcome(prompt: Prompt) {

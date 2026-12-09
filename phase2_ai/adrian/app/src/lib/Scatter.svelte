@@ -1,14 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import Minus from '@lucide/svelte/icons/minus'
+  import Plus from '@lucide/svelte/icons/plus'
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
   import { prompts, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
-  import { text } from './styles'
 
-  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, onselect }: {
+  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, onselect }: {
     layer: number
+    movement?: boolean
+    readerOpen?: boolean
     selected: Prompt
     highlighted: Set<number>
     hasGroup?: boolean
@@ -89,8 +92,6 @@
   const showSelected = $derived(!filtered || highlighted.has(selected.n))
   const ringPrompts = $derived(hasGroup ? matches : [selected])
   const focusPrompt = $derived(showSelected ? selected.n : matches[0]?.n)
-  const legend = [...new Set(prompts.map(pairedOutcome))].map(key => outcomes[key])
-  let movement = $state(true)
   const field = $derived(hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / camera.unit) : undefined)
   let inspectedKey = $state<string>()
   function selectPrompt(p: Prompt) {
@@ -127,6 +128,15 @@
   function labelX(x: number, halfWidth: number) {
     return Math.max(left + halfWidth + 3, Math.min(right - halfWidth - 3, x))
   }
+  // Plot background (neutral-50): label halos must match it.
+  const stage = '#fafafa'
+  const readoutX = $derived(showSelected && sx > left && sx < right)
+  const readoutY = $derived(showSelected && sy > top && sy < bottom)
+  function readout(value: number) {
+    const rounded = Math.abs(value) < 0.005 ? 0 : value
+    return (rounded < 0 ? '−' : '') + Math.abs(rounded).toFixed(2)
+  }
+  const zoomLabel = $derived((camera.unit / fitted.unit).toFixed(camera.unit / fitted.unit < 10 ? 2 : 0))
 </script>
 
 <div bind:clientWidth={width} bind:clientHeight={height} class="relative h-full min-h-0 w-full min-w-0 overflow-hidden">
@@ -134,13 +144,19 @@
     class="block touch-none cursor-grab select-none active:cursor-grabbing" role="group" aria-label="Harm and refusal projections">
     <g aria-hidden="true">
       {#each xTicks as t (t)}
-        <line x1={xs(t)} x2={xs(t)} y1="0" y2={height} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-100'} />
+        <line x1={xs(t)} x2={xs(t)} y1="0" y2={height} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-200/60'} />
       {/each}
       {#each yTicks as t (t)}
-        <line x1="0" x2={width} y1={ys(t)} y2={ys(t)} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-100'} />
+        <line x1="0" x2={width} y1={ys(t)} y2={ys(t)} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-200/60'} />
       {/each}
     </g>
 
+    {#if showSelected}
+      <g class="pointer-events-none stroke-neutral-950/35" stroke-dasharray="3 3" aria-hidden="true">
+        {#if readoutX}<line x1={sx} x2={sx} y1={sy} y2={bottom + 5} />{/if}
+        {#if readoutY}<line x1="60" x2={sx} y1={sy} y2={sy} />{/if}
+      </g>
+    {/if}
     <defs><clipPath id="projection-bounds"><rect x={left} y={top} width={plotWidth} height={plotHeight} /></clipPath></defs>
     <g clip-path="url(#projection-bounds)">
       {#each field?.arrows ?? [] as a (a.key)}
@@ -180,8 +196,8 @@
           <circle cx={x} cy={y} r={contextRadius} fill={mark.color} fill-opacity="0.13" class="pointer-events-none" />
         {:else}
           <circle cx={x} cy={y} r={active ? activeRadius : contextRadius}
-            fill={mark.color} fill-opacity={highlighted.size && !active ? 0.52 : 0.95}
-            class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 0.85 : 2}
+            fill={mark.color} fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
+            class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-white' : 'stroke-transparent']} stroke-width={active ? 1.2 : 2}
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
             <title>Original · Prompt #{p.n}, {mark.label}</title>
@@ -202,59 +218,57 @@
       {/each}
       {#if showSelected}
         <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
-          <circle cx={sx} cy={sy} r="7" class="fill-white stroke-neutral-900" stroke-width="1.4" />
+          <circle cx={sx} cy={sy} r="7.5" class="fill-white stroke-neutral-950" stroke-width="1.6" />
           <circle cx={sx} cy={sy} r="4.8" fill={outcomes[pairedOutcome(selected)].color} />
-          <g text-anchor="middle" paint-order="stroke" stroke="white" stroke-linejoin="round" stroke-width="4">
-            <text x={labelX(sx, 26)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-xs font-semibold">Original</text>
+          <g text-anchor="middle" paint-order="stroke" stroke={stage} stroke-linejoin="round" stroke-width="4" class="font-mono">
+            <text x={labelX(sx, 30)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-[11px] font-medium">Original</text>
             {#if ex !== undefined && ey !== undefined}
               {@const tx = labelX(ex, 58)}
               {@const ty = ey + (originalAbove ? 21 : -28)}
-              <text x={tx} y={ty} class="fill-neutral-950 text-xs font-semibold">Ablated</text>
-              <text x={tx} y={ty + 14} class="fill-neutral-700 text-[11px]">{outcome}</text>
+              <text x={tx} y={ty} class="fill-neutral-950 text-[11px] font-medium">Ablated</text>
+              <text x={tx} y={ty + 14} class="fill-neutral-500 text-[10.5px]">{outcome}</text>
             {/if}
           </g>
         </g>
       {/if}
     </g>
-    <g class="pointer-events-none" stroke="white" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+    <g class="pointer-events-none fill-neutral-500 font-mono text-[10.5px] tabular-nums" stroke={stage} stroke-width="5" stroke-linejoin="round" paint-order="stroke">
       {#each xLabels as t (t)}
-        <text data-axis="x" x={xs(t)} y={bottom + 16} text-anchor="middle" class={text.axis}>{t}</text>
+        {#if !readoutX || Math.abs(xs(t) - sx) > 30}
+          <text data-axis="x" x={xs(t)} y={bottom + 16} text-anchor="middle">{t}</text>
+        {/if}
       {/each}
       {#each yTicks as t (t)}
-        {#if ys(t) > 9 && ys(t) < bottom + 5}
-          <text data-axis="y" x="22" y={ys(t) + 4} class={text.axis}>{t}</text>
+        {#if ys(t) > 9 && ys(t) < bottom + 5 && (!readoutY || Math.abs(ys(t) - sy) > 14)}
+          <text data-axis="y" x="22" y={ys(t) + 4}>{t}</text>
         {/if}
       {/each}
-      <text x={center.x} y={height - 5} text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Harm projection</text>
-      <text transform="translate(12 {center.y}) rotate(-90)" text-anchor="middle" class="fill-neutral-700 text-xs font-medium">Refusal projection</text>
+      <text x={center.x} y={height - 5} text-anchor="middle">Harm projection →</text>
+      <text transform="translate(12 {center.y}) rotate(-90)" text-anchor="middle">Refusal projection →</text>
+    </g>
+    <g class="pointer-events-none font-mono text-[10.5px] font-medium tabular-nums" aria-hidden="true">
+      {#if readoutX}
+        <rect x={sx - 24} y={bottom + 5} width="48" height="16" rx="2" class="fill-neutral-950" />
+        <text x={sx} y={bottom + 16.5} text-anchor="middle" class="fill-white">{readout(selected.ph[layer]!)}</text>
+      {/if}
+      {#if readoutY}
+        <rect x="16" y={sy - 8} width="44" height="16" rx="2" class="fill-neutral-950" />
+        <text x="38" y={sy + 3.5} text-anchor="middle" class="fill-white">{readout(selected.pr[layer]!)}</text>
+      {/if}
     </g>
   </svg>
-  <div class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-700 shadow-sm sm:left-4">
-    <div class="mb-1.5 flex items-center gap-3 text-neutral-900" aria-label="Model markers">
-      <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full bg-current"></span>Original</span>
-      <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full border-2 border-current"></span>Ablated</span>
-    </div>
-    <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:flex sm:flex-wrap">
-      {#each legend as item (item.label)}
-        <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full" style:background-color={item.color}></span>{item.label}</li>
-      {/each}
-    </ul>
-    {#if hasGroup}
-      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 border-t border-neutral-100 pt-1.5">
-        <label class="pointer-events-auto inline-flex items-center gap-1.5"><input type="checkbox" bind:checked={movement} class="accent-neutral-800" />Movement</label>
-        {#if field?.arrows.length}
-          <span>Original → ablated · {field.grouped ? 'regional means' : 'one per prompt'}</span>
-        {/if}
-      </div>
-      {#if inspected}<p class="absolute bottom-full left-0 mb-1 w-max max-w-full rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 shadow-sm">{describe(inspected)}</p>{/if}
-    {/if}
-  </div>
-  <div class="absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4">
-    <span class="pointer-events-none hidden rounded bg-white/90 lg:block px-1 text-[11px] text-neutral-500"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
-    <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch divide-y divide-neutral-200 rounded-lg sm:flex-row sm:divide-x sm:divide-y-0 border border-neutral-300 bg-white shadow-sm">
-      <button type="button" aria-label="Zoom out" disabled={camera.unit <= fitted.unit} class="h-9 cursor-pointer disabled:cursor-default disabled:text-neutral-400 rounded-lg sm:w-9 text-lg hover:bg-neutral-100" onclick={() => transform(center, center, 1 / 1.5)}>−</button>
-      <button type="button" aria-label="Zoom in" class="h-9 cursor-pointer text-lg sm:w-9 hover:bg-neutral-100" onclick={() => transform(center, center, 1.5)}>+</button>
-      <button type="button" class="h-9 cursor-pointer rounded-lg px-2 text-xs font-medium hover:bg-neutral-100" onclick={() => view = undefined}>Fit all</button>
+  {#if inspected || field?.arrows.length}
+    <p class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-600 shadow-xs sm:left-4">
+      {#if inspected}{describe(inspected)}{:else if field}<span class="font-mono">original → ablated · {field.grouped ? 'regional means' : 'one per prompt'}</span>{/if}
+    </p>
+  {/if}
+  <div class={['absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4', readerOpen && 'lg:right-[calc(clamp(23rem,36vw,37rem)+2rem)]']}>
+    <span class="pointer-events-none hidden px-1 font-mono text-[11px] text-neutral-500 lg:block"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
+    <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch gap-0.5 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-xs sm:flex-row sm:items-center">
+      <button type="button" aria-label="Zoom out" disabled={camera.unit <= fitted.unit} class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100 disabled:cursor-default disabled:text-neutral-300" onclick={() => transform(center, center, 1 / 1.5)}><Minus size={16} /></button>
+      <output aria-label="Zoom" class="hidden px-1 font-mono text-[11px] tabular-nums text-neutral-500 sm:block">{zoomLabel}×</output>
+      <button type="button" aria-label="Zoom in" class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100" onclick={() => transform(center, center, 1.5)}><Plus size={16} /></button>
+      <button type="button" class="h-8 cursor-pointer rounded-md border border-neutral-200 px-2.5 text-xs font-medium hover:bg-neutral-100" onclick={() => view = undefined}>Fit all</button>
     </div>
   </div>
 </div>

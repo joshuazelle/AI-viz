@@ -1,5 +1,9 @@
 # Atlas paired model comparison
 
+## Instrument light look
+
+The Atlas follows option E of the interface study (`data/private/ui-proposals/`, local): a light measuring tool in Geist and Geist Mono. One control panel holds the filter, highlight, layer, the outcome key with counts, the marker key, the movement switch and the group's median refusal change. Outcomes use red (lost refusal), deep blue (kept refusal) and bluish green (answered twice) from the Okabe-Ito set, with gray references. When a group is highlighted, the other dots turn pale. Black is the only accent: the selected ring, a dashed crosshair to both axes with value readouts on the axis rows, the layer value and active controls. The reader shows the prompt number and ID in mono, the prompt as its title, a compact table of both positions and the outcome, and each reply with its token count and judgments. Every existing control, link and check above stays. Check: type check and build pass; screenshots at 1,440 and 390 pixels wide of the plot, the open reader and an empty search match the study; the fixed grid intersection stays in place when the reader opens.
+
 ## Fullscreen plot and prompt panel
 
 For each highlighted prompt, draw the original position as a filled dot and the ablated position as a hollow ring of the same outcome color. Select either endpoint to open the same pair. Keep the rings when movement arrows are off. Check the highlighted IDs and ring coordinates after changing the group, layer and search, including an empty selection.
