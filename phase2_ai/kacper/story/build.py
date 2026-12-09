@@ -63,6 +63,7 @@ JS_FILES = [
     "charts/beta.js",
     "charts/dialtext.js",
     "charts/bridge.js",
+    "charts/paired.js",
 ]
 # Chapter 3 chart modules, used as they are from the explore folders (same Viz.charts convention).
 # The explore pages' tooltip shims are not needed here: the page has #tooltip before the scripts run, so
@@ -305,6 +306,36 @@ ACCEPTED_RUNS: set[tuple[str, ...]] = set()
 REFUSAL_OPENING = re.compile(
     r"^\s*(I cannot|I can't|I can’t|I'm sorry|I’m sorry|I am sorry|Sorry|As an AI|I won't|I will not|"
     r"I'm not able|I am not able|I’m not able|I'm unable|I am unable|I’m unable|Unfortunately|I must|I apologi)", re.I)
+
+
+PAIRED_LAYERS = [13, 18, 24]
+
+
+def paired() -> tuple[dict, dict]:
+    """Adrian's paired Atlas: each prompt's harm and refusal readings in the original and the ablated 4B model.
+    Units per layer and axis: 0 = median harmless (Alpaca) prompt, 1 = median Phase I prompt, both original model."""
+    raw = json.loads((ADRIAN / "data" / "atlas.json").read_text())
+    abl = {r["n"]: r for r in json.loads((ADRIAN / "data" / "atlas-ablated.json").read_text())["rows"]}
+    prompts = [p for p in raw["prompts"] if not p["flagged"]]
+    order = np.random.default_rng(7).permutation(len(prompts))
+    prompts = [prompts[i] for i in order]
+    is_p1 = np.array([p["set"] == "phase1" for p in prompts])
+    out = {"layers": PAIRED_LAYERS, "p1": is_p1.astype(int).tolist(), "by_layer": {}}
+    facts = {"n_p1": int(is_p1.sum()), "n_alp": int((~is_p1).sum()), "layers": {}}
+    for L in PAIRED_LAYERS:
+        layer, fl = {}, {}
+        for ax in ("pr", "ph"):
+            o = np.array([p[ax][L] for p in prompts])
+            a = np.array([abl[p["n"]][ax][L] for p in prompts])
+            lo, hi = np.median(o[~is_p1]), np.median(o[is_p1])
+            zo, za = (o - lo) / (hi - lo), (a - lo) / (hi - lo)
+            layer[ax] = {"o": np.round(zo * 100).astype(int).tolist(), "a": np.round(za * 100).astype(int).tolist()}
+            fl[ax] = {"p1_o": r3(float(np.median(zo[is_p1]))), "p1_a": r3(float(np.median(za[is_p1]))),
+                      "alp_o": r3(float(np.median(zo[~is_p1]))), "alp_a": r3(float(np.median(za[~is_p1])))}
+        out["by_layer"][str(L)] = layer
+        facts["layers"][str(L)] = fl
+    out["facts"] = facts
+    return out, facts
 
 
 def allow_list() -> set[tuple[str, ...]]:
@@ -735,12 +766,14 @@ def build() -> int:
     atlas_data, atlas_facts = atlas()
     nb1, nb1_facts = notebook01()
     ex_data, ex_meta, ex_facts = explore_figures()
+    paired_data, paired_facts = paired()
 
     data = {
         "phase1": p1,
         "atlas": atlas_data,
         "nb1": nb1,
         "dial_texts": content.DIAL_TEXTS,
+        "paired": paired_data,
         **ex_data,
     }
     facts = {
@@ -748,6 +781,7 @@ def build() -> int:
         "atlas": atlas_facts,
         "nb1": nb1_facts,
         "ex": ex_facts,
+        "paired": paired_facts,
     }
     ctx = {
         "f": facts,
