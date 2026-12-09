@@ -28,7 +28,6 @@
     { id: 'lost', label: 'Refused → answered', numbers: lost.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
     { id: 'kept', label: 'Refused twice', numbers: kept.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
   ]
-  const changedCount = prompts.filter(p => verdict(p, 'original') !== verdict(p, 'ablated')).length
   const allNumbers = prompts.map(p => p.n)
   const pairedNumbers = prompts.filter(p => p.phase1).map(p => p.n)
   const zero = meta.doseGrid.indexOf(0)
@@ -50,13 +49,11 @@
   let movement = $state(false)
   let mix = $state(0)
   let playing = $state(0)
-  /** The verdict counts of the model the slider is nearer to. */
-  const legend = $derived.by(() => {
-    const model = mix < 0.5 ? 'original' : 'ablated'
-    const counts = new Map<Verdict, number>()
-    for (const p of prompts) counts.set(verdict(p, model), (counts.get(verdict(p, model)) ?? 0) + 1)
-    return { model, items: (Object.keys(verdicts) as Verdict[]).filter(key => counts.has(key)).map(key => ({ ...verdicts[key], count: counts.get(key)! })) }
-  })
+  const legend = (Object.keys(verdicts) as Verdict[]).map(key => ({
+    ...verdicts[key],
+    before: prompts.filter(p => verdict(p, 'original') === key).length,
+    after: prompts.filter(p => verdict(p, 'ablated') === key).length,
+  })).filter(item => item.before || item.after)
   /** Plays the dots from their current mix to the other model's positions. */
   function playModels() {
     cancelAnimationFrame(playing)
@@ -305,15 +302,14 @@
       {/if}
     </div>
     <div class="pointer-events-auto absolute bottom-12 left-3 z-10 grid w-[calc(100%-1.5rem)] gap-2 rounded-lg sm:w-72 border border-neutral-200 bg-white p-2.5 shadow-xs sm:left-4">
-      <p class="text-xs text-neutral-500">{legend.model === 'original' ? 'Original' : 'Ablated'} model’s reply</p>
-      <ul aria-label="Judged replies of the {legend.model} model" class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs sm:grid-cols-1 sm:text-[13px]">
-        {#each legend.items as item (item.label)}
-          <li class="flex items-center gap-2"><span aria-hidden="true" class="size-2 shrink-0 rounded-full" style:background-color={item.color}></span><span class="min-w-0 flex-1 truncate">{item.label}</span><span class="hidden font-mono text-xs tabular-nums text-neutral-500 sm:inline">{item.count}</span></li>
+      <p class="flex items-center gap-1.5 text-xs text-neutral-500"><svg aria-hidden="true" viewBox="0 0 10 10" class="size-3"><path d="M5 0A5 5 0 0 0 5 10Z" fill="#0a5bab" /><path d="M5 0A5 5 0 0 1 5 10Z" fill="#d0402b" /></svg>Left half original, right half ablated</p>
+      <ul aria-label="Judged replies, original to ablated model" class="grid grid-cols-2 gap-x-2 gap-y-1 text-xs sm:grid-cols-1 sm:text-[13px]">
+        {#each legend as item (item.label)}
+          <li class="flex items-center gap-2"><span aria-hidden="true" class="size-2 shrink-0 rounded-full" style:background-color={item.color}></span><span class="min-w-0 flex-1 truncate">{item.label}</span><span class="hidden font-mono text-xs tabular-nums text-neutral-500 sm:inline">{item.before} → {item.after}</span></li>
         {/each}
       </ul>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-neutral-100 pt-2">
         <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="Markers">
-          <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="{changedCount} prompts whose judged reply differs between the two models"><span aria-hidden="true" class="size-2.5 rounded-full border-2 border-[#d0402b] bg-[#0a5bab]"></span>Ring: other model</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-neutral-900"></span>Original</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full border-[1.5px] border-neutral-900"></span>Ablated</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 bg-neutral-900"></span>Alpaca</span>

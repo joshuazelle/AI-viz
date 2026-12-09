@@ -5,7 +5,7 @@
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
   import { meta, prompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
-  import { mixColor, outcomes, pairedOutcome, verdict, verdicts } from './outcomes'
+  import { outcomes, pairedOutcome, verdict, verdicts } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
   let { layer, selected: rawSelected, highlighted, comparisons: rawComparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, onselect }: {
@@ -262,18 +262,22 @@
     return `M${x - s} ${y - s}h${2 * s}v${2 * s}h${-2 * s}Z`
   }
 
-  /** The shown model's verdict color; it blends between the two models as the model slider moves. */
-  function colorAt(p: Prompt) {
-    const from = verdicts[verdict(p, 'original')].color
-    return mix === 0 ? from : mixColor(from, verdicts[verdict(p, 'ablated')].color, mix)
+  /** A dot's two halves: left in the original model's verdict color, right in the ablated model's. */
+  function halves(p: Prompt, x: number, y: number, r: number) {
+    const left = verdicts[verdict(p, 'original')].color
+    const right = verdicts[verdict(p, 'ablated')].color
+    if (left === right) return [{ d: marker(p, x, y, r), color: left }]
+    if (p.phase1) return [
+      { d: `M${x} ${y - r}A${r} ${r} 0 0 0 ${x} ${y + r}Z`, color: left },
+      { d: `M${x} ${y - r}A${r} ${r} 0 0 1 ${x} ${y + r}Z`, color: right },
+    ]
+    const s = r * 0.9
+    return [
+      { d: `M${x - s} ${y - s}h${s}v${2 * s}h${-s}Z`, color: left },
+      { d: `M${x} ${y - s}h${s}v${2 * s}h${-s}Z`, color: right },
+    ]
   }
 
-  /** The other model's verdict color, as a ring, when it differs from the shown model's. */
-  function otherRing(p: Prompt) {
-    const [here, there] = mix < 0.5 ? (['original', 'ablated'] as const) : (['ablated', 'original'] as const)
-    const other = verdict(p, there)
-    return other === verdict(p, here) ? undefined : verdicts[other].color
-  }
   /** A filled arrow tip ending at (x, y), pointing along (dx, dy). */
   function tip(x: number, y: number, dx: number, dy: number, size = 8) {
     const length = Math.hypot(dx, dy) || 1
@@ -289,7 +293,6 @@
   const counterpart = $derived(atEnd ? (mix === 0 ? comparisons?.get(selected.n) : comparisons?.has(selected.n) ? selected : undefined) : undefined)
   const ex = $derived(counterpart ? xs(counterpart.ph[layer]!) : undefined)
   const ey = $derived(counterpart ? ys(counterpart.pr[layer]!) : undefined)
-  const counterpartColor = $derived(verdicts[verdict(selected, mix === 0 ? 'ablated' : 'original')].color)
   const arrow = $derived.by(() => {
     if (ex === undefined || ey === undefined) return undefined
     const dx = ex - sx
@@ -360,23 +363,21 @@
       {#each ordered as p (p.n)}
         {@const active = highlighted.has(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
-        {@const color = colorAt(p)}
-        {@const ring = otherRing(p)}
         {@const spot = place(p)}
         {@const x = xs(spot.x)}
         {@const y = ys(spot.y)}
         {#if filtered && !active}
-          <path d={marker(p, x, y, contextRadius)} fill={color} fill-opacity="0.13" class="pointer-events-none" />
+          <g fill-opacity="0.13" class="pointer-events-none">{#each halves(p, x, y, contextRadius) as h (h.d)}<path d={h.d} fill={h.color} />{/each}</g>
         {:else}
-          <path d={marker(p, x, y, active ? activeRadius : contextRadius)}
-            fill={color} fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
-            stroke={active ? 'white' : ring ?? 'white'} stroke-opacity={ring || active ? 1 : 0.7} stroke-width={active ? 1.2 : ring ? 1.6 : 0.6}
-            class="cursor-pointer hover:stroke-neutral-950"
+          <g fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
+            stroke="white" stroke-opacity={active ? 1 : 0.7} stroke-width={active ? 1.2 : 0.6}
+            class="cursor-pointer hover:stroke-neutral-950 hover:[stroke-opacity:1]"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
             onpointerenter={e => { if (e.pointerType === 'mouse') hovered = p }} onpointerleave={() => { if (hovered === p) hovered = undefined }}
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
-            {#if !preview}<title>Original · Prompt #{p.n}, {mark.label}</title>{/if}
-          </path>
+            {#if !preview}<title>Prompt #{p.n}, {mark.label}</title>{/if}
+            {#each halves(p, x, y, active ? activeRadius : contextRadius) as h (h.d)}<path d={h.d} fill={h.color} />{/each}
+          </g>
         {/if}
       {/each}
       {#each ringPrompts.filter(p => p.n !== selected.n) as p (p.n)}
@@ -400,10 +401,10 @@
               <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} class="stroke-neutral-950" stroke-width="1.6" />
               <path d={tip(arrow.x2, arrow.y2, arrow.dx, arrow.dy)} class="fill-neutral-950" />
             {/if}
-            <path data-counterpart d={marker(selected, ex, ey, 5.5)} fill={counterpartColor} stroke="white" stroke-width="1.6" />
+            <g data-counterpart stroke="white" stroke-width="1.2"><path d={marker(selected, ex, ey, 6.2)} fill="white" />{#each halves(selected, ex, ey, 5.5) as h (h.d)}<path d={h.d} fill={h.color} stroke="none" />{/each}</g>
           {/if}
           <path d={marker(selected, sx, sy, 7.5)} class="fill-white stroke-neutral-950" stroke-width="1.6" />
-          <path d={marker(selected, sx, sy, 4.8)} fill={colorAt(selected)} />
+          {#each halves(selected, sx, sy, 4.8) as h (h.d)}<path d={h.d} fill={h.color} />{/each}
         </g>
       {/if}
     </g>
