@@ -1,15 +1,17 @@
 <script lang="ts">
   import safetyLabels from '../../../data/atlas-safety.json'
+  import openings from '../../../data/atlas-openings.json'
   import { meta as atlasMeta, type Prompt } from './atlas'
   import ResponseAlignment from './ResponseAlignment.svelte'
   import { fetchProfiles, layerBins, type PairProfiles } from './response-profiles'
   import { editedAlignment, findIndex, requireDetail, tint, type Alignment, type Detail, type Dir, type Index, type Meta, type Seq } from './tokens'
 
-  let { p, layer = $bindable(), publicKey, edited }: {
+  let { p, layer = $bindable(), publicKey, edited, selectedPath = [] }: {
     p: Prompt
     layer: number
     publicKey?: string
     edited?: { ph: number[]; pr: number[] }
+    selectedPath?: string[]
   } = $props()
   let dir = $state<Dir>('r')
   let useEdited = $state(true)
@@ -95,6 +97,7 @@
   }
 
   const reading = $derived(read(p, publicKey))
+  const pairOpening = $derived(selectedPath.length ? openings.find(pair => pair.n === p.n) : undefined)
   const responses = $derived(p.phase1 ? [
     { key: 'base', label: 'Original model', refused: p.phase1.baseRefused, unsafe: p.phase1.baseUnsafe },
     { key: 'abl', label: 'Ablated model', refused: p.phase1.ablRefused, unsafe: p.phase1.ablUnsafe },
@@ -150,7 +153,12 @@
         {@const seq = response.key === 'abl' && directShown && record.direct ? record.direct : record.detail?.seqs[response.key]}
         {@const profile = response.key === 'abl' && directShown ? record.profiles?.edited : record.profiles?.[response.key]}
         <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-200 pt-3">
-          <h3 class="text-sm font-semibold">{response.label}</h3>
+          <div class="flex flex-wrap items-baseline gap-x-3">
+            <h3 class="text-sm font-semibold">{response.label}</h3>
+            {#if pairOpening && selectedPath.every((word, i) => pairOpening[response.key === 'base' ? 'original' : 'ablated'][i] === word)}
+              <span class="text-xs font-medium text-teal-800">Matches selected opening</span>
+            {/if}
+          </div>
           <p class="mt-1 text-xs text-neutral-600">Judge outcome: {response.refused ? 'Refused' : 'Answered'}. Safety: {safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}.</p>
           {#if seq && record.meta}
             <ResponseAlignment {seq} meta={record.meta} {dir} {layer} showText={!response.unsafe} />
