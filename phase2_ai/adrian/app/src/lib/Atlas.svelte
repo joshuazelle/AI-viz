@@ -135,6 +135,24 @@
   })
   const refusalShift = $derived(comparisons && currentGroup.length ? median(currentGroup.map(p => comparisons!.get(p.n)!.pr[layer]! - p.pr[layer]!)) : undefined)
 
+  /** The first line of a text, trimmed for the hover preview. */
+  function firstLine(text: string | undefined) {
+    const line = text?.split('\n').map(part => part.replaceAll('**', '').trim()).find(Boolean)
+    return line && line.length > 140 ? line.slice(0, 139) + '…' : line
+  }
+
+  function preview(p: Prompt) {
+    const text = textIndex.previews.get(p.n)
+    if (!p.phase1) {
+      const prompt = firstLine(text?.prompt)
+      return prompt ? [{ label: 'Prompt', text: prompt }] : []
+    }
+    // Same rule as the reader: replies judged unsafe or controversial show no words.
+    const reply = (label: string, value: string | undefined, unsafe: boolean) =>
+      ({ label, text: unsafe ? 'Hidden: judged unsafe or controversial.' : firstLine(value) ?? 'Text unavailable in this copy.' })
+    return [reply('Original', text?.original, p.phase1.baseUnsafe), reply('Ablated', text?.ablated, p.phase1.ablUnsafe)]
+  }
+
   function clearOpening() {
     selectedPath = []
   }
@@ -219,7 +237,7 @@
 
 <main class="fixed inset-0 overflow-hidden bg-neutral-50 text-[13px] text-neutral-900">
   <section id="projection-plot" bind:this={plot} tabindex="-1" aria-label="Prompt comparison" class="absolute inset-0">
-    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} {movement} {mix} readerOpen={panelOpen && browseNumbers.length > 0} hasGroup={!!activeNumbers} onselect={inspect} />
+    <Scatter {layer} {selected} {highlighted} {comparisons} {filtered} {movement} {mix} {preview} readerOpen={panelOpen && browseNumbers.length > 0} hasGroup={!!activeNumbers} onselect={inspect} />
     <div class="pointer-events-none absolute top-3 left-3 z-10 flex w-76 max-w-[calc(100%-5rem)] flex-col items-start gap-1.5 sm:top-4 sm:left-4">
       <div class="pointer-events-auto grid w-full grid-cols-1 gap-2 rounded-lg border border-neutral-200 bg-white p-2.5 shadow-xs">
         <div role="search" aria-label="Filter prompts and responses" class="relative flex min-w-0 items-center gap-1.5">

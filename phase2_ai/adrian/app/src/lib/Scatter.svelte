@@ -8,8 +8,10 @@
   import { outcomes, pairedOutcome } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
-  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, onselect }: {
+  let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, onselect }: {
     layer: number
+    /** Short text lines shown while the pointer rests on a dot. */
+    preview?: (p: Prompt) => { label: string; text: string }[]
     /** Where each dot sits between its original (0) and ablated (1) position. */
     mix?: number
     movement?: boolean
@@ -214,6 +216,7 @@
   const settled = $derived(shown === layer && mix === 0)
   const field = $derived(settled && hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / groupUnit) : undefined)
   let inspectedKey = $state<string>()
+  let hovered = $state.raw<Prompt>()
   function selectPrompt(p: Prompt) {
     inspectedKey = undefined
     onselect(p)
@@ -321,8 +324,9 @@
             fill={mark.color} fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
             class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-white' : 'stroke-transparent']} stroke-width={active ? 1.2 : 2}
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
+            onpointerenter={e => { if (e.pointerType === 'mouse') hovered = p }} onpointerleave={() => { if (hovered === p) hovered = undefined }}
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
-            <title>Original · Prompt #{p.n}, {mark.label}</title>
+            {#if !preview}<title>Original · Prompt #{p.n}, {mark.label}</title>{/if}
           </circle>
         {/if}
       {/each}
@@ -383,6 +387,21 @@
     <p class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-600 shadow-xs sm:left-4">
       {#if inspected}{describe(inspected)}{:else if field}<span class="font-mono">original → ablated · {field.grouped ? 'regional means' : 'one per prompt'}</span>{/if}
     </p>
+  {/if}
+  {#if hovered && preview}
+    {@const spot = place(hovered)}
+    {@const hx = xs(spot.x)}
+    {@const hy = ys(spot.y)}
+    <div role="tooltip" data-hover-preview class="pointer-events-none absolute z-20 w-80 max-w-[calc(100%-1.5rem)] rounded-lg border border-neutral-200 bg-white p-2.5 text-xs leading-relaxed shadow-md"
+      style:left="{hx > width - 344 ? Math.max(8, hx - 334) : hx + 14}px" style:top="{Math.max(8, Math.min(hy + 14, height - 190))}px">
+      <div class="flex items-baseline gap-2 font-mono">
+        <span class="font-semibold text-neutral-950">#{hovered.n}</span>
+        <span class="inline-flex items-center gap-1.5 text-neutral-500"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={outcomes[pairedOutcome(hovered)].color}></span>{outcomes[pairedOutcome(hovered)].label}</span>
+      </div>
+      {#each preview(hovered) as line (line.label)}
+        <p class="mt-1.5 text-neutral-800"><span class="mr-1 font-mono text-[11px] text-neutral-500">{line.label}</span>{line.text}</p>
+      {/each}
+    </div>
   {/if}
   <div class={['absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4', readerOpen && 'lg:right-[calc(clamp(23rem,36vw,37rem)+2rem)]']}>
     <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch gap-0.5 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-xs sm:flex-row sm:items-center">
