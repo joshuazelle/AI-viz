@@ -65,9 +65,9 @@
       ax.selectAll(".tx").data([-1, -0.5, 0, 0.5, 1]).join("text").attr("x", x).attr("y", mt + side + 14).attr("text-anchor", "middle").text((d) => U.minus(d));
       ax.selectAll(".ty").data([-1, -0.5, 0.5, 1]).join("text").attr("x", ml - 5).attr("y", y).attr("dy", "0.35em").attr("text-anchor", "end").text((d) => U.minus(d));
       g.append("text").attr("class", "t-small t-muted").attr("x", ml + side).attr("y", mt + side + 30).attr("text-anchor", "end")
-        .text(narrow ? "Change in harm dial →" : "Change in harm dial vs plain requests (0 = no change, 1 = harmless-to-harmful gap) →");
+        .text(narrow ? "Change in harm signal →" : "Change in harm signal vs plain requests (0 = no change, 1 = harmless-to-harmful gap) →");
       g.append("text").attr("class", "t-small t-muted").attr("transform", `translate(${ml - 24},${mt}) rotate(-90)`).attr("text-anchor", "end")
-        .text(narrow ? "Change in refusal dial →" : "Change in refusal dial vs plain requests (0 = no change) →");
+        .text(narrow ? "Change in refusal signal →" : "Change in refusal signal vs plain requests (0 = no change) →");
       g.append("text").attr("class", "t-small t-muted halo").attr("x", ml + 6).attr("y", mt + side - 6).text("↓ refuses less");
 
       // direct prompts' own spread (grey), then wrapped prompts (outcome colour)

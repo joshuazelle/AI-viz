@@ -272,9 +272,36 @@ Kacper pulled the teammates' work (Adrian's paired Atlas; Joshua's and Joe's Pha
   → we: open.
 - (failure) The first reflection draft misstated two review results. It said the hate effect shrank without the two sources, and that the pooled correlation was inflated by mixing groups. Checking `a_severity/FINDINGS.md` and `d_control/FINDINGS.md` gave the correct reasons: hate is then refused about as one shared threshold predicts; the pooled value is inflated because the sign of the flip follows from the baseline behaviour.
 - "slide 4 we want the animation where the harmfull and harmless means get calculated and squashed. we like this better then with the res activation vis. also push that and merge into main." → AI: slide 4 now uses the scroll story's two-clouds explainer in 4 steps (clouds, difference of means, squash, push). Token and layer are named in the step text, and the residual stream is explained in the speaker notes only. The residual-stream diagram stays in the scroll story → we: use the clouds animation on the slide, because the group prefers it.
+- "im kacper i dont understand what to say on my slides help" → AI: a plain-language spoken script for slides 10–12, with what to point at and likely questions → we: Kacper liked it, and it is saved as `presentation/SCRIPT_KACPER.md`.
+- Slide feedback from the group:
+
+  > "new title: stop model from refusing / general: delete the thing from who presents currently / #1: title less claudy / #8 we need a bottom margin for the picture so make screenshot smaller. / #5 slide delete we dont need agenda slide / #9 other title and in general we dont like the word "dial" [...] / #11 now we cannot see the vis at all so draw the connection more quitly or say it in text [...]"
+
+  → AI changed the deck:
+  - a plain title slide, "Stop the model from refusing";
+  - the presenter chips and the agenda slide removed, so the deck now has 15 slides;
+  - a bottom margin under Joshua's heatmap;
+  - slide 9 retitled "The same trick steers other behaviour";
+  - "dial" replaced by "signal" or "direction" on every visible label, including the shared chart modules (paired, wrappers, decouple);
+  - the fiction link on slide 11 moved into the subtitle ("Joe's question, answered"), with Joe's slide ending on a quiet open question.
+
+  → we: applied as requested.
+- "push it and merge to main. before make script like mine for everyone." → AI: spoken scripts in the same format as Kacper's for the intro (slides 1–4), Joe (5–6), Joshua (7–8), Adrian (12–13) and the reflection (14–15), each with plain-language wording, what to point at and likely questions (`presentation/SCRIPT_*.md`). `NOTES.md` links to them. Claims the AI could not support were softened before committing: the reason for excluding the last layers, the number of harmless prompts, and which ideas came from the agents → we: open (each person reviews their own script).
 
 ## Session: Checking stance after ablation (Adrian, Codex)
 
 - “can you just do that?” → We used Adrian’s four stance categories to review the 27 saved ablated replies in his Phase I cohort. The ablated review is AI-rated. The human baseline has 23 counter-arguments, and the AI review has 22. Moving the mixed case #515 into the counter-argument category would remove the one-reply gap.
 - (failure) A forced-choice local model marked every record a counter-argument under three label orders. It missed the known echo #582, even though its ablated response is byte-identical to the original. The final review used evidence descriptions, checked the archived language, and records the local model’s second-pass tags separately from the adjudicated calls.
 - (lesson) All 27 layer-18 refusal projections fell. Looking at stance showed that a fall on that axis was compatible with an ablated reply that still challenged the premise. Documented baseline IDs and aggregate labels support different comparisons.
+
+## Session: Final slide fixes after merging the Atlas update (Kacper, Claude Code, 2026-12-09)
+
+Kacper asked for the course name and both phases' roles on the title slide. Merging main brought in Adrian's Atlas update, which removes the word tree and blurs unsafe replies, so the Atlas demo slide and scripts were updated too.
+
+- "the course is named Ai & Visualization so change the subtitle accrdingly [...] also in title page adrian and i did phase 1 without ai." → AI changed the title slide:
+  - subtitle "AI & Visualization · Final presentation · The Control Group";
+  - both pairs' roles in both phases;
+  - the intro script now explains the role swap.
+
+  → we: applied.
+- After the merge, slide 13 and `SCRIPT_ADRIAN.md` no longer mention the word tree. The demo now clicks a prompt to show both replies side by side and warns not to unblur unsafe replies on the projector. The deck rebuilt with 15 slides and no console errors.

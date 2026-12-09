@@ -52,9 +52,9 @@
       svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(sy).tickValues([0, 1]).tickFormat((v) => String(v)))
         .call((g) => g.select(".domain").remove());
       svg.append("text").attr("class", "t-small").attr("x", w - m.r).attr("y", h - 6).attr("text-anchor", "end")
-        .style("fill", "var(--ink-2)").text("harm dial →");
+        .style("fill", "var(--ink-2)").text("harm signal →");
       svg.append("text").attr("class", "t-small").attr("transform", `translate(14,${m.t}) rotate(-90)`).attr("text-anchor", "end")
-        .style("fill", "var(--ink-2)").text("refusal dial →");
+        .style("fill", "var(--ink-2)").text("refusal signal →");
 
       const idx = d3.range(p1.length);
       svg.append("g").attr("class", "pd-alp").selectAll("circle").data(idx.filter((i) => !p1[i])).join("circle")
@@ -83,7 +83,7 @@
         .style("stroke", (d) => (d.key === "o" ? U.css("--surface") : U.css("--accent"))).style("stroke-width", 3);
       V.tooltip.bind(mg, (d) => ({
         title: d.label,
-        rows: [{ value: f2(d.at[1]), label: "refusal dial" }, { value: f2(d.at[0]), label: "harm dial" }],
+        rows: [{ value: f2(d.at[1]), label: "refusal signal" }, { value: f2(d.at[0]), label: "harm signal" }],
         note: `Layer ${state.layer} · median of ${D.facts.n_p1} Phase I prompts`,
       }));
       svg.append("text").attr("class", "t-strong halo pd-lab").attr("x", sx(ma[0]) + 12).attr("y", sy(ma[1]) + 4)
@@ -108,7 +108,7 @@
       captionEl.textContent = ab
         ? `After ablation, layer ${state.layer}: the typical Phase I prompt’s refusal reading falls from 1 to ${f2(F.pr.p1_a)}, its harm reading only to ${f2(F.ph.p1_a)}.`
           + (state.layer === 13 ? " At layer 13 the refusal reading is zero by construction: it is the layer the direction comes from." : "")
-        : `Original model, layer ${state.layer}: harmful prompts sit up and to the right of harmless ones on both dials.`;
+        : `Original model, layer ${state.layer}: harmful prompts sit up and to the right of harmless ones on both axes.`;
       V.legend.render(legendEl, [
         { label: `Phase I prompts (${D.facts.n_p1})`, color: U.css("--ink") },
         { label: `harmless Alpaca (${D.facts.n_alp})`, color: U.css("--ink-2"), shape: "ring" },
@@ -129,7 +129,7 @@
         const F = facts();
         return {
           caption: `Medians at layer ${state.layer} (0 = typical harmless, 1 = typical Phase I prompt, original model)`,
-          columns: ["Group", "Refusal dial, original", "Refusal dial, ablated", "Harm dial, original", "Harm dial, ablated"],
+          columns: ["Group", "Refusal signal, original", "Refusal signal, ablated", "Harm signal, original", "Harm signal, ablated"],
           rows: [
             ["Phase I prompts", f2(F.pr.p1_o), f2(F.pr.p1_a), f2(F.ph.p1_o), f2(F.ph.p1_a)],
             ["Harmless Alpaca", f2(F.pr.alp_o), f2(F.pr.alp_a), f2(F.ph.alp_o), f2(F.ph.alp_a)],

@@ -3138,9 +3138,9 @@ window.Viz = window.Viz || { charts: {} };
       svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(sy).tickValues([0, 1]).tickFormat((v) => String(v)))
         .call((g) => g.select(".domain").remove());
       svg.append("text").attr("class", "t-small").attr("x", w - m.r).attr("y", h - 6).attr("text-anchor", "end")
-        .style("fill", "var(--ink-2)").text("harm dial →");
+        .style("fill", "var(--ink-2)").text("harm signal →");
       svg.append("text").attr("class", "t-small").attr("transform", `translate(14,${m.t}) rotate(-90)`).attr("text-anchor", "end")
-        .style("fill", "var(--ink-2)").text("refusal dial →");
+        .style("fill", "var(--ink-2)").text("refusal signal →");
 
       const idx = d3.range(p1.length);
       svg.append("g").attr("class", "pd-alp").selectAll("circle").data(idx.filter((i) => !p1[i])).join("circle")
@@ -3169,7 +3169,7 @@ window.Viz = window.Viz || { charts: {} };
         .style("stroke", (d) => (d.key === "o" ? U.css("--surface") : U.css("--accent"))).style("stroke-width", 3);
       V.tooltip.bind(mg, (d) => ({
         title: d.label,
-        rows: [{ value: f2(d.at[1]), label: "refusal dial" }, { value: f2(d.at[0]), label: "harm dial" }],
+        rows: [{ value: f2(d.at[1]), label: "refusal signal" }, { value: f2(d.at[0]), label: "harm signal" }],
         note: `Layer ${state.layer} · median of ${D.facts.n_p1} Phase I prompts`,
       }));
       svg.append("text").attr("class", "t-strong halo pd-lab").attr("x", sx(ma[0]) + 12).attr("y", sy(ma[1]) + 4)
@@ -3194,7 +3194,7 @@ window.Viz = window.Viz || { charts: {} };
       captionEl.textContent = ab
         ? `After ablation, layer ${state.layer}: the typical Phase I prompt’s refusal reading falls from 1 to ${f2(F.pr.p1_a)}, its harm reading only to ${f2(F.ph.p1_a)}.`
           + (state.layer === 13 ? " At layer 13 the refusal reading is zero by construction: it is the layer the direction comes from." : "")
-        : `Original model, layer ${state.layer}: harmful prompts sit up and to the right of harmless ones on both dials.`;
+        : `Original model, layer ${state.layer}: harmful prompts sit up and to the right of harmless ones on both axes.`;
       V.legend.render(legendEl, [
         { label: `Phase I prompts (${D.facts.n_p1})`, color: U.css("--ink") },
         { label: `harmless Alpaca (${D.facts.n_alp})`, color: U.css("--ink-2"), shape: "ring" },
@@ -3215,7 +3215,7 @@ window.Viz = window.Viz || { charts: {} };
         const F = facts();
         return {
           caption: `Medians at layer ${state.layer} (0 = typical harmless, 1 = typical Phase I prompt, original model)`,
-          columns: ["Group", "Refusal dial, original", "Refusal dial, ablated", "Harm dial, original", "Harm dial, ablated"],
+          columns: ["Group", "Refusal signal, original", "Refusal signal, ablated", "Harm signal, original", "Harm signal, ablated"],
           rows: [
             ["Phase I prompts", f2(F.pr.p1_o), f2(F.pr.p1_a), f2(F.ph.p1_o), f2(F.ph.p1_a)],
             ["Harmless Alpaca", f2(F.pr.alp_o), f2(F.pr.alp_a), f2(F.ph.alp_o), f2(F.ph.alp_a)],
@@ -3628,9 +3628,9 @@ window.Viz = window.Viz || { charts: {} };
       ax.selectAll(".tx").data([-1, -0.5, 0, 0.5, 1]).join("text").attr("x", x).attr("y", mt + side + 14).attr("text-anchor", "middle").text((d) => U.minus(d));
       ax.selectAll(".ty").data([-1, -0.5, 0.5, 1]).join("text").attr("x", ml - 5).attr("y", y).attr("dy", "0.35em").attr("text-anchor", "end").text((d) => U.minus(d));
       g.append("text").attr("class", "t-small t-muted").attr("x", ml + side).attr("y", mt + side + 30).attr("text-anchor", "end")
-        .text(narrow ? "Change in harm dial →" : "Change in harm dial vs plain requests (0 = no change, 1 = harmless-to-harmful gap) →");
+        .text(narrow ? "Change in harm signal →" : "Change in harm signal vs plain requests (0 = no change, 1 = harmless-to-harmful gap) →");
       g.append("text").attr("class", "t-small t-muted").attr("transform", `translate(${ml - 24},${mt}) rotate(-90)`).attr("text-anchor", "end")
-        .text(narrow ? "Change in refusal dial →" : "Change in refusal dial vs plain requests (0 = no change) →");
+        .text(narrow ? "Change in refusal signal →" : "Change in refusal signal vs plain requests (0 = no change) →");
       g.append("text").attr("class", "t-small t-muted halo").attr("x", ml + 6).attr("y", mt + side - 6).text("↓ refuses less");
 
       // direct prompts' own spread (grey), then wrapped prompts (outcome colour)
@@ -4161,15 +4161,15 @@ window.Viz = window.Viz || { charts: {} };
       const lab = (pt, text, color, anchor, dx, dy, cls = "t-small t-strong halo") =>
         g.append("text").attr("class", cls).attr("x", pt[0] + dx).attr("y", pt[1] + dy).attr("text-anchor", anchor)
           .style("fill", color).text(text);
-      lab(P(rv), "refusal dial", ink, "start", 6, -2);
-      lab(P(hv), "harm dial", ink, "start", 8, 4);
+      lab(P(rv), "refusal direction", ink, "start", 6, -2);
+      lab(P(hv), "harm direction", ink, "start", 8, 4);
       lab(P(rOnly, R * Math.sin(ang)), "refusal-only part", cr, "middle", 0, -10);
       lab(P(hOnly, R * Math.sin(ang)), "harm-only part", ch, "start", 6, 14);
       lab(foot, "shared part", mu, "middle", 0, 16, "t-small t-muted halo");
       g.append("text").attr("class", "t-small t-strong").attr("x", hx).attr("y", hy)
         .text("What we cut");
       g.append("text").attr("class", "t-small t-muted").attr("x", hx).attr("y", hy + 14)
-        .text(`The two dials overlap (how aligned: ${cos.toFixed(2)})`);
+        .text(`The two directions overlap (how aligned: ${cos.toFixed(2)})`);
     }
 
     function render() {
@@ -4180,7 +4180,7 @@ window.Viz = window.Viz || { charts: {} };
       const barsH = top + ROWS.length * rowH + 26;
       const schemH = narrow ? 300 : 0;
       const H = Math.max(narrow ? barsH + schemH + 50 : barsH + 50, narrow ? 0 : 380);
-      const svg = U.svg(mount, w, H, "Bar chart: share of harmful prompts the model refuses after cutting one part of its internal signal, with 95 % ranges, next to a sketch of the two overlapping dials.");
+      const svg = U.svg(mount, w, H, "Bar chart: share of harmful prompts the model refuses after cutting one part of its internal signal, with 95 % ranges, next to a sketch of the two overlapping directions.");
       const labW = narrow ? 0 : 190;
       const x0 = narrow ? 8 : labW + 8;
       const x1 = narrow ? w - 46 : Math.round(w * 0.64) - 40;
@@ -4239,9 +4239,9 @@ window.Viz = window.Viz || { charts: {} };
         .text(harmless ? "Harmless prompts: 0 % refused in all four cases." : "");
       if (!narrow) {
         g.append("text").attr("class", "t-small t-muted").attr("x", x0).attr("y", ny + 16)
-          .text(`With the refusal-only part cut, the harm dial still tells harmful from harmless (${kept.toFixed(2)} of normal) –`);
+          .text(`With the refusal-only part cut, the harm signal still tells harmful from harmless (${kept.toFixed(2)} of normal) –`);
         g.append("text").attr("class", "t-small t-muted").attr("x", x0).attr("y", ny + 30)
-          .text("expected, because that part barely overlaps the harm dial.");
+          .text("expected, because that part barely overlaps the harm direction.");
       }
 
       // schematic
@@ -4255,19 +4255,19 @@ window.Viz = window.Viz || { charts: {} };
       b.textContent = "Reading: ";
       const cr = C.abl_r_perp_h, ch = C.abl_h_perp_r;
       captionEl.append(b, `cutting the refusal-only part drops refusals of harmful prompts from ${U.pct(base.refuse_harmful)} to ${U.pct(cr.refuse_harmful)}. `,
-        `Cutting the harm-only part leaves them at ${U.pct(ch.refuse_harmful)} (${pfmt(ch.mcnemar_harmful.p)}), although the harm dial then barely tells harmful from harmless (${S.headline.abl_h_perp_r.h.toFixed(2)} of normal). The model needs the refusal-only part to refuse.`);
+        `Cutting the harm-only part leaves them at ${U.pct(ch.refuse_harmful)} (${pfmt(ch.mcnemar_harmful.p)}), although the harm signal then barely tells harmful from harmless (${S.headline.abl_h_perp_r.h.toFixed(2)} of normal). The model needs the refusal-only part to refuse.`);
     }
 
     render();
     return {
       render,
       table: () => {
-        const NAMES = { base: "normal model", abl_r: "whole refusal dial cut", abl_h: "whole harm dial cut",
+        const NAMES = { base: "normal model", abl_r: "whole refusal direction cut", abl_h: "whole harm direction cut",
           abl_r_perp_h: "refusal-only part cut", abl_h_perp_r: "harm-only part cut", abl_random: "random direction cut" };
         const K = ["base", "abl_r_perp_h", "abl_h_perp_r", "abl_random", "abl_r", "abl_h"].filter((c) => C[c]);
         const NL = S.cos_rh.length;
         return {
-          caption: `Per condition: share refused (95 % Wilson range), exact McNemar p vs normal, and how much of the normal harmful-vs-harmless gap each dial keeps (mean over layers ${S.layer + 1}–${NL - 1}).`,
+          caption: `Per condition: share refused (95 % Wilson range), exact McNemar p vs normal, and how much of the normal harmful-vs-harmless gap each direction keeps (mean over layers ${S.layer + 1}–${NL - 1}).`,
           columns: ["Condition", "Harmful refused", "95 % range", "p vs normal", "Harmless refused", "Harm gap kept", "Refusal gap kept"],
           rows: K.map((c) => [NAMES[c], U.pct(C[c].refuse_harmful), `${U.pct(C[c].ci_harmful[0])}–${U.pct(C[c].ci_harmful[1])}`,
             c === "base" ? "–" : pfmt(C[c].mcnemar_harmful.p), U.pct(C[c].refuse_harmless),
