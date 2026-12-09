@@ -87,11 +87,22 @@
     : prompts)
   const matches = $derived(prompts.filter(p => highlighted.has(p.n)))
   const showSelected = $derived(!filtered || highlighted.has(selected.n))
+  const ringPrompts = $derived(hasGroup ? matches : [selected])
   const focusPrompt = $derived(showSelected ? selected.n : matches[0]?.n)
   const legend = [...new Set(prompts.map(pairedOutcome))].map(key => outcomes[key])
   let movement = $state(true)
   const field = $derived(hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / camera.unit) : undefined)
   let inspectedKey = $state<string>()
+  function selectPrompt(p: Prompt) {
+    inspectedKey = undefined
+    onselect(p)
+  }
+  function selectByKey(event: KeyboardEvent, p: Prompt) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      selectPrompt(p)
+    }
+  }
   const inspected = $derived(field?.arrows.find(a => a.key === inspectedKey))
   function describe(a: MovementArrow) {
     return `${a.count} ${a.count === 1 ? 'prompt' : 'prompts'}. Refusal moved higher for ${a.higher}, lower for ${a.lower}, and stayed level for ${a.equal}.`
@@ -172,9 +183,20 @@
             fill={mark.color} fill-opacity={highlighted.size && !active ? 0.52 : 0.95}
             class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-neutral-800' : 'stroke-transparent']} stroke-width={active ? 0.85 : 2}
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
-            onclick={() => { inspectedKey = undefined; onselect(p) }}
-            onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onselect(p) } }}>
-            <title>Prompt #{p.n}, {mark.label}</title>
+            onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
+            <title>Original · Prompt #{p.n}, {mark.label}</title>
+          </circle>
+        {/if}
+      {/each}
+      {#each ringPrompts as p (p.n)}
+        {@const end = comparisons?.get(p.n)}
+        {@const mark = outcomes[pairedOutcome(p)]}
+        {#if end}
+          <circle cx={xs(end.ph[layer]!)} cy={ys(end.pr[layer]!)} r={p.n === selected.n ? 9 : activeRadius + 1.5}
+            fill="transparent" stroke={mark.color} stroke-width="2" class="cursor-pointer hover:stroke-3"
+            role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Ablated prompt {p.n}"
+            onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
+            <title>Ablated · Prompt #{p.n}, {mark.label}</title>
           </circle>
         {/if}
       {/each}
@@ -182,9 +204,6 @@
         <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
           <circle cx={sx} cy={sy} r="7" class="fill-white stroke-neutral-900" stroke-width="1.4" />
           <circle cx={sx} cy={sy} r="4.8" fill={outcomes[pairedOutcome(selected)].color} />
-          {#if ex !== undefined && ey !== undefined}
-            <path transform="translate({ex},{ey})" d="M0 -5.5 5.5 0 0 5.5 -5.5 0Z" class="fill-white stroke-neutral-900" stroke-width="1.8" />
-          {/if}
           <g text-anchor="middle" paint-order="stroke" stroke="white" stroke-linejoin="round" stroke-width="4">
             <text x={labelX(sx, 26)} y={sy + (originalAbove ? -13 : 20)} class="fill-neutral-950 text-xs font-semibold">Original</text>
             {#if ex !== undefined && ey !== undefined}
@@ -211,6 +230,10 @@
     </g>
   </svg>
   <div class="pointer-events-none absolute bottom-12 left-3 max-w-[calc(100%-1.5rem)] rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-700 shadow-sm sm:left-4">
+    <div class="mb-1.5 flex items-center gap-3 text-neutral-900" aria-label="Model markers">
+      <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full bg-current"></span>Original</span>
+      <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full border-2 border-current"></span>Ablated</span>
+    </div>
     <ul aria-label="Prompt outcomes, original model to ablated model" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:flex sm:flex-wrap">
       {#each legend as item (item.label)}
         <li class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2.5 rounded-full" style:background-color={item.color}></span>{item.label}</li>
