@@ -432,7 +432,7 @@
       {/each}
     </div>
   {/if}
-  <div class={['absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4', readerOpen && 'lg:right-[calc(clamp(23rem,36vw,37rem)+2rem)]']}>
+  <div class={['absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4', readerOpen && 'lg:right-[calc(clamp(30rem,50vw,56rem)+2rem)]']}>
     <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch gap-0.5 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-xs sm:flex-row sm:items-center">
       <button type="button" aria-label="Zoom out" disabled={camera.unit <= widest * 1.001} class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100 disabled:cursor-default disabled:text-neutral-300" onclick={() => easeZoom(center, -Math.log(1.5))}><Minus size={16} /></button>
       <output aria-label="Zoom" class="hidden px-1 font-mono text-[11px] tabular-nums text-neutral-500 sm:block">{zoomLabel}×</output>

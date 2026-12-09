@@ -133,7 +133,6 @@
       .sort((a, b) => a.distance - b.distance)
       .slice(0, 5)
   })
-  const selectedAblated = $derived(comparisons?.get(selected.n))
   const contrastNumbers = $derived(new Set(contrasts.map(c => c.p.n)))
   const refusalShift = $derived(comparisons && currentGroup.length ? median(currentGroup.map(p => comparisons!.get(p.n)!.pr[layer]! - p.pr[layer]!)) : undefined)
 
@@ -296,13 +295,6 @@
             {activeNumbers ? 'Outlined dots mark the highlighted prompts.' : 'Each dot is one prompt, including 500 reference prompts.'}
           </p>
 
-          <table aria-label="Prompt #{selected.n} projections at layer {layer}" class="w-full table-fixed text-right text-xs">
-            <thead class="text-neutral-500"><tr><th scope="col" class="py-1 text-left font-normal">Prompt #{selected.n}, layer {layer}</th><th scope="col" class="font-normal">Harm</th><th scope="col" class="font-normal">Refusal</th></tr></thead>
-            <tbody class="font-mono tabular-nums">
-              <tr class="border-t border-neutral-100"><th scope="row" class="py-1 text-left font-sans font-normal text-neutral-500">Original</th><td>{selected.ph[layer]}</td><td>{selected.pr[layer]}</td></tr>
-              {#if selectedAblated}<tr class="border-t border-neutral-100"><th scope="row" class="py-1 text-left font-sans font-normal text-neutral-500">Ablated</th><td>{selectedAblated.ph[layer]}</td><td>{selectedAblated.pr[layer]}</td></tr>{/if}
-            </tbody>
-          </table>
           <FindingEvidence finding={cohortID} {layer} {comparisons} />
           <details class="border-t border-neutral-200 pt-3">
             <summary class="w-fit cursor-pointer text-sm font-medium">Compare the opening-token experiment</summary>
@@ -347,13 +339,13 @@
   </section>
   {#if panelOpen && browseNumbers.length}
     <aside id="response-reader" aria-label="Prompt inspector"
-      class="absolute inset-x-0 bottom-0 z-20 flex h-[53%] min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white shadow-lg lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-4 lg:h-auto lg:w-[clamp(23rem,36vw,37rem)] lg:rounded-lg lg:shadow-xs">
+      class="absolute inset-x-0 bottom-0 z-20 flex h-[53%] min-h-0 min-w-0 flex-col overflow-hidden rounded-t-xl border border-neutral-200 bg-white shadow-lg lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-4 lg:h-auto lg:w-[clamp(30rem,50vw,56rem)] lg:rounded-lg lg:shadow-xs">
       <div class="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-100 px-2 py-2">
         <h2 class="px-1.5 font-medium">Responses</h2>
         <button type="button" bind:this={closeButton} aria-label="Close prompt inspector" title="Close (Esc)" class="grid size-8 cursor-pointer place-items-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950" onclick={closePanel}><X size={16} /></button>
       </div>
       <div bind:this={panelBody} class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
-          <Detail p={selected} bind:layer mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n)} />
+          <Detail p={selected} bind:layer edited={comparisons?.get(selected.n)} mark={searchResults ? query : ''} publicKey={publicKeys.get(selected.n)} />
           {#if contrasts.length}
             <section aria-labelledby="contrasts" class="mb-4 border-t border-neutral-100 pt-3">
               <h3 id="contrasts" class="font-semibold">Nearby, different outcome</h3>

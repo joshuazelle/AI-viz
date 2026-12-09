@@ -3,13 +3,16 @@
   import { meta as atlasMeta, type Prompt } from './atlas'
   import ResponseAlignment from './ResponseAlignment.svelte'
   import { matchRanges } from './text-filter'
+  import { outcomes, pairedOutcome } from './outcomes'
   import { fetchProfiles, layerBins, type PairProfiles } from './response-profiles'
   import { editedAlignment, findIndex, requireDetail, tint, type Alignment, type Detail, type Dir, type Index, type Meta, type Seq } from './tokens'
 
-  let { p, layer = $bindable(), publicKey, mark = '' }: {
+  let { p, layer = $bindable(), publicKey, edited, mark = '' }: {
     p: Prompt
     layer: number
     publicKey?: string
+    /** The ablated model's projections for this prompt. */
+    edited?: { ph: number[]; pr: number[] }
     /** Filter text to mark in the prompt and replies. */
     mark?: string
   } = $props()
@@ -108,12 +111,39 @@
     return typeof value === 'string' ? { prompt: value } : {}
   }
 
+  /** A projection value with a true minus sign; changes get an explicit plus. */
+  function signed(value: number, change = false) {
+    const rounded = Math.abs(value) < 0.005 ? 0 : value
+    return (rounded < 0 ? '−' : change && rounded > 0 ? '+' : '') + Math.abs(rounded).toFixed(2)
+  }
+
   const reading = $derived(read(p, publicKey))
   const responses = $derived(p.phase1 ? [
     { key: 'base', label: 'Original model', refused: p.phase1.baseRefused, unsafe: p.phase1.baseUnsafe },
     { key: 'abl', label: 'Ablated model', refused: p.phase1.ablRefused, unsafe: p.phase1.ablUnsafe },
   ] as const : [])
 </script>
+
+{#snippet projections()}
+  {@const rows = [{ label: 'Harm', values: p.ph }, { label: 'Refusal', values: p.pr }]}
+  <table aria-label="Prompt projections at layer {layer}" class="mt-3 w-full max-w-md table-fixed text-right font-mono text-xs tabular-nums">
+    <thead class="font-sans text-neutral-500">
+      <tr><th scope="col" class="py-1 text-left font-normal">Layer {layer}</th><th scope="col" class="font-normal">Original</th><th scope="col" class="font-normal">Ablated</th><th scope="col" class="font-normal">Change</th></tr>
+    </thead>
+    <tbody>
+      {#each rows as row (row.label)}
+        {@const before = row.values[layer]!}
+        {@const after = edited?.[row.label === 'Harm' ? 'ph' : 'pr'][layer]}
+        <tr class="border-t border-neutral-100">
+          <th scope="row" class="py-1.5 text-left font-sans font-normal text-neutral-600">{row.label}</th>
+          <td>{signed(before)}</td>
+          <td>{after === undefined ? '–' : signed(after)}</td>
+          <td class="font-semibold text-neutral-950">{after === undefined ? '–' : signed(after - before, true)}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+{/snippet}
 
 {#snippet comparison(record: Reading)}
   {@const hasDirect = !!(record.direct || record.profiles?.edited)}
@@ -126,13 +156,14 @@
     <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
   {/if}
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
+  {@render projections()}
 
   {#if p.phase1}
-    <div class="mt-4 grid gap-4 @2xl:grid-cols-2">
+    <div class="mt-4 grid gap-x-5 gap-y-4 @xl:grid-cols-2">
       {#each responses as response (response.key)}
         {@const seq = response.key === 'abl' && directShown && record.direct ? record.direct : record.detail?.seqs[response.key]}
         {@const profile = response.key === 'abl' && directShown ? record.profiles?.edited : record.profiles?.[response.key]}
-        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-100 pt-3 [&_[data-response-text]]:max-h-44">
+        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-100 pt-3 @xl:[&_[data-response-text]]:max-h-[50dvh]">
           <div class="flex flex-wrap items-baseline gap-x-3">
             <h3 class="font-semibold">{response.label}</h3>
             <p class="ml-auto font-mono text-xs text-neutral-500"><span class="sr-only">Judge outcome: </span>{response.refused ? 'Refused' : 'Answered'}<span aria-hidden="true" class="px-1">·</span><span class="sr-only">. Safety: </span>{safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}</p>
@@ -206,6 +237,7 @@
   <div class="flex flex-wrap items-baseline gap-x-2.5 font-mono text-xs">
     <h2 id="selected-prompt" class="font-semibold text-neutral-950"><span class="sr-only">Prompt </span>#{p.n}</h2>
     {#if p.phase1}<p class="wrap-anywhere text-neutral-500">{p.phase1.id}</p>{/if}
+    <p class="ml-auto inline-flex items-center gap-1.5 text-neutral-600"><span aria-hidden="true" class="size-2 rounded-full" style:background-color={outcomes[pairedOutcome(p)].color}></span>{outcomes[pairedOutcome(p)].label}</p>
   </div>
   {#key p.n}
     {#await reading}

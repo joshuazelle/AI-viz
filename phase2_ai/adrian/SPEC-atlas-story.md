@@ -2,7 +2,7 @@
 
 ## Instrument light look
 
-The Atlas follows option E of the interface study (`data/private/ui-proposals/`, local): a light measuring tool in Geist and Geist Mono. One control panel holds the filter, highlight, layer, the outcome key with counts, the marker key, the movement switch and the group's median refusal change. Outcomes use red (lost refusal), deep blue (kept refusal) and bluish green (answered twice) from the Okabe-Ito set, with gray references. When a group is highlighted, the other dots turn pale. Black is the only accent: the selected ring, a dashed crosshair to both axes with value readouts on the axis rows, the layer value and active controls. The reader shows the prompt number and ID in mono, the prompt as its title, a compact table of both positions and the outcome, and each reply with its token count and judgments. Every existing control, link and check above stays. Check: type check and build pass; screenshots at 1,440 and 390 pixels wide of the plot, the open reader and an empty search match the study; the fixed grid intersection stays in place when the reader opens.
+The Atlas follows option E of the interface study (`data/private/ui-proposals/`, local): a light measuring tool in Geist and Geist Mono. One control panel holds the filter, highlight, layer and model. The outcome key with counts, the marker key and the movement switch sit in the bottom-left corner. Outcome colors carry meaning: red for a lost refusal, deep blue for a kept refusal, gray for answered twice (fine or harmful depending on the prompt) and amber for a new refusal. When a group is highlighted, the other dots turn pale. Black is the only accent: the selected ring, a dashed crosshair to both axes with value readouts on the axis rows, the layer value and active controls. The reader shows the prompt number and ID in mono, the prompt as its title, a compact table of both positions and the outcome, and each reply with its token count and judgments. Every existing control, link and check above stays. Check: type check and build pass; screenshots at 1,440 and 390 pixels wide of the plot, the open reader and an empty search match the study; the fixed grid intersection stays in place when the reader opens.
 
 ## Exploration round
 
@@ -16,6 +16,17 @@ Goal: make the Atlas inviting to explore and quieter by default. Done when:
 - **Contrasting neighbors:** a selected Phase I prompt marks up to five nearest Phase I prompts at the shown layer with a different paired outcome. The reader lists them as buttons that select them.
 
 Checks: type check, build and leak check pass. Browser probes at 1,440 and 390 pixels cover a partial-word search, the play end positions against the saved ablated projections, a layer change without a jump, hover text for a safe and an unsafe reply, and neighbor outcomes. Reduced motion skips the animations. Out of scope: new measurements, the Tokens and Averages views.
+
+## Outcome areas round
+
+Goal: a quieter Atlas that shows where each outcome lives. Done when:
+
+- **Cuts:** the plot has no text labels next to the selected pair, the panel has no median row, and the word tree is gone. The reader shows the prompt and replies; the projection table, group comparisons and opening-token experiment open from "Details and numbers".
+- **Alpaca outcomes:** `pipeline/judge_references.py` generates original and ablated replies for the 500 Alpaca references with the Phase I settings (greedy, 512 new tokens) and judges them with Qwen3Guard by the rules of `extract.py`. Replies stay in `data/private/`; only the four labels per prompt are published. Alpaca prompts are squares in their outcome color; unjudged ones are light gray.
+- **Areas:** each outcome shades the region where its local share clearly exceeds its share among all judged prompts (at least 1.5 times, or halfway to the whole cell for a common outcome). Sparse regions belong to no outcome. Areas follow the layer and the model slider.
+- **Zoom:** the view zooms out to 0.75 of the fit.
+
+Checks: type check, build and leak check pass; screenshots at 1,440 and 390 pixels at layers 8, 18 and 30 and at the ablated end; zoom stops at 0.75×.
 
 ## Fullscreen plot and prompt panel
 
@@ -40,6 +51,8 @@ Highlight and browse the original high-risk advice answers, the human-reviewed h
 Check every cohort against the Phase I evidence. Test all highlights, selecting overlapping dots by number, direct links, both ends of the layer slider, return to all cases, phone layout, private text availability and the public fallback. Verify native edited-model readings independently of the original-model readback before naming them as such. Run type, build and leak checks. The user scoped this work to the Atlas and the human pair’s Phase I findings.
 
 ## Evidence and decisions
+
+- Outcomes are not separated in the harm × refusal plane. A 15-nearest-neighbor vote over the Phase I prompts predicts lost versus kept refusal for 91.3% at layers 8, 13, 18 and 30, which equals always guessing "lost" (91.3%). It predicts the original refusal for 86.4–89.3% against a majority rate of 86.2%. The refusal projection alone ranks kept above lost refusals with AUC 0.42–0.50. Shaded outcome areas therefore mark noise, not boundaries.
 
 - At 1,280 × 800, the previous layout moved the plot down 22 pixels on search and narrowed it from 1,280 to 819 pixels on click. With floating controls, the plot kept its full viewport bounds and the same grid coordinates through search, selection, the word tree and reader close. The same check passed at 390 × 844 and after zooming.
 - The compiled Atlas passed the same interaction checks at widths of 1,280 and 390 pixels. The wheel kept the point under the cursor fixed, and the two axes had equal pixel spacing per unit. Closing the reader restored both axis scales and offsets after switching prompts. The word-tree check returned ten distinct points. Chromium's two-finger touch emulation doubled the plot scale without selecting a prompt. The release loaded both response profiles for #508 without making a private-data request. [Plot checks](design-reviews/2026-12-09-zoomable-projection.md) and [reader checks](design-reviews/2026-12-09-overlay-reader.md).
