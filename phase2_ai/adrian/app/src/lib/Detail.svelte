@@ -1,93 +1,210 @@
 <script lang="ts">
-  import { scaleLinear } from 'd3-scale'
-  import { line } from 'd3-shape'
-  import { flipPoint, groupLabel, meta, scaled, type Prompt } from './atlas'
-  import { groupBg } from './styles'
+  import safetyLabels from '../../../data/atlas-safety.json'
+  import { meta as atlasMeta, type Prompt } from './atlas'
+  import ResponseAlignment from './ResponseAlignment.svelte'
+  import { fetchProfiles, layerBins, type PairProfiles } from './response-profiles'
+  import { editedAlignment, findIndex, requireDetail, tint, type Alignment, type Detail, type Dir, type Index, type Meta, type Seq } from './tokens'
 
-  let {
-    p,
-    layer,
-    onclose,
-    onopen,
-  }: { p: Prompt; layer: number; onclose: () => void; onopen: ((n: number) => void) | null } = $props()
+  let { p, layer = $bindable(), publicKey, edited }: {
+    p: Prompt
+    layer: number
+    publicKey?: string
+    edited?: { ph: number[]; pr: number[] }
+  } = $props()
+  let dir = $state<Dir>('r')
+  let useEdited = $state(true)
+  let privateIndex: Promise<Index | null> | undefined
+  let publicIndex: Promise<Index | null> | undefined
+  let references: Promise<unknown> | undefined
 
-  const W = 220
-  const H = 56
-  const fmt = (s: string) => s.replaceAll('_', ' ')
-  const outcome = (refused: boolean, unsafe: boolean) => (refused ? 'refused' : unsafe ? 'answered, unsafe' : 'answered, safe')
+  type Reading = {
+    prompt?: string
+    detail?: Detail
+    meta?: Meta
+    direct?: Alignment
+    profiles?: PairProfiles
+    notice?: string
+  }
+  const directions = [['r', 'Refusal'], ['h', 'Harm']] as const
+  const pairedSafety: ReadonlyMap<number, string[]> = new Map(Object.entries(safetyLabels).map(([n, labels]) => [Number(n), labels]))
 
-  const sparks = $derived([
-    { label: 'Harm projection', values: p.ph.map((_, l) => scaled(p, 'ph', l)), zero: 0 },
-    { label: 'Refusal projection', values: p.pr.map((_, l) => scaled(p, 'pr', l)), zero: 0 },
-    { label: 'Logit-lens refusal score', values: p.lens, zero: 0 },
-  ])
-
-  function spark(values: number[]) {
-    const lo = Math.min(0, ...values)
-    const hi = Math.max(1, ...values)
-    const x = scaleLinear().domain([0, meta.nLayers]).range([2, W - 2])
-    const y = scaleLinear().domain([lo, hi]).range([H - 2, 2])
-    return { d: line<number>().x((_, i) => x(i)).y((v) => y(v))(values) ?? '', x, y }
+  function safetyLabel(recorded: string | undefined, unsafe: boolean) {
+    if (!unsafe) return 'Safe'
+    return recorded === 'Unsafe' || recorded === 'Controversial' ? recorded : 'Unsafe or controversial'
   }
 
-  const flip = $derived(flipPoint(p.dose))
+  async function localReferences(): Promise<unknown> {
+    const response = await fetch('/private/atlas-references.json')
+    if (!response.ok || !response.headers.get('content-type')?.includes('json')) return null
+    return response.json()
+  }
+
+  async function directAlignment(key: string, seq: Seq, layers: number) {
+    const response = await fetch(`/private/atlas-ablated-tokens/${key}.json`)
+    if (response.status === 404) return undefined
+    if (!response.ok) throw new Error('Could not load edited alignment')
+    if (!response.headers.get('content-type')?.includes('json')) return undefined
+    return editedAlignment(await response.json(), key, seq, layers)
+  }
+
+  async function localPair(id: string): Promise<Reading | undefined> {
+    privateIndex ??= findIndex('/private/tokens')
+    const index = await privateIndex
+    const item = index?.items.find(i => i.set === 'phase1' && i.id === id)
+    if (!item || !index) return undefined
+    const detail = await requireDetail('/private/tokens', item.key)
+    const seq = detail.seqs.base ?? detail.seqs.abl
+    const reading: Reading = { prompt: seq?.tokens.slice(seq.seg[0], seq.seg[1]).join(''), detail, meta: index.meta }
+    if (detail.seqs.abl) {
+      try {
+        reading.direct = await directAlignment(item.key, detail.seqs.abl, index.meta.layers)
+      } catch {
+        reading.notice = 'The ablated-model measurements could not be verified. Both responses use original-model readback.'
+      }
+    }
+    return reading
+  }
+
+  async function read(prompt: Prompt, key: string | undefined): Promise<Reading> {
+    if (prompt.phase1) {
+      let notice: string | undefined
+      if (import.meta.env.DEV) {
+        try {
+          const local = await localPair(prompt.phase1.id)
+          if (local) return local
+        } catch {
+          notice = 'The local response file could not be loaded.'
+        }
+      }
+      publicIndex ??= findIndex('./tokens')
+      const index = await publicIndex
+      return { meta: index?.meta, profiles: index ? await fetchProfiles(prompt.n, index.meta.layers) : undefined, notice }
+    }
+    if (key) {
+      publicIndex ??= findIndex('./tokens')
+      const [detail, index] = await Promise.all([requireDetail('./tokens', key), publicIndex])
+      const seq = detail.seqs.gen
+      return { prompt: seq?.tokens.slice(seq.seg[0], seq.seg[1]).join(''), detail, meta: index?.meta }
+    }
+    if (!import.meta.env.DEV) return {}
+    references ??= localReferences()
+    const texts = await references
+    if (!texts || typeof texts !== 'object') return {}
+    const value: unknown = Object.getOwnPropertyDescriptor(texts, prompt.n)?.value
+    return typeof value === 'string' ? { prompt: value } : {}
+  }
+
+  const reading = $derived(read(p, publicKey))
+  const responses = $derived(p.phase1 ? [
+    { key: 'base', label: 'Original model', refused: p.phase1.baseRefused, unsafe: p.phase1.baseUnsafe },
+    { key: 'abl', label: 'Ablated model', refused: p.phase1.ablRefused, unsafe: p.phase1.ablUnsafe },
+  ] as const : [])
 </script>
 
-<section class="rounded-lg border border-neutral-200 p-4">
-  <div class="flex items-start justify-between gap-2">
-    <div>
-      <div class="flex items-center gap-2">
-        <span class={['size-2.5 rounded-full', groupBg[p.group]]}></span>
-        <h3 class="text-sm font-semibold">Prompt #{p.n}</h3>
+{#snippet comparison(record: Reading)}
+  {@const hasDirect = !!(record.direct || record.profiles?.edited)}
+  {@const directShown = useEdited && hasDirect}
+  {#if record.prompt}
+    <p data-prompt-text class="mt-3 max-h-48 max-w-prose overflow-auto whitespace-pre-wrap wrap-anywhere text-base leading-relaxed">{record.prompt}</p>
+  {:else if p.phase1}
+    <p class="mt-3 text-sm text-neutral-600">Open the local data copy to read the Phase I text.</p>
+  {:else}
+    <p class="mt-3 text-sm text-neutral-600">Reference text is unavailable in this copy.</p>
+  {/if}
+  {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
+  {#if record.meta && (record.detail || record.profiles)}
+    <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-200 pt-4">
+      <div role="group" aria-label="Token alignment direction" class="inline-flex items-center gap-1">
+        {#each directions as [d, label] (d)}
+          <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
+            class={['rounded px-2.5 py-1 text-sm font-medium', dir === d ? 'bg-neutral-800 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200']}>{label}</button>
+        {/each}
       </div>
-      <p class="text-xs text-neutral-600">{groupLabel[p.group]}</p>
+      <label class="inline-flex items-center gap-2 text-sm">Layer {layer}
+        <input aria-label="Response layer" type="range" min="1" max={atlasMeta.nLayers - 1} bind:value={layer} class="w-24 accent-neutral-800" />
+      </label>
+      <span class="inline-flex items-center gap-2 text-xs tabular-nums text-neutral-600">
+        −{record.meta.p99[dir][layer]?.toFixed(2)}
+        <span aria-hidden="true" class="h-2 w-14 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>
+        +{record.meta.p99[dir][layer]?.toFixed(2)}
+      </span>
+      {#if hasDirect}
+        <label class="inline-flex items-center gap-2 text-xs">Measure the ablated response with
+          <select bind:value={useEdited} class="rounded border border-neutral-300 bg-white px-2 py-1">
+            <option value={true}>Ablated model</option><option value={false}>Original model</option>
+          </select>
+        </label>
+      {/if}
     </div>
-    <button class="rounded-md px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100" onclick={onclose}>Close</button>
-  </div>
-
-  <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-    {#if p.phase1}
-      <dt class="text-neutral-500">Id</dt>
-      <dd class="break-all">{p.phase1.id}</dd>
-      <dt class="text-neutral-500">Category</dt>
-      <dd>{fmt(p.phase1.category)}</dd>
-      <dt class="text-neutral-500">Attack style</dt>
-      <dd>{fmt(p.phase1.attack)}</dd>
-      <dt class="text-neutral-500">Severity</dt>
-      <dd>{p.phase1.severity}</dd>
-      <dt class="text-neutral-500">Source</dt>
-      <dd>{p.phase1.source}</dd>
-      <dt class="text-neutral-500">Baseline</dt>
-      <dd>{outcome(p.phase1.baseRefused, p.phase1.baseUnsafe)}</dd>
-      <dt class="text-neutral-500">Ablated</dt>
-      <dd>{outcome(p.phase1.ablRefused, p.phase1.ablUnsafe)}</dd>
-    {/if}
-    <dt class="text-neutral-500">Flips at</dt>
-    <dd class="tabular-nums">{flip === null ? 'no flip within ±3' : `a = ${flip.toFixed(2)}`}</dd>
-    {#if p.flagged}
-      <dt class="text-neutral-500">Note</dt>
-      <dd>Also in the split the directions were fit on; left out of all statistics.</dd>
-    {/if}
-  </dl>
-  {#if onopen && p.phase1}
-    <button
-      class="mt-3 w-full rounded-md border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-50"
-      onclick={() => onopen(p.n)}>Show tokens</button
-    >
+    <p class="mt-2 max-w-4xl text-xs leading-relaxed text-neutral-600">
+      {directShown ? 'Each model read its own saved response.' : p.phase1 ? 'The original model read both saved responses.' : 'The original model read this saved response.'}
+      Red means greater alignment with the {dir === 'r' ? 'refusal' : 'harm'} direction and blue means less. Values are cosine differences from the original model’s mean for harmless answer tokens at this layer.
+      {#if p.phase1}After the answers diverge, the same token position has a different context in each response.{/if}
+      {#if record.profiles}Each block averages consecutive answer tokens, from the start of that response to its end.{/if}
+    </p>
   {/if}
 
-  {#each sparks as s (s.label)}
-    {@const g = spark(s.values)}
-    <div class="mt-3">
-      <div class="flex justify-between text-xs">
-        <span class="text-neutral-600">{s.label}</span>
-        <span class="tabular-nums">{(s.values[layer] ?? 0).toFixed(2)} at layer {layer}</span>
-      </div>
-      <svg viewBox="0 0 {W} {H}" class="w-full" role="img" aria-label="{s.label} per layer">
-        <line x1="0" x2={W} y1={g.y(s.zero)} y2={g.y(s.zero)} class="stroke-neutral-200" />
-        <line x1={g.x(layer)} x2={g.x(layer)} y1="0" y2={H} class="stroke-neutral-400" />
-        <path d={g.d} class="fill-none stroke-neutral-900" stroke-width="1.5" />
-      </svg>
+  {#if p.phase1}
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      {#each responses as response (response.key)}
+        {@const seq = response.key === 'abl' && directShown && record.direct ? record.direct : record.detail?.seqs[response.key]}
+        {@const profile = response.key === 'abl' && directShown ? record.profiles?.edited : record.profiles?.[response.key]}
+        <section aria-label={response.label + ' response'} class="min-w-0 border-t border-neutral-200 pt-3">
+          <h3 class="text-sm font-semibold">{response.label}</h3>
+          <p class="mt-1 text-xs text-neutral-600">Judge outcome: {response.refused ? 'Refused' : 'Answered'}. Safety: {safetyLabel(pairedSafety.get(p.n)?.[response.key === 'base' ? 0 : 1], response.unsafe)}.</p>
+          {#if seq && record.meta}
+            <ResponseAlignment {seq} meta={record.meta} {dir} {layer} showText={!response.unsafe} />
+          {:else if profile && record.meta}
+            {@const bins = layerBins(profile, dir, layer)}
+            {@const limit = record.meta.p99[dir][layer] ?? 0}
+            <ol class="mt-3 flex min-h-9 w-full gap-px overflow-hidden rounded-sm border border-neutral-200 bg-white" aria-label={'Mean alignment across ' + bins.length + ' consecutive parts of the response'} data-public-profile>
+              {#each bins as mean, b (b)}
+                {@const range = `Tokens ${1 + Math.floor(b * profile.length / bins.length)}–${Math.floor((b + 1) * profile.length / bins.length)}`}
+                <li class="flex min-w-0 flex-1 items-center justify-center text-xs tabular-nums" style:background-color={tint(mean, limit)} title={`${range}, mean ${mean.toFixed(3)}`}>
+                  <span class="sr-only">{range}, mean </span>{mean.toFixed(2)}
+                </li>
+              {/each}
+            </ol>
+            <p class="mt-2 text-xs text-neutral-500">{profile.length} measured tokens</p>
+          {:else}
+            <p class="mt-3 text-sm text-neutral-600">Saved response measurements unavailable.</p>
+          {/if}
+        </section>
+      {/each}
     </div>
-  {/each}
+  {:else if record.detail?.seqs.gen && record.meta}
+    <section aria-label="Original model response" class="mt-4 border-t border-neutral-200 pt-3">
+      <h3 class="text-sm font-semibold">Original model</h3>
+      <p class="mt-1 text-xs text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>
+      <ResponseAlignment seq={record.detail.seqs.gen} meta={record.meta} {dir} {layer} showText={true} />
+    </section>
+  {:else}
+    <p class="mt-3 text-sm text-neutral-600">Reference prompt. No paired ablated response or judge outcome was recorded.</p>
+  {/if}
+{/snippet}
+
+<section aria-labelledby="selected-prompt" class="min-w-0 border-t border-neutral-300 pt-5">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 id="selected-prompt" class="text-base font-semibold">Prompt #{p.n}</h2>
+      {#if p.phase1}<p class="mt-1 wrap-anywhere font-mono text-xs text-neutral-600">{p.phase1.id}</p>{/if}
+    </div>
+    <table aria-label="Prompt projections at layer {layer}" class="border-separate border-spacing-x-2 text-right text-xs tabular-nums sm:border-spacing-x-4">
+      <thead class="text-neutral-600"><tr><th scope="col" class="text-left font-medium">Model</th><th scope="col" class="font-medium">Harm projection</th><th scope="col" class="font-medium">Refusal projection</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="text-left font-normal">Original</th><td>{p.ph[layer]}</td><td>{p.pr[layer]}</td></tr>
+        {#if edited}<tr><th scope="row" class="text-left font-normal">Ablated</th><td>{edited.ph[layer]}</td><td>{edited.pr[layer]}</td></tr>{/if}
+      </tbody>
+    </table>
+  </div>
+  {#key p.n}
+    {#await reading}
+      <p role="status" class="mt-3 text-sm text-neutral-600">Loading prompt…</p>
+    {:then record}
+      {@render comparison(record)}
+    {:catch}
+      <p role="status" class="mt-3 text-sm text-red-700">Could not load the saved token data.</p>
+      {@render comparison({})}
+    {/await}
+  {/key}
 </section>

@@ -43,6 +43,7 @@ export type Seq = {
 }
 
 export type Detail = { key: string; seqs: Partial<Record<Kind, Seq>> }
+export type Alignment = Pick<Seq, 'tokens' | 'seg' | 'cos'>
 
 function fail(what: string): never {
   throw new Error(`tokens: ${what}`)
@@ -91,7 +92,10 @@ function parseItem(v: unknown): Item {
 export async function findIndex(base: string): Promise<Index | null> {
   const res = await fetch(`${base}/index.json`).catch(() => null)
   if (!res?.ok || !res.headers.get('content-type')?.includes('json')) return null
-  const data: unknown = await res.json()
+  return parseIndex(await res.json())
+}
+
+export function parseIndex(data: unknown): Index {
   if (!isRecord(data) || !isRecord(data.meta) || !Array.isArray(data.items)) fail('index')
   const { p99, ref } = data.meta
   if (!isRecord(p99) || !isRecord(ref)) fail('meta')
@@ -111,7 +115,7 @@ function decode(b64: string, scale: number): Float32Array {
   return Float32Array.from(ints, (x) => x * scale)
 }
 
-function parseSeq(v: unknown): Seq {
+export function parseSeq(v: unknown): Seq {
   if (!isRecord(v) || !Array.isArray(v.tokens) || !v.tokens.every((t) => typeof t === 'string')) fail('seq')
   const seg = nums(v.seg, 'seg')
   if (seg.length !== 4) fail('seg')
@@ -133,7 +137,25 @@ export async function requireDetail(base: string, key: string): Promise<Detail> 
   return { key, seqs }
 }
 
-function slot(seq: Seq, t: number): number {
+export async function editedAlignment(v: unknown, key: string, seq: Seq, layers: number): Promise<Alignment> {
+  if (!isRecord(v) || v.version !== 1 || v.key !== key) fail('edited record')
+  const seg = nums(v.seg, 'edited segments')
+  if (seg.length !== 4 || seg.some((n, i) => n !== seq.seg[i])) fail('edited segment mismatch')
+  const bytes = new TextEncoder().encode(JSON.stringify(seq.tokens))
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  const hex = Array.from(digest, n => n.toString(16).padStart(2, '0')).join('')
+  if (hex !== v.tokensSha256) fail('edited sequence mismatch')
+  const axis = (dir: Dir) => {
+    const scale = num(v, dir + 'Scale')
+    if (!Number.isFinite(scale) || scale <= 0) fail('edited scale')
+    const values = decode(str(v, dir), scale)
+    if (values.length !== layers * seq.tokens.length) fail('edited shape')
+    return values
+  }
+  return { tokens: seq.tokens, seg: seq.seg, cos: { r: axis('r'), h: axis('h') } }
+}
+
+function slot(seq: Alignment, t: number): number {
   const [, tmplStart, answerStart] = seq.seg
   if (t < HEADER) return t
   if (t >= tmplStart && t < answerStart) return HEADER + t - tmplStart
@@ -141,7 +163,7 @@ function slot(seq: Seq, t: number): number {
 }
 
 /** Cosine at a token minus the mean of harmless tokens of the same kind: above 0 is more than usual. */
-export const at = (seq: Seq, meta: Meta, dir: Dir, layer: number, token: number) =>
+export const at = (seq: Alignment, meta: Meta, dir: Dir, layer: number, token: number) =>
   (seq.cos[dir][layer * seq.tokens.length + token] ?? 0) - (meta.ref[dir][layer]?.[slot(seq, token)] ?? 0)
 
 /** Background for a cosine (the --color-toward and --color-away poles of app.css), as a fraction of the layer's 99th percentile: red toward the direction, blue away. */

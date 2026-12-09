@@ -140,6 +140,23 @@ def instructions(path: Path) -> list[str]:
     return [row["instruction"] for row in data]
 
 
+def write_reference_text(reference: list[Prompt], out_dir: Path) -> None:
+    # The token viewer samples Alpaca independently, so row numbers cannot join the two exports.
+    public_keys: dict[str, str] = {}
+    for path in (HERE.parent / "app" / "public" / "tokens").glob("alpaca-*.json"):
+        record = load_json(path)
+        if not isinstance(record, dict):
+            raise InputError(path, "expected a public token record")
+        seq = record["seqs"]["gen"]
+        start, end = seq["seg"][:2]
+        public_keys["".join(seq["tokens"][start:end])] = path.stem
+    matches = {p.n: public_keys[p.text] for p in reference if p.text in public_keys}
+    private = out_dir / "private"
+    private.mkdir(parents=True, exist_ok=True)
+    (private / "atlas-references.json").write_text(json.dumps({p.n: p.text for p in reference}), encoding="utf-8")
+    (out_dir / "atlas-reference-keys.json").write_text(json.dumps(matches, indent=2) + "\n", encoding="utf-8")
+
+
 def load_phase1(public: Path) -> list[Prompt]:
     base = load_json(public / "baseline_evaluations.json")
     abl = load_json(public / "ablation_evaluations.json")
@@ -281,6 +298,7 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps({"meta": meta, "prompts": rows}, separators=(",", ":"), allow_nan=False)
     args.out.write_text(payload, encoding="utf-8")
+    write_reference_text(alpaca, args.out.parent)
     log(f"wrote {args.out}")
 
 

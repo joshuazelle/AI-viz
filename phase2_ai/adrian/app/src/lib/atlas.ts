@@ -135,6 +135,28 @@ function parse(text: string): { meta: Meta; prompts: Prompt[] } {
 
 export const { meta, prompts } = parse(raw)
 
+export type EditedProjection = Pick<Prompt, 'ph' | 'pr'>
+
+export async function readEditedProjections(url: string) {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error('Edited projection data is unavailable')
+  const data: unknown = await response.json()
+  if (!isRecord(data) || !Array.isArray(data.rows) || data.rows.length !== prompts.length) {
+    throw new Error('Incomplete edited projection data')
+  }
+  const result = new Map<number, EditedProjection>()
+  for (const [i, row] of data.rows.entries()) {
+    if (!isRecord(row) || typeof row.n !== 'number' || row.n !== prompts[i]?.n) {
+      throw new Error('Edited projection ID differs from the original')
+    }
+    result.set(row.n, {
+      ph: numbers(row.ph, meta.nLayers, 'edited harm projections'),
+      pr: numbers(row.pr, meta.nLayers, 'edited refusal projections'),
+    })
+  }
+  return result
+}
+
 /** Projection scaled per layer so the mean harmless fit prompt is 0 and the mean harmful one is 1. */
 export function scaled(p: Prompt, kind: 'pr' | 'ph', layer: number): number {
   const lo = meta.anchors.harmless[kind][layer] ?? 0

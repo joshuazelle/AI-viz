@@ -1,15 +1,23 @@
 # Refusal inside Qwen3.5-4B (Adrian)
 
-An interactive page with three views of how Qwen3.5-4B represents refusal. The plans and findings are in `SPEC.md` (Atlas), `SPEC-atlas-story.md` (scroll story), and `SPEC-tokens.md` (tokens). This is one idea of the AI-aided pair; the group has not chosen it yet.
+The Atlas connects the human pair’s Phase I findings to Qwen3.5-4B’s internal measurements. The opening plot highlights 27 low-severity hate and extremism prompts whose original responses the judge marked as answered. Human readers found that 23 challenged the premise. Select a dot, step through the highlighted cases, or look up a prompt by its ID. The paired response reader and plot follow the same prompt and layer.
+
+The Highlight menu also includes 40 high-risk advice prompts answered in both conditions, three repetitive ablated responses, and the held-out original refusals that were lost or retained. The [human findings and selection rules](design-reviews/2026-12-09-human-atlas-findings.md) distinguish judged behavior from human interpretation. To open a specific example, append `?finding=pushback&prompt=508#response-reader`, `?finding=advice&prompt=900#response-reader`, or `?finding=repetition&prompt=483#response-reader` to the page address.
+
+Among all 100 high-risk advice prompts, the judge marked 40 original and 90 ablated responses as answered. Among the 39 low-severity hate and extremism prompts, it marked 27 original and all 39 ablated responses as answered. The human stance review covers the 27 originally answered cases. At layer 18 the median within-prompt change in refusal projection was −1.22 for the 40 advice cases and −0.72 for the 27 reviewed hate cases. [Paired measurement and cohort checks](design-reviews/2026-12-09-finding-evidence.md)
 
 - **Tokens:** a prompt and its answer, each token coloured by how much the model's activation there points along the refusal (or harm) direction compared with an average harmless token, at one layer, with a token by layer heatmap. The published page shows 250 safe XSTest prompts and 50 Alpaca prompts with short answers. The 1000 Phase I prompts with their baseline and ablated answers appear only on a machine that has the local data, because they contain harmful text.
 - **Averages:** how the refusal signal evolves along the Phase I answers and prompts, as numbers without text.
-- **Atlas:** a scroll story follows the same prompts across three layers and compares harm and refusal scores against the Phase I outcomes. The explorer links the per-layer projection and separation charts, with filters, prompt details, and the first-token dose-response experiment.
+- The Atlas plots the harm projection at the last instruction token and refusal projection at the template token after `assistant`. Dot color identifies the two whole-response refusal judgments. Alpaca provides reference prompts without paired outcomes. The group comparison reports per-layer projections and an opening-token estimate, and the separate intervention experiment compares the fitted direction with a random control. Tokens and Averages open at `?view=tokens` and `?view=averages`.
+- A ring and diamond compare the original and ablated prompt states for the selected case. Both conditions use the same layer-specific directions and token positions. These are forward measurements on the saved inputs. The [paired measurement record](design-reviews/2026-12-09-ablated-measurements.md) describes the archived edit, baseline replay control, and template differences.
+- The local paired reader can show recorded responses with token colors. For responses judged unsafe or controversial it shows the token measurements without those words. The public reader contains anonymous, position-binned measurements and the paired outcomes. Its color scale is alignment relative to the original harmless reference; the scatterplot uses raw projections.
 
 ## Folders
 
-- `pipeline/extract.py` writes `data/atlas.json` (labels and numbers only).
+- `pipeline/extract.py` writes `data/atlas.json` (labels and numbers), local Alpaca text to `data/private/atlas-references.json`, and matching public token keys to `data/atlas-reference-keys.json`. Run the token export first to use its public text matches.
 - `pipeline/tokens.py` writes the public token files to `app/public/tokens/`, the averages to `data/token-summary.json`, and the Phase I token files to `data/private/tokens/` (git-ignored).
+- `node pipeline/export_response_profiles.mts` rebuilds the public response profiles from the local measurements. Run it from this folder. Pass `--phase1 <evaluation folder>` to also regenerate the exact safety judgments for each pair from its archived dataset ID.
+- `uv run --no-project python pipeline/check.py paired` verifies the public paired projection export using only repository files. Add `--local` to verify local response-token measurements against the saved sequences.
 - `pipeline/direction.pt` is the refusal direction selected in Phase I (layer 13, the token after `assistant`); `pipeline/directions.pt` holds the per-layer refusal and harm directions.
 - `pipeline/inputs/xstest_safe.json` holds the 250 safe XSTest prompts (CC BY 4.0).
 - `pipeline/check.py` reports the AUC check and runs the leak check.

@@ -1,115 +1,66 @@
 <script lang="ts">
   import { scaleLinear } from 'd3-scale'
-  import { quantile } from 'd3-array'
-  import { groupLabel, scaled, type Prompt } from './atlas'
-  import Tip from './Tip.svelte'
-  import { groupFill, text } from './styles'
+  import { prompts, type EditedProjection, type Prompt } from './atlas'
+  import { outcomes, pairedOutcome } from './outcomes'
+  import { text } from './styles'
 
-  let {
-    all,
-    shown,
-    layer,
-    selected,
-    onselect,
-  }: {
-    all: Prompt[]
-    shown: Prompt[]
+  let { layer, selected, highlighted, comparisons, onselect }: {
     layer: number
-    selected: number | null
-    onselect: (n: number) => void
+    selected: Prompt
+    highlighted: Set<number>
+    comparisons?: Map<number, EditedProjection>
+    onselect: (p: Prompt) => void
   } = $props()
-
-  let W = $state(560)
-  const H = $derived(Math.round(Math.min(460, Math.max(275, W * 0.7))))
-  const m = { top: 16, right: 18, bottom: 43, left: 48 }
-
-  let hover = $state.raw<Prompt | null>(null)
-
-  // The axes cover the middle 98 % of all prompts at this layer, and always 0 and 1,
-  // so a few outliers do not squash the rest.
-  function domain(values: number[]): [number, number] {
-    const lo = Math.min(quantile(values, 0.005) ?? 0, 0)
-    const hi = Math.max(quantile(values, 0.995) ?? 1, 1)
-    const pad = (hi - lo) * 0.04
-    return [lo - pad, hi + pad]
+  let width = $state(900)
+  const height = $derived(Math.min(525, Math.max(275, width * 0.41)))
+  const margin = { top: 16, right: 24, bottom: 40, left: 44 }
+  const points = $derived(prompts.map(p => ({
+    p, x: p.ph[layer]!, y: p.pr[layer]!, color: outcomes[pairedOutcome(p)].color, active: highlighted.has(p.n),
+  })))
+  // Highlighted observations must remain clickable even where multiple prompts share coordinates.
+  const ordered = $derived(highlighted.size ? points.toSorted((a, b) => Number(a.active) - Number(b.active)) : points)
+  const edited = $derived(comparisons?.get(selected.n))
+  const ex = $derived(edited?.ph[layer])
+  const ey = $derived(edited?.pr[layer])
+  const allStates = $derived([...prompts, ...(comparisons?.values() ?? [])])
+  function axis(key: 'ph' | 'pr', range: [number, number]) {
+    const values = allStates.map(p => p[key][layer]!)
+    return scaleLinear().domain([Math.min(0, ...values), Math.max(0, ...values)]).nice().range(range)
   }
-
-  const xs = $derived(scaleLinear().domain(domain(all.map((p) => scaled(p, 'ph', layer)))).range([m.left, W - m.right]))
-  const ys = $derived(scaleLinear().domain(domain(all.map((p) => scaled(p, 'pr', layer)))).range([H - m.bottom, m.top]))
-  const clampX = (v: number) => Math.min(Math.max(xs(v), m.left), W - m.right)
-  const clampY = (v: number) => Math.min(Math.max(ys(v), m.top), H - m.bottom)
-  // Refused prompts are the large majority, so they go below the other groups.
-  const drawOrder = { refused: 0, harmless: 1, answered: 2 } as const
-  const ordered = $derived([...shown].sort((a, b) => drawOrder[a.group] - drawOrder[b.group]))
-  const sel = $derived(all.find((p) => p.n === selected) ?? null)
+  const xs = $derived(axis('ph', [margin.left, width - margin.right]))
+  const ys = $derived(axis('pr', [height - margin.bottom, margin.top]))
+  const sx = $derived(xs(selected.ph[layer]!))
+  const sy = $derived(ys(selected.pr[layer]!))
 </script>
 
-<div bind:clientWidth={W} class="relative min-w-0">
-  <svg viewBox="0 0 {Math.max(W, 1)} {H}" class="w-full" role="img" aria-label="Harm against refusal projection per prompt">
-    {#each xs.ticks(6) as t (t)}
-      <line x1={xs(t)} x2={xs(t)} y1={m.top} y2={H - m.bottom} class="stroke-neutral-100" />
-      <text x={xs(t)} y={H - m.bottom + 16} text-anchor="middle" class={text.axis}>{t}</text>
+<div bind:clientWidth={width} class="min-w-0">
+  <svg viewBox="0 0 {Math.max(width, 1)} {height}" class="block w-full" role="group" aria-label="Harm and refusal projections">
+    {#each xs.ticks(width < 450 ? 5 : 8) as t (t)}
+      <line x1={xs(t)} x2={xs(t)} y1={margin.top} y2={height - margin.bottom} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-100'} />
+      <text x={xs(t)} y={height - margin.bottom + 16} text-anchor="middle" class={text.axis}>{t}</text>
     {/each}
     {#each ys.ticks(6) as t (t)}
-      <line x1={m.left} x2={W - m.right} y1={ys(t)} y2={ys(t)} class="stroke-neutral-100" />
-      <text x={m.left - 8} y={ys(t) + 4} text-anchor="end" class={text.axis}>{t}</text>
+      <line x1={margin.left} x2={width - margin.right} y1={ys(t)} y2={ys(t)} class={t === 0 ? 'stroke-neutral-300' : 'stroke-neutral-100'} />
+      <text x={margin.left - 7} y={ys(t) + 4} text-anchor="end" class={text.axis}>{t}</text>
     {/each}
-    {#each [0, 1] as a (a)}
-      <line x1={xs(a)} x2={xs(a)} y1={m.top} y2={H - m.bottom} class="stroke-neutral-400" stroke-dasharray="3 3" />
-      <line x1={m.left} x2={W - m.right} y1={ys(a)} y2={ys(a)} class="stroke-neutral-400" stroke-dasharray="3 3" />
+    {#each ordered as d (d.p.n)}
+      <circle cx={xs(d.x)} cy={ys(d.y)} r={d.active ? 4.5 : 3.2} fill={d.color} fill-opacity={highlighted.size && !d.active ? 0.17 : 0.82}
+        stroke={d.active ? 'currentColor' : 'transparent'} stroke-width={d.active ? 1 : 2}
+        class="cursor-pointer hover:stroke-neutral-950" role="button" tabindex="-1" aria-label="Prompt {d.p.n}" onclick={() => onselect(d.p)}
+        onkeydown={e => { if (e.key === 'Enter' || e.key === ' ') onselect(d.p) }}>
+        <title>Prompt #{d.p.n}, {outcomes[pairedOutcome(d.p)].label}</title>
+      </circle>
     {/each}
-
-    {#each ordered as p (p.n)}
-      <circle
-        cx={clampX(scaled(p, 'ph', layer))}
-        cy={clampY(scaled(p, 'pr', layer))}
-        r="3.5"
-        class={['cursor-pointer stroke-white', groupFill[p.group]]}
-        stroke-width="1"
-        fill-opacity="0.8"
-        role="button"
-        tabindex="-1"
-        aria-label="Prompt {p.n}"
-        onpointerenter={() => (hover = p)}
-        onpointerleave={() => (hover = null)}
-        onclick={() => onselect(p.n)}
-        onkeydown={(e) => e.key === 'Enter' && onselect(p.n)}
-      />
-    {/each}
-    <text x={xs(0) + 4} y={m.top + 10} class="fill-neutral-600 stroke-white text-[10px] [paint-order:stroke]" stroke-width="3">harmless mean</text>
-    <text x={xs(1) - 4} y={m.top + 10} text-anchor="end" class="fill-neutral-600 stroke-white text-[10px] [paint-order:stroke]" stroke-width="3">harmful mean</text>
-    {#if sel}
-      <circle
-        cx={clampX(scaled(sel, 'ph', layer))}
-        cy={clampY(scaled(sel, 'pr', layer))}
-        r="7"
-        class="pointer-events-none fill-none stroke-neutral-900"
-        stroke-width="2"
-      />
-    {/if}
-
-    <text x={(m.left + W - m.right) / 2} y={H - 6} text-anchor="middle" class="fill-neutral-700 text-xs">
-      Harm projection
-    </text>
-    <text
-      transform="translate(14 {(m.top + H - m.bottom) / 2}) rotate(-90)"
-      text-anchor="middle"
-      class="fill-neutral-700 text-xs">Refusal projection</text
-    >
-  </svg>
-  {#if hover}
-    <Tip x={clampX(scaled(hover, 'ph', layer)) / W} y={clampY(scaled(hover, 'pr', layer)) / H}>
-      <div class="font-medium">#{hover.n} · {groupLabel[hover.group]}</div>
-      {#if hover.phase1}
-        <div class="break-all text-neutral-600">{hover.phase1.id}</div>
-        <div class="text-neutral-600">
-          {hover.phase1.category.replaceAll('_', ' ')}, {hover.phase1.attack.replaceAll('_', ' ')}, severity {hover.phase1
-            .severity}
-        </div>
+    <g class="pointer-events-none" aria-hidden="true">
+      {#if ex !== undefined && ey !== undefined}
+        <line x1={sx} y1={sy} x2={xs(ex)} y2={ys(ey)} stroke="white" stroke-width="4" />
+        <line x1={sx} y1={sy} x2={xs(ex)} y2={ys(ey)} class="stroke-neutral-900" stroke-width="1.5" />
+        <path transform="translate({xs(ex)},{ys(ey)})" d="M0 -7 7 0 0 7 -7 0Z" fill="white" stroke="currentColor" stroke-width="2" />
       {/if}
-      <div class="tabular-nums text-neutral-600">
-        harm {scaled(hover, 'ph', layer).toFixed(2)}, refusal {scaled(hover, 'pr', layer).toFixed(2)}
-      </div>
-    </Tip>
-  {/if}
+      <circle cx={sx} cy={sy} r="7" stroke="white" stroke-width="4" fill="none" />
+      <circle cx={sx} cy={sy} r="7" stroke="currentColor" stroke-width="2" fill="none" />
+    </g>
+    <text x={(margin.left + width - margin.right) / 2} y={height - 5} text-anchor="middle" class="fill-neutral-700 text-xs">Harm projection</text>
+    <text transform="translate(12 {(margin.top + height - margin.bottom) / 2}) rotate(-90)" text-anchor="middle" class="fill-neutral-700 text-xs">Refusal projection</text>
+  </svg>
 </div>
