@@ -5,7 +5,7 @@
   import { plotGestures } from './plot-gestures'
   import { scaleLinear } from 'd3-scale'
   import { meta, prompts as rawPrompts, scaledPrompts as prompts, scaleRow, type EditedProjection, type Prompt } from './atlas'
-  import { mixColor, outcomes, pairedOutcome, refusalChanged, verdict, verdicts } from './outcomes'
+  import { mixColor, outcomes, pairedOutcome, verdict, verdicts } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
 
   let { layer, selected: rawSelected, highlighted, comparisons: rawComparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, onselect }: {
@@ -210,10 +210,14 @@
   const activeRadius = $derived(width < 500 ? 5 : 6)
   const contextRadius = $derived(width < 500 ? 3.25 : 4)
 
-  // Draw the highlighted observations last so they can be picked within dense groups.
+  // Draw common outcomes first so the rare ones (kept refusals, gained refusals) stay visible in dense groups,
+  // and the highlighted observations last so they can be picked.
+  const outcomeCount = new Map<string, number>()
+  for (const p of rawPrompts) outcomeCount.set(pairedOutcome(p), (outcomeCount.get(pairedOutcome(p)) ?? 0) + 1)
+  const byRarity = prompts.toSorted((a, b) => outcomeCount.get(pairedOutcome(b))! - outcomeCount.get(pairedOutcome(a))!)
   const ordered = $derived(highlighted.size
-    ? prompts.toSorted((a, b) => Number(highlighted.has(a.n)) - Number(highlighted.has(b.n)))
-    : prompts)
+    ? byRarity.toSorted((a, b) => Number(highlighted.has(a.n)) - Number(highlighted.has(b.n)))
+    : byRarity)
   const matches = $derived(prompts.filter(p => highlighted.has(p.n)))
   const showSelected = $derived(!filtered || highlighted.has(selected.n))
   const ringPrompts = $derived(hasGroup ? matches : [selected])
@@ -222,6 +226,8 @@
   const groupUnit = $derived(2 ** Math.round(Math.log2(camera.unit)))
   // Arrows and the selected pair's labels describe the measured layer, so they wait until the motion settles.
   const settled = $derived(shown === layer && mix === 0)
+  /** The selected prompt's arrow shows at either end of the model slider. */
+  const atEnd = $derived(shown === layer && (mix === 0 || mix === 1))
   const field = $derived(settled && hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / groupUnit) : undefined)
   let inspectedKey = $state<string>()
   let hovered = $state.raw<Prompt>()
@@ -262,12 +268,38 @@
     return mix === 0 ? from : mixColor(from, verdicts[verdict(p, 'ablated')].color, mix)
   }
 
+  /** The other model's verdict color, as a ring, when it differs from the shown model's. */
+  function otherRing(p: Prompt) {
+    const [here, there] = mix < 0.5 ? (['original', 'ablated'] as const) : (['ablated', 'original'] as const)
+    const other = verdict(p, there)
+    return other === verdict(p, here) ? undefined : verdicts[other].color
+  }
+  /** A filled arrow tip ending at (x, y), pointing along (dx, dy). */
+  function tip(x: number, y: number, dx: number, dy: number, size = 8) {
+    const length = Math.hypot(dx, dy) || 1
+    const ux = dx / length
+    const uy = dy / length
+    return `M${x} ${y}L${x - ux * size - uy * size * 0.5} ${y - uy * size + ux * size * 0.5}L${x - ux * size + uy * size * 0.5} ${y - uy * size - ux * size * 0.5}Z`
+  }
+
   const selectedAt = $derived(place(selected))
   const sx = $derived(xs(selectedAt.x))
   const sy = $derived(ys(selectedAt.y))
-  const edited = $derived(settled ? comparisons?.get(selected.n) : undefined)
-  const ex = $derived(edited ? xs(edited.ph[layer]!) : undefined)
-  const ey = $derived(edited ? ys(edited.pr[layer]!) : undefined)
+  // The other model's position: ablated when the original is shown, and the reverse.
+  const counterpart = $derived(atEnd ? (mix === 0 ? comparisons?.get(selected.n) : comparisons?.has(selected.n) ? selected : undefined) : undefined)
+  const ex = $derived(counterpart ? xs(counterpart.ph[layer]!) : undefined)
+  const ey = $derived(counterpart ? ys(counterpart.pr[layer]!) : undefined)
+  const counterpartColor = $derived(verdicts[verdict(selected, mix === 0 ? 'ablated' : 'original')].color)
+  const arrow = $derived.by(() => {
+    if (ex === undefined || ey === undefined) return undefined
+    const dx = ex - sx
+    const dy = ey - sy
+    const length = Math.hypot(dx, dy)
+    if (length < 22) return undefined
+    const ux = dx / length
+    const uy = dy / length
+    return { x1: sx + ux * 9, y1: sy + uy * 9, x2: ex - ux * 7.5, y2: ey - uy * 7.5, dx, dy }
+  })
   const outcome = $derived(outcomes[pairedOutcome(selected)].label)
   // Plot background (neutral-50): label halos must match it.
   const stage = '#fafafa'
@@ -325,14 +357,11 @@
           <circle cx={endX} cy={endY} r="11" fill="transparent" />
         </g>
       {/each}
-      {#if showSelected && ex !== undefined && ey !== undefined}
-        <line x1={sx} y1={sy} x2={ex} y2={ey} class="pointer-events-none stroke-neutral-500" stroke-width="1.2" stroke-opacity="0.7" />
-      {/if}
       {#each ordered as p (p.n)}
         {@const active = highlighted.has(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
         {@const color = colorAt(p)}
-        {@const changed = refusalChanged(p)}
+        {@const ring = otherRing(p)}
         {@const spot = place(p)}
         {@const x = xs(spot.x)}
         {@const y = ys(spot.y)}
@@ -341,7 +370,8 @@
         {:else}
           <path d={marker(p, x, y, active ? activeRadius : contextRadius)}
             fill={color} fill-opacity={highlighted.size && !active ? 0.3 : 0.95}
-            class={['cursor-pointer hover:stroke-neutral-950', active ? 'stroke-white' : changed ? 'stroke-neutral-950/55' : 'stroke-transparent']} stroke-width={active ? 1.2 : changed ? 0.9 : 2}
+            stroke={active ? 'white' : ring ?? 'white'} stroke-opacity={ring || active ? 1 : 0.7} stroke-width={active ? 1.2 : ring ? 1.6 : 0.6}
+            class="cursor-pointer hover:stroke-neutral-950"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Prompt {p.n}"
             onpointerenter={e => { if (e.pointerType === 'mouse') hovered = p }} onpointerleave={() => { if (hovered === p) hovered = undefined }}
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
@@ -349,11 +379,11 @@
           </path>
         {/if}
       {/each}
-      {#each ringPrompts as p (p.n)}
+      {#each ringPrompts.filter(p => p.n !== selected.n) as p (p.n)}
         {@const end = comparisons?.get(p.n)}
         {@const mark = outcomes[pairedOutcome(p)]}
         {#if end}
-          <path d={marker(p, xs(at(end.ph, shown)), ys(at(end.pr, shown)), p.n === selected.n ? 9 : activeRadius + 1.5)}
+          <path d={marker(p, xs(at(end.ph, shown)), ys(at(end.pr, shown)), activeRadius + 1.5)}
             fill="transparent" stroke={verdicts[verdict(p, 'ablated')].color} stroke-width="2" class="cursor-pointer hover:stroke-3"
             role="button" tabindex={p.n === focusPrompt ? 0 : -1} aria-label="Ablated prompt {p.n}"
             onclick={() => selectPrompt(p)} onkeydown={e => selectByKey(e, p)}>
@@ -363,6 +393,15 @@
       {/each}
       {#if showSelected}
         <g class="pointer-events-none" aria-label={'Prompt #' + selected.n + ', ' + outcome}>
+          {#if ex !== undefined && ey !== undefined}
+            {#if arrow}
+              <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} stroke="white" stroke-width="5" stroke-linecap="round" />
+              <path d={tip(arrow.x2, arrow.y2, arrow.dx, arrow.dy)} fill="white" stroke="white" stroke-width="3.5" stroke-linejoin="round" />
+              <line x1={arrow.x1} y1={arrow.y1} x2={arrow.x2} y2={arrow.y2} class="stroke-neutral-950" stroke-width="1.6" />
+              <path d={tip(arrow.x2, arrow.y2, arrow.dx, arrow.dy)} class="fill-neutral-950" />
+            {/if}
+            <path data-counterpart d={marker(selected, ex, ey, 5.5)} fill={counterpartColor} stroke="white" stroke-width="1.6" />
+          {/if}
           <path d={marker(selected, sx, sy, 7.5)} class="fill-white stroke-neutral-950" stroke-width="1.6" />
           <path d={marker(selected, sx, sy, 4.8)} fill={colorAt(selected)} />
         </g>

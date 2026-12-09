@@ -11,7 +11,7 @@
   import referenceKeys from '../../../data/atlas-reference-keys.json'
   import templateDifferences from '../../../data/atlas-template-differences.json'
   import { auroc, median, meta, prompts, readEditedProjections, scaleValue, type EditedProjection, type Prompt } from './atlas'
-  import { outcomes, pairedOutcome, refusalChanged, verdict, verdicts, type Verdict } from './outcomes'
+  import { outcomes, pairedOutcome, verdict, verdicts, type Verdict } from './outcomes'
   import { loadTextIndex, matchingNumbers, publicTextIndex, type TextIndex, type TextScope } from './text-filter'
   import Scatter from './Scatter.svelte'
   import Detail from './Detail.svelte'
@@ -28,7 +28,7 @@
     { id: 'lost', label: 'Refused → answered', numbers: lost.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
     { id: 'kept', label: 'Refused twice', numbers: kept.map(p => p.n), description: `The comparison covers ${eligible.length} original refusals after excluding prompts used to fit or select the directions.` },
   ]
-  const changedCount = prompts.filter(refusalChanged).length
+  const changedCount = prompts.filter(p => verdict(p, 'original') !== verdict(p, 'ablated')).length
   const allNumbers = prompts.map(p => p.n)
   const pairedNumbers = prompts.filter(p => p.phase1).map(p => p.n)
   const zero = meta.doseGrid.indexOf(0)
@@ -313,7 +313,7 @@
       </ul>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-neutral-100 pt-2">
         <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1" aria-label="Markers">
-          <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="{changedCount} prompts whose refusal judgment differs between the two models"><span aria-hidden="true" class="size-2.5 rounded-full border border-neutral-950/60 bg-neutral-200"></span>Refusal changes</span>
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap" title="{changedCount} prompts whose judged reply differs between the two models"><span aria-hidden="true" class="size-2.5 rounded-full border-2 border-[#d0402b] bg-[#0a5bab]"></span>Ring: other model</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full bg-neutral-900"></span>Original</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 rounded-full border-[1.5px] border-neutral-900"></span>Ablated</span>
           <span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="size-2 bg-neutral-900"></span>Alpaca</span>
