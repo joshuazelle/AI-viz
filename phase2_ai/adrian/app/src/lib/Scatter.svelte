@@ -7,7 +7,7 @@
   import { meta, prompts, type EditedProjection, type Prompt } from './atlas'
   import { outcomes, pairedOutcome } from './outcomes'
   import { movementField, type MovementArrow } from './movement'
-  import { densityAreas } from './areas'
+  import { shareAreas } from './areas'
 
   let { layer, selected, highlighted, comparisons, filtered = false, hasGroup = false, movement = true, readerOpen = false, mix = 0, preview, contrasts = new Set(), onselect }: {
     layer: number
@@ -267,7 +267,7 @@
       points.push([(x - fitted.x) * gridScale + center.x / 2, (fitted.y - y) * gridScale + center.y / 2])
       groups.set(key, points)
     }
-    return densityAreas(groups, [Math.ceil(width / 2), Math.ceil(height / 2)], Math.max(4, Math.min(width, height) * 0.018), [0.2, 0.5])
+    return shareAreas(groups, [Math.ceil(width / 2), Math.ceil(height / 2)], 3, Math.max(2, Math.round(Math.min(width, height) / 165)))
   })
   const areaTransform = $derived(`matrix(${camera.unit / gridScale} 0 0 ${camera.unit / gridScale} ${xs(fitted.x - center.x / 2 / gridScale)} ${ys(fitted.y + center.y / 2 / gridScale)})`)
 
@@ -312,8 +312,7 @@
       <g transform={areaTransform} class="pointer-events-none" fill-rule="evenodd" aria-hidden="true">
         {#each areas as area (area.key)}
           {@const color = outcomes[area.key].color}
-          <path data-area={area.key} d={area.paths[0]} fill={color} fill-opacity="0.07" stroke={color} stroke-opacity="0.45" stroke-width={gridScale / camera.unit} />
-          <path d={area.paths[1]} fill={color} fill-opacity="0.08" />
+          <path data-area={area.key} d={area.path} fill={color} fill-opacity="0.1" stroke={color} stroke-opacity="0.5" stroke-width={gridScale / camera.unit} />
         {/each}
       </g>
       {#each field?.arrows ?? [] as a (a.key)}
