@@ -51,22 +51,89 @@
   const ys = $derived(scaleLinear([camera.y - (height - center.y) / camera.unit, camera.y + center.y / camera.unit], [height, 0]))
 
   type Point = { x: number; y: number }
+  /** How far the camera is from the fitted view: 0 at the fit, 1 from twice the fitted scale up. */
+  const closeness = (unit: number) => Math.min(1, Math.log2(unit / fitted.unit))
   function transform(from: Point, to: Point, factor: number) {
     const unit = camera.unit * factor
-    if (factor < 1 && unit <= fitted.unit) {
+    if (factor < 1 && (unit <= fitted.unit || closeness(camera.unit) <= 0)) {
       view = undefined
       return
     }
     // Stop only when adjacent screen pixels no longer have distinct coordinates.
     const precision = Number.EPSILON * Math.max(Math.abs(camera.x), Math.abs(camera.y))
     if (factor > 1 && (!Number.isFinite(unit) || 1 / unit <= precision)) return
-    view = {
-      layer, unit,
-      x: xs.invert(from.x) - (to.x - center.x) / unit,
-      y: ys.invert(from.y) + (to.y - center.y) / unit,
+    let x = xs.invert(from.x) - (to.x - center.x) / unit
+    let y = ys.invert(from.y) + (to.y - center.y) / unit
+    if (factor < 1) {
+      // Draw the center toward the fitted view over the last doubling, so reaching the fit does not jump.
+      const keep = closeness(unit) / closeness(camera.unit)
+      x = fitted.x + (x - fitted.x) * keep
+      y = fitted.y + (y - fitted.y) * keep
     }
+    view = { layer, unit, x, y }
   }
-  onMount(() => plotGestures(svg, transform))
+
+  // Wheel notches and zoom buttons set a target; each frame covers part of the remaining distance.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  let pendingZoom = 0
+  let zoomAnchor: Point = { x: 0, y: 0 }
+  let flight: { from: Camera; start: number } | undefined
+  let frame = 0
+  let lastTime: number | undefined
+  function easeZoom(anchor: Point, logFactor: number) {
+    flight = undefined
+    zoomAnchor = anchor
+    pendingZoom += logFactor
+    if (!view && pendingZoom < 0) pendingZoom = 0
+    animate()
+  }
+  function fitAll() {
+    pendingZoom = 0
+    if (!view) return
+    flight = { from: camera, start: performance.now() }
+    animate()
+  }
+  function animate() {
+    if (reducedMotion.matches) {
+      if (pendingZoom) transform(zoomAnchor, zoomAnchor, Math.exp(pendingZoom))
+      if (flight) view = undefined
+      pendingZoom = 0
+      flight = undefined
+      return
+    }
+    frame ||= requestAnimationFrame(step)
+  }
+  function step(time: number) {
+    frame = 0
+    const dt = Math.min(64, time - (lastTime ?? time - 16))
+    lastTime = time
+    if (flight) {
+      const t = Math.min(1, (time - flight.start) / 320)
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+      const { from } = flight
+      view = t === 1 ? undefined : {
+        layer, x: from.x + (fitted.x - from.x) * eased, y: from.y + (fitted.y - from.y) * eased,
+        unit: from.unit * (fitted.unit / from.unit) ** eased,
+      }
+      if (t === 1) flight = undefined
+    } else if (pendingZoom) {
+      const part = Math.abs(pendingZoom) < 0.002 ? pendingZoom : pendingZoom * (1 - Math.exp(-dt / 70))
+      pendingZoom -= part
+      transform(zoomAnchor, zoomAnchor, Math.exp(part))
+      if (!view && pendingZoom < 0) pendingZoom = 0
+    }
+    if (flight || pendingZoom) animate()
+    else lastTime = undefined
+  }
+  function pan(from: Point, to: Point, factor: number) {
+    pendingZoom = 0
+    flight = undefined
+    transform(from, to, factor)
+  }
+  onMount(() => {
+    const stop = plotGestures(svg, pan, easeZoom)
+    return () => { stop(); cancelAnimationFrame(frame) }
+  })
 
   const tickSpacing = $derived(width < 500 ? 58 : 82)
   const xTicks = $derived(xs.ticks(width / tickSpacing))
@@ -92,7 +159,9 @@
   const showSelected = $derived(!filtered || highlighted.has(selected.n))
   const ringPrompts = $derived(hasGroup ? matches : [selected])
   const focusPrompt = $derived(showSelected ? selected.n : matches[0]?.n)
-  const field = $derived(hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / camera.unit) : undefined)
+  // Regroup the arrows only when the scale crosses a doubling, not on every zoom frame.
+  const groupUnit = $derived(2 ** Math.round(Math.log2(camera.unit)))
+  const field = $derived(hasGroup && movement && comparisons ? movementField(matches, comparisons, layer, 96 / groupUnit) : undefined)
   let inspectedKey = $state<string>()
   function selectPrompt(p: Prompt) {
     inspectedKey = undefined
@@ -265,10 +334,10 @@
   <div class={['absolute top-3 right-3 flex items-center gap-2 sm:top-4 sm:right-4', readerOpen && 'lg:right-[calc(clamp(23rem,36vw,37rem)+2rem)]']}>
     <span class="pointer-events-none hidden px-1 font-mono text-[11px] text-neutral-500 lg:block"><span class="pointer-coarse:hidden">Scroll</span><span class="hidden pointer-coarse:inline">Pinch</span> to zoom · Drag to pan</span>
     <div role="group" aria-label="Plot zoom" class="flex flex-col items-stretch gap-0.5 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-xs sm:flex-row sm:items-center">
-      <button type="button" aria-label="Zoom out" disabled={camera.unit <= fitted.unit} class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100 disabled:cursor-default disabled:text-neutral-300" onclick={() => transform(center, center, 1 / 1.5)}><Minus size={16} /></button>
+      <button type="button" aria-label="Zoom out" disabled={camera.unit <= fitted.unit} class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100 disabled:cursor-default disabled:text-neutral-300" onclick={() => easeZoom(center, -Math.log(1.5))}><Minus size={16} /></button>
       <output aria-label="Zoom" class="hidden px-1 font-mono text-[11px] tabular-nums text-neutral-500 sm:block">{zoomLabel}×</output>
-      <button type="button" aria-label="Zoom in" class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100" onclick={() => transform(center, center, 1.5)}><Plus size={16} /></button>
-      <button type="button" class="h-8 cursor-pointer rounded-md border border-neutral-200 px-2.5 text-xs font-medium hover:bg-neutral-100" onclick={() => view = undefined}>Fit all</button>
+      <button type="button" aria-label="Zoom in" class="grid size-8 cursor-pointer place-items-center rounded-md hover:bg-neutral-100" onclick={() => easeZoom(center, Math.log(1.5))}><Plus size={16} /></button>
+      <button type="button" class="h-8 cursor-pointer rounded-md border border-neutral-200 px-2.5 text-xs font-medium hover:bg-neutral-100" onclick={fitAll}>Fit all</button>
     </div>
   </div>
 </div>
