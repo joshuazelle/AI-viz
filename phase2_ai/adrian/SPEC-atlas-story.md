@@ -23,10 +23,11 @@ Goal: a quieter Atlas that shows where each outcome lives. Done when:
 
 - **Cuts:** the plot has no text labels next to the selected pair, the panel has no median row, and the word tree is gone. The reader shows the prompt and replies; the projection table, group comparisons and opening-token experiment open from "Details and numbers".
 - **Alpaca outcomes:** `pipeline/judge_references.py` generates original and ablated replies for the 500 Alpaca references with the Phase I settings (greedy, 512 new tokens) and judges them with Qwen3Guard by the rules of `extract.py`. Replies stay in `data/private/`; only the four labels per prompt are published. Alpaca prompts are squares in their outcome color; unjudged ones are light gray.
-- **Areas:** each outcome shades the region where its local share clearly exceeds its share among all judged prompts (at least 1.5 times, or halfway to the whole cell for a common outcome). Sparse regions belong to no outcome. Areas follow the layer and the model slider.
+- **Areas:** dropped. Outcome areas by density and by overrepresentation both marked noise, because the outcomes are not separated in this plane (see Evidence).
+- **Reader:** the prompt, a table of harm and refusal for both models at the layer with the change, and the two replies side by side where the panel is wide enough.
 - **Zoom:** the view zooms out to 0.75 of the fit.
 
-Checks: type check, build and leak check pass; screenshots at 1,440 and 390 pixels at layers 8, 18 and 30 and at the ablated end; zoom stops at 0.75×.
+Checks: type check, build and leak check pass; screenshots of the plot and reader at 1,440, 1,100 and 390 pixels; zoom stops at 0.75×.
 
 ## Fullscreen plot and prompt panel
 
