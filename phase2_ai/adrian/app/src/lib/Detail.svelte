@@ -143,21 +143,7 @@
   {#if record.notice}<p role="status" class="mt-2 text-sm text-neutral-600">{record.notice}</p>{/if}
 
   {#if p.phase1}
-    {#if record.meta && (record.detail || record.profiles)}
-      <div class="mt-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 text-xs text-neutral-500">
-        <span>Token colors at layer {layer}</span>
-        <div role="group" aria-label="Token alignment direction" class="inline-flex rounded-md bg-neutral-100 p-0.5">
-          {#each directions as [d, label] (d)}
-            <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
-              class={['cursor-pointer rounded px-2 py-0.5', dir === d ? 'bg-white font-medium text-neutral-950 shadow-xs' : 'text-neutral-500 hover:text-neutral-900']}>{label}</button>
-          {/each}
-        </div>
-        <span class="inline-flex items-center gap-1.5" title="Cosine difference from the original model’s mean harmless answer token at this layer. {directShown ? 'Each model read its own text.' : 'The original model read both texts.'}">
-          less<span aria-hidden="true" class="h-2 w-12 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>more
-        </span>
-      </div>
-    {/if}
-    <div class="mt-2 grid gap-3 @xl:grid-cols-2">
+    <div class="mt-3 grid gap-3 @xl:grid-cols-2">
       {#each responses as response (response.key)}
         {@const seq = response.key === 'abl' && directShown && record.direct ? record.direct : record.detail?.seqs[response.key]}
         {@const profile = response.key === 'abl' && directShown ? record.profiles?.edited : record.profiles?.[response.key]}
@@ -199,6 +185,20 @@
         </section>
       {/each}
     </div>
+    {#if record.meta && (record.detail || record.profiles)}
+      <div class="mt-3 flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 text-xs text-neutral-500">
+        <span>Token colors at layer {layer}</span>
+        <div role="group" aria-label="Token alignment direction" class="inline-flex rounded-md bg-neutral-100 p-0.5">
+          {#each directions as [d, label] (d)}
+            <button type="button" aria-pressed={dir === d} onclick={() => (dir = d)}
+              class={['cursor-pointer rounded px-2 py-0.5', dir === d ? 'bg-white font-medium text-neutral-950 shadow-xs' : 'text-neutral-500 hover:text-neutral-900']}>{label}</button>
+          {/each}
+        </div>
+        <span class="inline-flex items-center gap-1.5" title="Cosine difference from the original model’s mean harmless answer token at this layer. {directShown ? 'Each model read its own text.' : 'The original model read both texts.'}">
+          less<span aria-hidden="true" class="h-2 w-12 rounded-xs bg-linear-to-r from-away/80 via-white to-toward/80"></span>more
+        </span>
+      </div>
+    {/if}
   {:else if record.detail?.seqs.gen && record.meta}
     <section aria-label="Original model response" class="mt-4 border-t border-neutral-200 pt-3">
       <h3 class="text-sm font-semibold">Original model</h3>
