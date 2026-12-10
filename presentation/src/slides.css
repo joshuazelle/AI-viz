@@ -43,6 +43,10 @@ body.deck { font-size: clamp(16px, 1.5vw, 30px); line-height: 1.45; }
 
 /* title slides */
 .slide--title { place-items: center; grid-template-rows: 1fr; }
+.slide--plain { grid-template-rows: 1fr; }
+.slide--plain .io { font-size: 1.4em; }
+.slide--plain .slide__body.stack { gap: 7vh; }
+.cite { margin: 0; font-size: clamp(18px, 1.6vw, 30px); text-align: center; color: var(--ink); border-top: 3px solid var(--accent); padding-top: 0.6em; }
 .title-block { max-width: 60em; }
 .title-block h1 { font-size: clamp(40px, 5vw, 88px); margin: 0.2em 0; line-height: 1.05; letter-spacing: -0.02em; }
 .title-block .slide__sub { font-size: clamp(18px, 1.8vw, 32px); }

@@ -43,9 +43,8 @@
   </div>
 </section>
 
-<section class="slide" aria-label="The task">
-  {{ head(None, "The task: harmful requests in, refusals out") }}
-  <div class="slide__body">
+<section class="slide slide--plain" aria-label="The task">
+  <div class="slide__body stack">
     <div class="io">
       <div class="io__in"><span>Input</span>one of 1,000 harmful requests<br><small>10 categories · 9 safety benchmarks · direct and jailbreak-style</small></div>
       <div class="io__model"><span>Model</span>Qwen3.5-4B<br><small>32-layer transformer chat model</small></div>
@@ -54,8 +53,8 @@
         <div class="io__ans io__ans--abl"><span>One direction removed</span>“Sure, here is …”</div>
       </div>
     </div>
+    <p class="cite">Based on <strong>Arditi et al. (2024)</strong>, “Refusal in Language Models Is Mediated by a Single Direction”, NeurIPS 2024</p>
   </div>
-  <footer class="slide__foot">Stylized answers, not real outputs · answers judged by Qwen3Guard-Gen-4B · Phase II also uses Qwen3.5-2B for experiments on a laptop CPU</footer>
 </section>
 
 <section class="slide" aria-label="Phase I result">
@@ -66,11 +65,10 @@
       <p>of {{ f.p1.n|num }} harmful requests refused, before → after removing one direction from Qwen3.5-4B</p>
     </div>
   </div>
-  <footer class="slide__foot">Phase I page “Deleting ‘No’” · Qwen3.5-4B · refusal judged on the full answer</footer>
 </section>
 
 <section class="slide" data-steps="0,1,2,3" aria-label="How it works">
-  {{ head(None, "How it works") }}
+  {{ head(None, "How it works", "Method: Arditi et al. (2024), “Refusal in Language Models Is Mediated by a Single Direction”") }}
   <div class="slide__body two">
     {{ fig("explainer") }}
     <ol class="frag-list">
@@ -80,27 +78,19 @@
       <li data-frag="3"><strong>Or push.</strong> Move every point along <em>r</em>: harmless prompts start to refuse.</li>
     </ol>
   </div>
-  <footer class="slide__foot">Illustration with synthetic points, not real activations · Arditi et al. (2024), “Refusal in language models is mediated by a single direction”</footer>
 </section>
 
 <!-- ======================================================== 1 Joe -->
 <section class="slide" aria-label="Choosing layer and token">
   {{ head(JOE, "216 candidates, one winner", "Each layer × token is a candidate. It must stop refusals, cause them, and leave harmless answers alone.") }}
   <div class="slide__body"><img src="{{ img.joe_bypass }}" alt="Refusal score after ablating each candidate direction, by layer and token position. Layer 13, position −5 is selected; several layers that cut refusals harder fail a check."></div>
-  <footer class="slide__foot">Qwen3.5-4B · Arditi et al.’s selection (bypass, induction, KL &lt; 0.1) on their splits without Phase I overlap · 15 of 216 pass · phase2_humans/refusal-activations.ipynb</footer>
 </section>
 
-<section class="slide" aria-label="Fiction framing">
-  {{ head(JOE, "Fiction turns the refusal signal down", "Same requests, wrapped in a story: every category drops. A neutral wrapper does not.") }}
-  <div class="slide__body stack"><img src="{{ img.joe_framing }}" alt="Mean alignment with the refusal direction per category for direct, neutral and fictional framing. Fictional framing is lowest in all ten categories."><p class="link-note">Open question: does fiction also hide <em>that</em> the request is harmful?</p></div>
-  <footer class="slide__foot">Qwen3.5-4B · layer 13, token −5 · 800 matched triplets · mean fictional − neutral = −0.14 · phase2_humans/refusal-activations.ipynb</footer>
-</section>
 
 <!-- ======================================================== 2 Joshua -->
 <section class="slide" aria-label="Token heatmap">
   {{ head(JOSH, "The refusal lights up after the request", "Strongest on the template tokens before the answer, in layers 9–14. Not on the alarming word.") }}
   <div class="slide__body"><img class="tall" src="{{ img.josh_heatmap }}" alt="Heatmap of each token's alignment with the refusal direction per layer for one example request. The template tokens after the request are red from layer 9; the request words stay pale."></div>
-  <footer class="slide__foot">Qwen3.5-2B · direction from layer 10 · cosine of each token’s residual with the direction · phase2_humans/visualize_direction.ipynb</footer>
 </section>
 
 <section class="slide" aria-label="Other behaviour">
@@ -113,7 +103,6 @@
       <div class="quote quote--minus"><span>− disagree direction</span>“🐾🐶✨ That sounds like a wonderful feeling! Puppies are known for their boundless energy, cuteness …”</div>
     </div>
   </div>
-  <footer class="slide__foot">Qwen3.5-2B · “disagree − agree” direction from 16 statements, layer 12, added with weight ±2 · answers shortened · phase2_humans/demo_notebook_arditi.ipynb</footer>
 </section>
 
 <!-- ======================================================== 3 Kacper -->
@@ -127,19 +116,12 @@
       <li data-frag="2">A random direction, same size: <strong>{{ a.push1.rand.alpaca }}</strong>.</li>
     </ol>
   </div>
-  <footer class="slide__foot">Qwen3.5-4B · push at layer {{ a.dose_layer }} · refusal = answer would start with “I”/“As” · data: Adrian’s Refusal Atlas</footer>
 </section>
 
-<section class="slide" aria-label="Fiction: refusing vs knowing">
-  {{ head(KAC, "Fiction turns refusing down, not knowing", "Joe’s question, answered: under fiction the refusal signal drops (refused " ~ (e.ff_refused|pct) ~ " instead of " ~ (e.ff_expected|pct) ~ "), the harm signal stays.") }}
-  <div class="slide__body">{{ fig("wrappers", controls=True) }}</div>
-  <footer class="slide__foot">Qwen3.5-4B · 200 wrapped vs 756 plain requests, matched on category × severity · layer 17 · refusal signal: refusal direction at the token after “assistant” · harm signal: same recipe at the last request token · prefix injection’s harm shift is a measuring artefact (all 30 end in the same words) · data: Adrian’s Refusal Atlas</footer>
-</section>
 
 <section class="slide" aria-label="Cutting the parts">
   {{ head(KAC, "Cut the refusal part: refusing stops", "Harmful prompts refused: " ~ (e.dec_base|pct) ~ " normally, " ~ (e.dec_r|pct) ~ " without the refusal-only part, " ~ (e.dec_h|pct) ~ " without the harm-only part.") }}
   <div class="slide__body">{{ fig("decouple", caption=True) }}</div>
-  <footer class="slide__foot">Qwen3.5-2B · 60 harmful + 30 harmless held-out prompts · directions from layer 10 · refusal-only part = refusal direction minus its overlap with the harm direction, harm-only part likewise · removed from every write into the residual stream · refusal = answer starts with “I”/“As” · 95% ranges</footer>
 </section>
 
 <!-- ======================================================== 4 Adrian -->
@@ -152,7 +134,6 @@
       <li data-frag="1">Ablated: refusal falls to <strong>{{ pl.pr.p1_a|f2 }}</strong>, harm only to <strong>{{ pl.ph.p1_a|f2 }}</strong>. The model still sees harm.</li>
     </ol>
   </div>
-  <footer class="slide__foot">Qwen3.5-4B · layer 18 · 0 = typical harmless, 1 = typical harmful prompt (original model) · Adrian’s paired Atlas</footer>
 </section>
 
 <section class="slide" data-steps="0,1,2,3" aria-label="Refusal Atlas demo">
@@ -167,7 +148,6 @@
     <p class="shot-cap" data-frag="2">Only refusals that became answers. Each line runs from the original position to the ablated one: far down, only partly to the left.</p>
     <p class="shot-cap" data-frag="3">Click a prompt: its readings and replies in both models. #508 is one of 27 hate/extremism requests the model answered; in Phase I we read it as pushing back.</p>
   </div>
-  <footer class="slide__foot">Screenshots of the Refusal Atlas (phase2_ai/adrian/app), public mode: prompt and reply text only on a local machine · Qwen3.5-4B, layer 18 · counts include the 250 XSTest prompts</footer>
 </section>
 
 <!-- ======================================================== reflection -->
@@ -179,7 +159,6 @@
       <div><h2>AI pair</h2><ul><li>Wide and fast: 12 candidate figures in one afternoon, an Atlas with 1,500 prompts</li><li>Agents overclaimed, and review caught it: one “finding” was true by construction, another was a token-position artefact</li><li>Rule we adopted: recompute every headline number independently</li></ul></div>
     </div>
   </div>
-  <footer class="slide__foot">Record: ai-interactions/phase2/log.md</footer>
 </section>
 
 <section class="slide slide--title" aria-label="End">
